@@ -1033,7 +1033,8 @@ export default function FaucetProductPage({
                   position: "relative",
                   width: "100%",
                   aspectRatio: "1 / 1",
-                  maxHeight: "490px",
+                  padding: 0,
+                  margin: 0,
                   background: "#ffffff",
                   border: "1px solid #f1f5f9",
                   borderRadius: "16px",
@@ -1053,7 +1054,8 @@ export default function FaucetProductPage({
                     priority
                     style={{
                       objectFit: "contain",
-                      padding: "24px",
+                      padding: 0,
+                      margin: 0,
                     }}
                   />
                 ) : null}
