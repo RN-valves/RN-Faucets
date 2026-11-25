@@ -58,14 +58,23 @@ export async function GET(
     // Fast path for public traffic: serve from L1 In-Memory / L2 Redis with stampede protection
     if (!adminSession) {
       const normalizedKey = decodeURIComponent(id).trim().toLowerCase();
-      const cacheKey = `rn:catalogue:product-detail:v2:${normalizedKey}`;
+      const cacheKey = `rn:catalogue:product-detail:v3:${normalizedKey}`;
       const { data, cacheStatus } = await getOrSetCache(
         cacheKey,
         300,
         async () => {
           await connectDB();
           const filter = buildProductFilter(id);
-          const product: any = await Product.findOne(filter).lean();
+          let product: any = await Product.findOne(filter).lean();
+          if (!product && !isNaN(Number(id))) {
+            product = await Product.collection.findOne({
+              $or: [
+                { id: Number(id) },
+                { id: String(id).trim() },
+                { idNumeric: Number(id) },
+              ],
+            });
+          }
           if (!product) return { __notFound: true, error: "Product not found" };
 
           const prodStatus = String(product.status || "").toLowerCase();
@@ -140,7 +149,16 @@ export async function GET(
 
     await connectDB();
     const filter = buildProductFilter(id);
-    const product: any = await Product.findOne(filter).lean();
+    let product: any = await Product.findOne(filter).lean();
+    if (!product && !isNaN(Number(id))) {
+      product = await Product.collection.findOne({
+        $or: [
+          { id: Number(id) },
+          { id: String(id).trim() },
+          { idNumeric: Number(id) },
+        ],
+      });
+    }
 
     if (!product) return NextResponse.json({ error: "Product not found" }, { status: 404 });
 

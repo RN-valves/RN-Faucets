@@ -376,6 +376,8 @@ export default function FaucetProductPage({
   const [dbProduct, setDbProduct] = useState<any>(null);
   const [isProductNotFound, setIsProductNotFound] = useState(false);
   const [isLoadingProduct, setIsLoadingProduct] = useState(true);
+  const [isSwitchingVariant, setIsSwitchingVariant] = useState(false);
+  const [isMainImageLoaded, setIsMainImageLoaded] = useState(false);
   const [dbVariants, setDbVariants] = useState<any[]>([]);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -387,6 +389,7 @@ export default function FaucetProductPage({
 
   useEffect(() => {
     setSelectedImage(0);
+    setIsMainImageLoaded(false);
     async function loadData() {
       setIsLoadingProduct(true);
       setIsProductNotFound(false);
@@ -487,7 +490,7 @@ export default function FaucetProductPage({
 
         // Fetch products in same subcategory or category matching PHP logic
         const rangeQuery = loadedProd?.subcategoryId || loadedProd?.subcategoryName || category;
-        const rangeRes = await fetch(`/api/products?subcategory=${encodeURIComponent(rangeQuery)}&limit=24`);
+        const rangeRes = await fetch(`/api/products?subcategory=${encodeURIComponent(rangeQuery)}&limit=120`);
         let items: any[] = [];
         if (rangeRes.ok) {
           const rangeData = await rangeRes.json();
@@ -496,7 +499,7 @@ export default function FaucetProductPage({
 
         // Fallback to category if fewer than 2 items in subcategory
         if ((!Array.isArray(items) || items.length < 2) && loadedProd?.category) {
-          const catRes = await fetch(`/api/products?category=${encodeURIComponent(loadedProd.category)}&limit=24`);
+          const catRes = await fetch(`/api/products?category=${encodeURIComponent(loadedProd.category)}&limit=120`);
           if (catRes.ok) {
             const catData = await catRes.json();
             const catItems = catData.products || catData;
@@ -520,9 +523,9 @@ export default function FaucetProductPage({
   const rawProduct = dbProduct;
 
   const product = {
-    id: rawProduct?.id || rawProduct?.code || productId,
-    name: rawProduct?.name || "RN Bathware Product",
-    code: rawProduct?.code || rawProduct?.skuCode || productId,
+    id: rawProduct?.id || rawProduct?.code || "",
+    name: rawProduct?.name || "",
+    code: rawProduct?.code || rawProduct?.skuCode || "",
     price: Number(
       (rawProduct?.inSelling && Number(rawProduct.inSelling) > 0)
         ? rawProduct.inSelling
@@ -532,7 +535,7 @@ export default function FaucetProductPage({
         ? rawProduct.price
         : (rawProduct?.inMrp && Number(rawProduct.inMrp) > 0)
         ? rawProduct.inMrp
-        : (rawProduct?.inV1Mrp || rawProduct?.in_v1_mrp || rawProduct?.v1_mrp ? Number(rawProduct?.inV1Mrp || rawProduct?.in_v1_mrp || rawProduct?.v1_mrp) * 0.5 : 1018)
+        : (rawProduct?.inV1Mrp || rawProduct?.in_v1_mrp || rawProduct?.v1_mrp ? Number(rawProduct?.inV1Mrp || rawProduct?.in_v1_mrp || rawProduct?.v1_mrp) * 0.5 : 0)
     ),
     originalPrice: Number(
       (rawProduct?.inV1Mrp && rawProduct.inV1Mrp > 0)
@@ -545,7 +548,7 @@ export default function FaucetProductPage({
         ? rawProduct.originalPrice
         : (rawProduct?.inMrp && rawProduct?.inSelling && rawProduct.inMrp > rawProduct.inSelling)
         ? rawProduct.inMrp
-        : (rawProduct?.inSelling ? rawProduct.inSelling * 2 : (rawProduct?.inMrp ? rawProduct.inMrp * 2 : 1390))
+        : (rawProduct?.inSelling ? rawProduct.inSelling * 2 : (rawProduct?.inMrp ? rawProduct.inMrp * 2 : 0))
     ),
     image: rawProduct?.image || "",
     gallery: (() => {
@@ -559,9 +562,9 @@ export default function FaucetProductPage({
       if (rawGal.length > 0) return rawGal;
       return [];
     })(),
-    brand: rawProduct?.brand || "RN Valves & Faucets",
-    material: rawProduct?.material || "Brass",
-    colorName: rawProduct?.colorName || "Chrome",
+    brand: rawProduct?.brand || "",
+    material: rawProduct?.material || "",
+    colorName: rawProduct?.colorName || "",
     size: (rawProduct?.size && rawProduct.size !== "-" ? rawProduct.size : "").trim(),
     article: rawProduct?.article || "",
     skuCode: rawProduct?.skuCode || rawProduct?.code || "",
@@ -826,10 +829,45 @@ export default function FaucetProductPage({
 
   const activeGalleryImage = product.gallery[selectedImage] ?? product.image;
 
-  // Instant switch to a preloaded variant (colour or size) without resetting dbProduct to null or flashing the default fallback image
-  const handleVariantSwitch = (variant: any) => {
+  // Smoothly switch to a colour or size variant with shimmer loading and zero hardcoded fallback
+  const handleVariantSwitch = async (variant: any, e?: React.MouseEvent) => {
     if (!variant) return;
+    if (e) {
+      e.preventDefault();
+    }
+    const targetRouteId = String(variant.code || variant.skuCode || variant.id || "").trim();
+    const currentRouteId = String(product.code || product.skuCode || product.id || "").trim();
+    if (
+      targetRouteId &&
+      targetRouteId.toLowerCase() === currentRouteId.toLowerCase() &&
+      String(variant.id) === String(product.id)
+    ) {
+      return;
+    }
+
     setSelectedImage(0);
+    setIsMainImageLoaded(false);
+    setIsSwitchingVariant(true);
+
+    if (typeof window !== "undefined" && targetRouteId) {
+      window.history.pushState(null, "", `/faucets/${category}/${encodeURIComponent(targetRouteId)}`);
+    }
+
+    try {
+      const lookupKey = variant.id || variant.code || variant.skuCode;
+      const res = await fetch(`/api/products/${encodeURIComponent(String(lookupKey))}`);
+      if (res.ok) {
+        const fullData = await res.json();
+        if (fullData && !fullData.error) {
+          setDbProduct(fullData);
+          setIsSwitchingVariant(false);
+          return;
+        }
+      }
+    } catch {
+      // Fallback to preloaded variant object below
+    }
+
     setDbProduct((prev: any) => ({
       ...(prev || {}),
       ...variant,
@@ -838,11 +876,12 @@ export default function FaucetProductPage({
           ? variant.gallery
           : variant.image
           ? [variant.image]
-          : prev?.gallery || [],
+          : [],
     }));
+    setIsSwitchingVariant(false);
   };
 
-  if (isProductNotFound) {
+  if (isProductNotFound && !isLoadingProduct) {
     return (
       <main style={{ width: "100%", minHeight: "100vh", backgroundColor: "#ffffff", overflowX: "hidden" }}>
         <Header />
@@ -879,6 +918,88 @@ export default function FaucetProductPage({
           >
             Explore Active Products
           </Link>
+        </section>
+        <FooterSection />
+      </main>
+    );
+  }
+
+  if (isLoadingProduct || !rawProduct) {
+    return (
+      <main style={{ width: "100%", minHeight: "100vh", backgroundColor: "#ffffff", overflowX: "hidden" }}>
+        <Header />
+        <style>{`
+          @keyframes pdpShimmerWave {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+          }
+          .pdp-shimmer {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: pdpShimmerWave 1.4s infinite linear;
+          }
+        `}</style>
+        <section
+          data-header-theme="light"
+          className="product-detail-outer-section"
+          style={{
+            maxWidth: "1360px",
+            margin: "0 auto",
+            padding: "138px 28px 80px",
+            boxSizing: "border-box",
+            width: "100%",
+          }}
+        >
+          {/* Breadcrumb Shimmer */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "28px", gap: "12px" }}>
+            <div className="pdp-shimmer" style={{ width: "340px", maxWidth: "70%", height: "28px", borderRadius: "6px" }} />
+            <div className="pdp-shimmer" style={{ width: "210px", height: "28px", borderRadius: "999px" }} />
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(0, 1.05fr) minmax(0, 0.95fr)",
+              gap: "48px",
+              alignItems: "start",
+            }}
+          >
+            {/* Left Media Column Shimmer */}
+            <div style={{ display: "grid", gridTemplateColumns: "84px minmax(0, 1fr)", gap: "16px", alignItems: "start" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="pdp-shimmer" style={{ width: "80px", height: "80px", borderRadius: "8px" }} />
+                ))}
+              </div>
+              <div className="pdp-shimmer" style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: "16px" }} />
+            </div>
+
+            {/* Right Summary Column Shimmer */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+              <div className="pdp-shimmer" style={{ width: "180px", height: "14px", borderRadius: "4px" }} />
+              <div className="pdp-shimmer" style={{ width: "75%", height: "36px", borderRadius: "8px" }} />
+              <div style={{ display: "flex", gap: "10px" }}>
+                <div className="pdp-shimmer" style={{ width: "110px", height: "24px", borderRadius: "6px" }} />
+                <div className="pdp-shimmer" style={{ width: "80px", height: "24px", borderRadius: "999px" }} />
+                <div className="pdp-shimmer" style={{ width: "120px", height: "24px", borderRadius: "999px" }} />
+              </div>
+              <div className="pdp-shimmer" style={{ width: "220px", height: "40px", borderRadius: "8px", marginTop: "4px" }} />
+              <div className="pdp-shimmer" style={{ width: "100%", height: "48px", borderRadius: "10px" }} />
+              <div style={{ marginTop: "8px" }}>
+                <div className="pdp-shimmer" style={{ width: "140px", height: "16px", borderRadius: "4px", marginBottom: "12px" }} />
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: "8px" }}>
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <div key={i} className="pdp-shimmer" style={{ height: "106px", borderRadius: "6px" }} />
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: "12px", marginTop: "12px" }}>
+                <div className="pdp-shimmer" style={{ width: "110px", height: "48px", borderRadius: "8px" }} />
+                <div className="pdp-shimmer" style={{ flex: 1, height: "48px", borderRadius: "8px" }} />
+                <div className="pdp-shimmer" style={{ flex: 1, height: "48px", borderRadius: "8px" }} />
+              </div>
+            </div>
+          </div>
         </section>
         <FooterSection />
       </main>
@@ -997,35 +1118,62 @@ export default function FaucetProductPage({
           <div className="product-media-column">
             <div className="product-gallery-column">
               <div className="product-thumbs">
-                {product.gallery.map((image: string, index: number) => (
-                  <button
-                    key={`${product.id}-${index}`}
-                    type="button"
-                    onClick={() => setSelectedImage(index)}
-                    style={{
-                      width: "68px",
-                      height: "68px",
-                      padding: "5px",
-                      border:
-                        selectedImage === index ? "2px solid #0f172a" : "1px solid #e2e8f0",
-                      background: "#ffffff",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: "8px",
-                      boxShadow: selectedImage === index ? "0 2px 8px rgba(15, 23, 42, 0.1)" : "none",
-                      transition: "all 0.2s ease",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <img
-                      src={image}
-                      alt={`${product.name} thumbnail ${index + 1}`}
-                      style={{ width: "100%", height: "100%", objectFit: "contain" }}
-                    />
-                  </button>
-                ))}
+                {isSwitchingVariant
+                  ? [0, 1, 2, 3, 4].map((idx) => (
+                      <div
+                        key={`thumb-shimmer-${idx}`}
+                        className="pdp-shimmer-box"
+                        style={{
+                          width: "80px",
+                          height: "80px",
+                          borderRadius: "8px",
+                          flexShrink: 0,
+                        }}
+                      />
+                    ))
+                  : product.gallery.map((image: string, index: number) => (
+                      <button
+                        key={`${product.id}-${index}`}
+                        type="button"
+                        onClick={() => {
+                          if (selectedImage !== index) {
+                            setIsMainImageLoaded(false);
+                            setSelectedImage(index);
+                          }
+                        }}
+                        style={{
+                          width: "80px",
+                          height: "80px",
+                          padding: 0,
+                          margin: 0,
+                          overflow: "hidden",
+                          border:
+                            selectedImage === index ? "2px solid #0f172a" : "1px solid #e2e8f0",
+                          background: "#ffffff",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          borderRadius: "8px",
+                          boxShadow: selectedImage === index ? "0 2px 8px rgba(15, 23, 42, 0.1)" : "none",
+                          transition: "all 0.2s ease",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <img
+                          src={image}
+                          alt={`${product.name} thumbnail ${index + 1}`}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                            padding: 0,
+                            margin: 0,
+                            display: "block",
+                          }}
+                        />
+                      </button>
+                    ))}
               </div>
 
               <div
@@ -1045,17 +1193,31 @@ export default function FaucetProductPage({
                   boxShadow: "0 4px 20px rgba(0, 0, 0, 0.04)",
                 }}
               >
-                {activeGalleryImage ? (
+                {(isSwitchingVariant || !isMainImageLoaded || !activeGalleryImage) && (
+                  <div
+                    className="pdp-shimmer-box"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      zIndex: 1,
+                    }}
+                  />
+                )}
+                {activeGalleryImage && !isSwitchingVariant ? (
                   <Image
+                    key={activeGalleryImage}
                     src={activeGalleryImage}
                     alt={product.name}
                     fill
                     unoptimized
                     priority
+                    onLoad={() => setIsMainImageLoaded(true)}
                     style={{
                       objectFit: "contain",
                       padding: 0,
                       margin: 0,
+                      opacity: isMainImageLoaded ? 1 : 0,
+                      transition: "opacity 0.22s ease",
                     }}
                   />
                 ) : null}
@@ -1445,40 +1607,53 @@ export default function FaucetProductPage({
                   <div className="variant-grid">
                     {variantProducts.map((variant: any) => {
                       const vId = variant.id || variant.code;
+                      const vRouteId = variant.code || variant.skuCode || variant.id;
                       const vName = variant.colorName || variant.name?.split(" - ")[0] || "Standard";
                       const vImg = variant.image || "/api/media/website/catalogue/products/default/image.webp";
+                      const isCurrentColor =
+                        String(vId) === String(product.id) ||
+                        String(variant.code || "") === String(product.code || "");
 
                       return (
                         <Link
                           key={vId}
-                          href={`/faucets/${category}/${encodeURIComponent(vId)}`}
+                          href={`/faucets/${category}/${encodeURIComponent(String(vRouteId))}`}
                           scroll={false}
-                          onClick={() => handleVariantSwitch(variant)}
+                          onClick={(e) => handleVariantSwitch(variant, e)}
                           style={{
                             textDecoration: "none",
-                            border:
-                              vId === product.id || String(vId) === String(product.code)
-                                ? "2px solid #111111"
-                                : "1px solid #d8d8d8",
+                            border: isCurrentColor
+                              ? "2px solid #111111"
+                              : "1px solid #d8d8d8",
                             backgroundColor: "#ffffff",
-                            padding: "8px 6px 6px",
+                            padding: "2px 2px 6px",
+                            margin: 0,
                             color: "#111111",
                             borderRadius: "6px",
+                            overflow: "hidden",
                           }}
                         >
                           <div
                             style={{
-                              height: "64px",
+                              height: "82px",
+                              width: "100%",
+                              padding: 0,
+                              margin: "0 0 4px 0",
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              marginBottom: "6px",
                             }}
                           >
                             <img
                               src={vImg}
                               alt={vName}
-                              style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                objectFit: "contain",
+                                padding: 0,
+                                margin: 0,
+                              }}
                             />
                           </div>
                           <div
@@ -1490,6 +1665,7 @@ export default function FaucetProductPage({
                               minHeight: "24px",
                               color: "#333333",
                               textAlign: "center",
+                              padding: "0 2px",
                             }}
                           >
                             {vName}
@@ -1540,6 +1716,7 @@ export default function FaucetProductPage({
                     {sizeProducts.length > 0 ? (
                       sizeProducts.map((variant: any) => {
                         const vId = String(variant.id || variant.code);
+                        const vRouteId = String(variant.code || variant.skuCode || variant.id);
                         const vSize = (variant.size || "Standard").trim();
                         const isSelected = String(product.id) === vId || vSize === product.size;
                         const vPrice = Number((variant.inSelling && Number(variant.inSelling) > 0) ? variant.inSelling : (variant.price || product.price || 0));
@@ -1547,9 +1724,9 @@ export default function FaucetProductPage({
                         return (
                           <Link
                             key={vId || vSize}
-                            href={`/faucets/${category}/${encodeURIComponent(vId)}`}
+                            href={`/faucets/${category}/${encodeURIComponent(vRouteId)}`}
                             scroll={false}
-                            onClick={() => handleVariantSwitch(variant)}
+                            onClick={(e) => handleVariantSwitch(variant, e)}
                             style={{
                               textDecoration: "none",
                               display: "inline-flex",
@@ -2021,9 +2198,20 @@ export default function FaucetProductPage({
 
         .product-gallery-column {
           display: grid;
-          grid-template-columns: 78px minmax(0, 1fr);
-          gap: 16px;
+          grid-template-columns: 82px minmax(0, 1fr);
+          gap: 14px;
           align-items: start;
+        }
+
+        @keyframes pdpShimmerAnim {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+
+        .pdp-shimmer-box {
+          background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+          background-size: 200% 100%;
+          animation: pdpShimmerAnim 1.35s infinite linear;
         }
 
         .product-media-column {
@@ -2277,19 +2465,19 @@ export default function FaucetProductPage({
           display: flex;
           flex-direction: column;
           gap: 10px;
-          max-height: 520px;
+          max-height: 540px;
           overflow-y: auto;
-          scrollbar-width: thin;
-          padding-right: 6px;
+          overflow-x: hidden;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+          padding: 0;
+          margin: 0;
         }
 
         .product-thumbs::-webkit-scrollbar {
-          width: 4px;
-        }
-
-        .product-thumbs::-webkit-scrollbar-thumb {
-          background: rgba(17, 17, 17, 0.18);
-          border-radius: 999px;
+          display: none;
+          width: 0;
+          height: 0;
         }
 
         .variant-grid {
