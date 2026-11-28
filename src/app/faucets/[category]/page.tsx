@@ -4,6 +4,7 @@ import Category from "@/models/Category";
 import Subcategory from "@/models/Subcategory";
 import Product from "@/models/Product";
 import CategoryClient from "@/components/catalogue/CategoryClient";
+import { getPublicCategoriesCached, getPublicSubcategoriesCached } from "@/lib/catalogueData";
 
 export const revalidate = 300; // ISR: Pre-render and cache for 5 minutes
 
@@ -159,7 +160,7 @@ export default async function CategoryPage({
       }
     }
 
-    const [prodDocs, catDocs, subDocs] = await Promise.all([
+    const [prodDocs, catsCached, subsCached] = await Promise.all([
       Product.find(productQuery)
         .select(
           "id code skuCode name image price inMrp inSelling size article colorName category categoryId categoryName categorySlug subcategory subcategoryId subcategoryName subcategorySlug collectionName series slug displayOrder createdAt"
@@ -167,21 +168,8 @@ export default async function CategoryPage({
         .sort({ displayOrder: 1, createdAt: -1 })
         .limit(600)
         .lean(),
-      Category.find({
-        status: { $ne: "Inactive" },
-        isVisibleWebsite: { $ne: false },
-        isVisible: { $ne: false },
-      })
-        .select("id name slug image banner status displayOrder productCount")
-        .sort({ displayOrder: 1, name: 1 })
-        .lean(),
-      Subcategory.find({
-        status: { $ne: "Inactive" },
-        isVisibleWebsite: { $ne: false },
-      })
-        .select("id name slug categoryId categoryName image banner status displayOrder productCount")
-        .sort({ displayOrder: 1, name: 1 })
-        .lean(),
+      getPublicCategoriesCached(),
+      getPublicSubcategoriesCached(),
     ]);
 
     if (Array.isArray(prodDocs)) {
@@ -191,17 +179,37 @@ export default async function CategoryPage({
         createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : undefined,
       }));
     }
-    if (Array.isArray(catDocs)) {
-      initialCategories = catDocs.map((doc: any) => ({
-        ...doc,
-        _id: doc._id ? String(doc._id) : undefined,
-      }));
+    if (Array.isArray(catsCached?.data)) {
+      initialCategories = catsCached.data;
     }
-    if (Array.isArray(subDocs)) {
-      initialSubcategories = subDocs.map((doc: any) => ({
-        ...doc,
-        _id: doc._id ? String(doc._id) : undefined,
-      }));
+    if (Array.isArray(subsCached?.data)) {
+      const parentCatId = activeSub?.categoryId || activeCat?.id || "";
+      const parentCatName = (
+        activeSub?.categoryName ||
+        activeCat?.name ||
+        initialProducts[0]?.category ||
+        ""
+      )
+        .toString()
+        .toLowerCase()
+        .trim();
+
+      if (parentCatId || parentCatName) {
+        const filteredSubs = subsCached.data.filter((s: any) => {
+          if (parentCatId && String(s.categoryId) === String(parentCatId)) return true;
+          if (
+            parentCatName &&
+            s.categoryName &&
+            String(s.categoryName).toLowerCase().trim() === parentCatName
+          ) {
+            return true;
+          }
+          return false;
+        });
+        initialSubcategories = filteredSubs.length > 0 ? filteredSubs : subsCached.data;
+      } else {
+        initialSubcategories = subsCached.data;
+      }
     }
   } catch (err) {
     console.error("SSR CategoryPage error:", err);

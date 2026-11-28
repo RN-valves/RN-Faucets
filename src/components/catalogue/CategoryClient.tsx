@@ -142,7 +142,36 @@ export default function CategoryClient({
     searchQuery ? [] : initialProducts
   );
   const [allCategories, setAllCategories] = useState<any[]>(initialCategories);
-  const [relatedSubcategories, setRelatedSubcategories] = useState<any[]>(initialSubcategories);
+  const [relatedSubcategories, setRelatedSubcategories] = useState<any[]>(() => {
+    if (!Array.isArray(initialSubcategories) || initialSubcategories.length === 0) return [];
+    const parentCatId =
+      initialCategoryData?.categoryId ||
+      (!initialCategoryData?.categoryName && initialCategoryData?.id) ||
+      "";
+    const parentCatName = String(
+      initialCategoryData?.categoryName ||
+        initialCategoryData?.name ||
+        initialProducts?.[0]?.category ||
+        ""
+    )
+      .toLowerCase()
+      .trim();
+
+    if (!parentCatId && !parentCatName) return initialSubcategories;
+
+    const filtered = initialSubcategories.filter((s: any) => {
+      if (parentCatId && String(s.categoryId) === String(parentCatId)) return true;
+      if (
+        parentCatName &&
+        s.categoryName &&
+        String(s.categoryName).toLowerCase().trim() === parentCatName
+      ) {
+        return true;
+      }
+      return false;
+    });
+    return filtered.length > 0 ? filtered : initialSubcategories;
+  });
   const [isLoadingProducts, setIsLoadingProducts] = useState(
     Boolean(searchQuery) || initialProducts.length === 0
   );

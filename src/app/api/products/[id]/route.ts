@@ -229,6 +229,15 @@ export async function PUT(
     if ((!body.inMrp || body.inMrp <= 0) && ((body.price && body.price > 0) || (body.inSelling && body.inSelling > 0))) {
       body.inMrp = (body.price && body.price > 0) ? body.price : body.inSelling;
     }
+
+    // If admin explicitly turns on Website Visibility (isVisibleWebsite = true),
+    // ensure an old "Inactive" status is automatically promoted to "In Stock" so the product appears on the website
+    if (body.isVisibleWebsite === true) {
+      const currentStatusLower = String(body.status || "").toLowerCase();
+      if (!body.status || currentStatusLower === "inactive") {
+        body.status = "In Stock";
+      }
+    }
     if ((!body.price || body.price <= 0) && ((body.inSelling && body.inSelling > 0) || (body.inMrp && body.inMrp > 0))) {
       body.price = (body.inSelling && body.inSelling > 0) ? body.inSelling : body.inMrp;
     }
