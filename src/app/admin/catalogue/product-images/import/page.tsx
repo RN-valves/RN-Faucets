@@ -99,7 +99,14 @@ export default function BulkProductImagesImportPage() {
           const workbook = XLSX.read(data, { type: "array" });
           const firstSheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[firstSheetName];
-          const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+          const rawRows: any[] = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+          const jsonRows = rawRows.map((row) => {
+            const cleanRow: Record<string, any> = {};
+            for (const key of Object.keys(row)) {
+              cleanRow[key.trim()] = typeof row[key] === "string" ? row[key].trim() : row[key];
+            }
+            return cleanRow;
+          });
           setParsedData(jsonRows);
         } catch (err) {
           console.error("Excel parse error:", err);

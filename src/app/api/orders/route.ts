@@ -314,7 +314,17 @@ export async function POST(request: Request) {
       }
     }
 
-    const serverTotalAmount = Math.max(1, serverSubtotal - serverDiscountAmount);
+    // ── 2b. Authoritative Shipping Fee Calculation ──
+    // Rule: If order value (serverSubtotal) is less than ₹399, charge ₹99 (for both COD and Online).
+    // If order value is ₹399 or more, shipping is FREE (₹0).
+    const serverShippingFee =
+      adminSession && typeof body.shippingAmount === "number"
+        ? Math.max(0, Number(body.shippingAmount))
+        : serverSubtotal > 0 && serverSubtotal < 399
+        ? 99
+        : 0;
+
+    const serverTotalAmount = Math.max(1, serverSubtotal - serverDiscountAmount + serverShippingFee);
 
     // ── 3. Atomic Sequential Order ID Generation ──
     const rawId = body.id ? String(body.id).replace(/-/g, "").replace(/ORD/i, "OD") : "";
@@ -429,6 +439,8 @@ export async function POST(request: Request) {
       items: verifiedItems,
       discountCode: verifiedDiscountCode,
       discountAmount: serverDiscountAmount,
+      shippingAmount: serverShippingFee,
+      deliveryCharge: serverShippingFee,
       totalAmount: serverTotalAmount,
       customerEmail: customerEmail || body.customerEmail || "",
       gstNumber: gstNumber || body.gstNumber || "",

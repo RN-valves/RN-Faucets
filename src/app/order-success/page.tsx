@@ -12,6 +12,7 @@ interface OrderInfo {
   orderId?: string;
   items: CartItem[];
   total: number;
+  shippingAmount?: number;
   paymentMethod?: string;
   paymentStatus?: string;
   shipping: {
@@ -196,6 +197,25 @@ export default function OrderSuccessPage() {
                   ))}
                 </div>
 
+                {orderInfo.shippingAmount !== undefined && (
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      fontSize: "14px",
+                      color: "#475569",
+                      borderTop: "1px solid #E2E8F0",
+                      paddingTop: "12px",
+                      marginTop: "4px",
+                    }}
+                  >
+                    <span>Shipping Fee</span>
+                    <span style={{ fontWeight: 600, color: orderInfo.shippingAmount > 0 ? "#111111" : "#16A34A" }}>
+                      {orderInfo.shippingAmount > 0 ? `₹${formatPrice(orderInfo.shippingAmount)}` : "FREE"}
+                    </span>
+                  </div>
+                )}
+
                 {/* Total */}
                 <div
                   style={{
@@ -204,12 +224,12 @@ export default function OrderSuccessPage() {
                     fontSize: "15px",
                     fontWeight: 700,
                     color: "#111111",
-                    borderTop: "1px solid #E2E8F0",
-                    paddingTop: "14px",
+                    borderTop: orderInfo.shippingAmount !== undefined ? "none" : "1px solid #E2E8F0",
+                    paddingTop: orderInfo.shippingAmount !== undefined ? "6px" : "14px",
                     marginTop: "4px",
                   }}
                 >
-                  <span>Total Paid</span>
+                  <span>{orderInfo.paymentMethod === "Cash on Delivery" ? "Total Payable" : "Total Paid"}</span>
                   <span>₹{formatPrice(orderInfo.total)}</span>
                 </div>
 

@@ -367,6 +367,8 @@ export default function CheckoutPage() {
       businessName: finalBusinessName,
       discountCode: isCouponApplied ? appliedCouponName : undefined,
       discountAmount: isCouponApplied ? discountAmount : 0,
+      shippingAmount: shippingFee,
+      deliveryCharge: shippingFee,
       items: cartItems.map((item) => ({
         id: item.id,
         name: item.name,
@@ -427,6 +429,7 @@ export default function CheckoutPage() {
               paymentId: createdOrder.pay_link_id || "",
               orderNote,
               shipping: orderPayload.shippingAddress,
+              shippingAmount: shippingFee,
             })
           );
           window.location.href = createdOrder.pay_link_url;
@@ -568,6 +571,7 @@ export default function CheckoutPage() {
             orderId: createdOrder.id || generatedOrderId,
             orderNote,
             shipping: orderPayload.shippingAddress,
+            shippingAmount: shippingFee,
           })
         );
 
@@ -597,7 +601,9 @@ export default function CheckoutPage() {
       ? Math.round(totalMRP * (discountPercent / 100))
       : 0;
   const discountAmount = isCouponApplied ? calculatedDiscount : 0;
-  const finalTotal = Math.max(0, totalMRP - discountAmount);
+  const shippingFee = totalMRP > 0 && totalMRP < 399 ? 99 : 0;
+  const amountNeededForFreeShipping = Math.max(0, 399 - totalMRP);
+  const finalTotal = Math.max(0, totalMRP - discountAmount) + shippingFee;
   const progressToDiscount = Math.max(0, 1500 - totalMRP);
 
   // Auto-Apply matching eligible slab discount
@@ -1541,8 +1547,32 @@ export default function CheckoutPage() {
 
                   <div style={{ display: "flex", justifyContent: "space-between", color: "#475569" }}>
                     <span>Shipping Fee</span>
-                    <span style={{ fontWeight: 700, color: "#059669" }}>FREE</span>
+                    {shippingFee > 0 ? (
+                      <span style={{ fontWeight: 700, color: "#111111" }}>₹{shippingFee}.00</span>
+                    ) : (
+                      <span style={{ fontWeight: 700, color: "#059669" }}>FREE</span>
+                    )}
                   </div>
+
+                  {shippingFee > 0 && (
+                    <div
+                      style={{
+                        backgroundColor: "#fff7ed",
+                        border: "1px solid #fed7aa",
+                        borderRadius: "6px",
+                        padding: "8px 10px",
+                        fontSize: "12px",
+                        color: "#9a3412",
+                        fontWeight: 600,
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "6px",
+                      }}
+                    >
+                      <Truck size={14} color="#ea580c" style={{ flexShrink: 0 }} />
+                      <span>₹99 shipping fee applied for orders below ₹399. Add ₹{formatPrice(amountNeededForFreeShipping)} for FREE delivery.</span>
+                    </div>
+                  )}
 
                   {discountAmount > 0 && (
                     <div style={{ display: "flex", justifyContent: "space-between", color: "#059669" }}>

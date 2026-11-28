@@ -6,7 +6,7 @@ import FooterSection from "@/components/FooterSection";
 import SupportLinksSection from "@/components/SupportLinksSection";
 import { getCartItems, removeFromCart, updateCartQuantity, type CartItem } from "@/utils/cart";
 import { getCustomerSession } from "@/utils/customerAuth";
-import { Trash2, Send, MapPin, Headset, ChevronRight, Tag, CheckCircle2 } from "lucide-react";
+import { Trash2, Send, MapPin, Headset, ChevronRight, Tag, CheckCircle2, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -77,7 +77,9 @@ export default function CartPage() {
       : Math.round(totalPrice * (Number(eligibleSlab.value) / 100))
     : 0;
 
-  const finalTotal = Math.max(0, totalPrice - discountAmount);
+  const shippingFee = totalPrice > 0 && totalPrice < 399 ? 99 : 0;
+  const amountNeededForFreeShipping = Math.max(0, 399 - totalPrice);
+  const finalTotal = Math.max(0, totalPrice - discountAmount) + shippingFee;
 
   if (!isMounted) {
     return null; // Avoid hydration mismatch
@@ -504,6 +506,46 @@ export default function CartPage() {
                   </div>
                 )}
 
+                {shippingFee > 0 ? (
+                  <div
+                    style={{
+                      backgroundColor: "#fff7ed",
+                      border: "1px solid #fed7aa",
+                      borderRadius: "8px",
+                      padding: "10px 14px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      color: "#9a3412",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <Truck size={15} color="#ea580c" style={{ flexShrink: 0 }} />
+                    <span>
+                      Add items worth <strong>₹{formatPrice(amountNeededForFreeShipping)}</strong> more for <strong>FREE Delivery</strong>! (Orders under ₹399 have a ₹99 delivery fee)
+                    </span>
+                  </div>
+                ) : totalPrice >= 399 ? (
+                  <div
+                    style={{
+                      backgroundColor: "#f0fdf4",
+                      border: "1px solid #bbf7d0",
+                      borderRadius: "8px",
+                      padding: "8px 12px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      color: "#166534",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                    }}
+                  >
+                    <CheckCircle2 size={14} color="#16a34a" style={{ flexShrink: 0 }} />
+                    <span>Eligible for <strong>FREE Delivery</strong> (Order above ₹399)</span>
+                  </div>
+                ) : null}
+
                 <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                   <div className="summary-row">
                     <span>Total MRP (Inc. of Taxes)</span>
@@ -512,7 +554,11 @@ export default function CartPage() {
 
                   <div className="summary-row">
                     <span>Shipping Fee</span>
-                    <span style={{ fontWeight: 700, color: "#059669" }}>FREE</span>
+                    {shippingFee > 0 ? (
+                      <span style={{ fontWeight: 700, color: "#111111" }}>₹{shippingFee}.00</span>
+                    ) : (
+                      <span style={{ fontWeight: 700, color: "#059669" }}>FREE</span>
+                    )}
                   </div>
 
                   {discountAmount > 0 && (

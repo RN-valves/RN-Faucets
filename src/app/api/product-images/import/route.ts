@@ -2,6 +2,21 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Product from "@/models/Product";
 
+function getVal(row: any, candidates: string[]): any {
+  if (!row || typeof row !== "object") return undefined;
+  for (const c of candidates) {
+    if (row[c] !== undefined && row[c] !== "") return row[c];
+  }
+  const normCandidates = candidates.map((c) => c.toLowerCase().replace(/[\s_-]+/g, ""));
+  for (const [k, v] of Object.entries(row)) {
+    const normK = k.trim().toLowerCase().replace(/[\s_-]+/g, "");
+    if (normCandidates.includes(normK) && v !== undefined && v !== "") {
+      return v;
+    }
+  }
+  return undefined;
+}
+
 export async function POST(request: Request) {
   try {
     await connectDB();
@@ -17,8 +32,9 @@ export async function POST(request: Request) {
 
     for (const item of items) {
       try {
-        const skuCodeVal = item.sku_code ?? item.skuCode ?? item.article ?? item.code ?? item.id;
-        const imgUrl = (item.image ?? item.image_url ?? item.url ?? "").toString().trim();
+        const skuCodeVal = getVal(item, ["sku_code", "skuCode", "sku", "article", "code", "id", "product_code"]);
+        const imgUrlRaw = getVal(item, ["image", "image_url", "url", "product_image", "img"]);
+        const imgUrl = (imgUrlRaw ?? "").toString().trim();
 
         if (!skuCodeVal || !imgUrl) {
           errorCount++;
@@ -54,9 +70,21 @@ export async function POST(request: Request) {
       }
     }
 
+    if (successCount === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Failed to import product images: 0 products matched. ${errorCount} rows were skipped or invalid. Please check column headers (e.g., 'sku_code' and 'image').`,
+          imported: 0,
+          failed: errorCount,
+        },
+        { status: 400 }
+      );
+    }
+
     return NextResponse.json({
       success: true,
-      message: `Successfully processed ${successCount} product images. ${errorCount > 0 ? `${errorCount} skipped/failed.` : ""}`,
+      message: `Successfully processed ${successCount} product images.${errorCount > 0 ? ` (${errorCount} skipped/failed)` : ""}`,
       imported: successCount,
       failed: errorCount,
     });

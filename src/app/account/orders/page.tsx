@@ -77,6 +77,10 @@ interface OrderData {
   transportNotes?: string;
   orderDate: string;
   deliveryEstimate?: string;
+  discountCode?: string;
+  discountAmount?: number;
+  shippingAmount?: number;
+  deliveryCharge?: number;
 }
 
 type TabType = "all" | "shipped" | "processing" | "delivered" | "pending";
@@ -1295,14 +1299,49 @@ export default function CustomerOrdersPage() {
                 ))}
               </tbody>
               <tfoot>
-                <tr style={{ borderTop: "2px solid #E2E8F0" }}>
-                  <td colSpan={3} style={{ padding: "14px 12px", textAlign: "right", fontWeight: 700, color: "#111111" }}>
-                    Grand Total:
-                  </td>
-                  <td style={{ padding: "14px 12px", textAlign: "right", fontFamily: "monospace", fontSize: "16px", fontWeight: 700, color: "#111111" }}>
-                    ₹{formatPrice(selectedInvoiceOrder.totalAmount)}
-                  </td>
-                </tr>
+                {(() => {
+                  const itSubtotal = (selectedInvoiceOrder.items || []).reduce((acc: number, it: any) => acc + (it.price || 0) * (it.quantity || 1), 0);
+                  const shipVal = Number(selectedInvoiceOrder.shippingAmount || 0);
+                  const discVal = Number(selectedInvoiceOrder.discountAmount || 0);
+                  return (
+                    <>
+                      <tr style={{ borderTop: "2px solid #E2E8F0" }}>
+                        <td colSpan={3} style={{ padding: "8px 12px", textAlign: "right", color: "#64748B", fontSize: "13px" }}>
+                          Subtotal:
+                        </td>
+                        <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: "monospace", color: "#64748B", fontSize: "13px" }}>
+                          ₹{formatPrice(itSubtotal)}
+                        </td>
+                      </tr>
+                      {discVal > 0 && (
+                        <tr>
+                          <td colSpan={3} style={{ padding: "6px 12px", textAlign: "right", color: "#16A34A", fontSize: "13px" }}>
+                            Discount:
+                          </td>
+                          <td style={{ padding: "6px 12px", textAlign: "right", fontFamily: "monospace", color: "#16A34A", fontSize: "13px" }}>
+                            - ₹{formatPrice(discVal)}
+                          </td>
+                        </tr>
+                      )}
+                      <tr>
+                        <td colSpan={3} style={{ padding: "6px 12px", textAlign: "right", color: "#64748B", fontSize: "13px" }}>
+                          Shipping Fee:
+                        </td>
+                        <td style={{ padding: "6px 12px", textAlign: "right", fontFamily: "monospace", color: shipVal > 0 ? "#111111" : "#16A34A", fontWeight: 600, fontSize: "13px" }}>
+                          {shipVal > 0 ? `₹${formatPrice(shipVal)}` : "FREE"}
+                        </td>
+                      </tr>
+                      <tr style={{ borderTop: "1px solid #CBD5E1" }}>
+                        <td colSpan={3} style={{ padding: "12px", textAlign: "right", fontWeight: 700, color: "#111111" }}>
+                          Grand Total:
+                        </td>
+                        <td style={{ padding: "12px", textAlign: "right", fontFamily: "monospace", fontSize: "16px", fontWeight: 700, color: "#111111" }}>
+                          ₹{formatPrice(selectedInvoiceOrder.totalAmount)}
+                        </td>
+                      </tr>
+                    </>
+                  );
+                })()}
               </tfoot>
             </table>
             </div>
