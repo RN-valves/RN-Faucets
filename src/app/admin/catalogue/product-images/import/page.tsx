@@ -22,6 +22,7 @@ export default function BulkProductImagesImportPage() {
   const [file, setFile] = useState<File | null>(null);
   const [parsedData, setParsedData] = useState<any[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [exportingUpdate, setExportingUpdate] = useState(false);
   const [resultMessage, setResultMessage] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -61,8 +62,25 @@ export default function BulkProductImagesImportPage() {
     XLSX.writeFile(wb, `product_images_add_template.xlsx`);
   };
 
-  // Download Update Template (.xlsx)
-  const handleDownloadUpdateTemplate = () => {
+  // Download Update Template (.xlsx) — exports all existing product images from database (matching Laravel update=update)
+  const handleDownloadUpdateTemplate = async () => {
+    setExportingUpdate(true);
+    try {
+      const res = await fetch("/api/product-images?exportAll=true");
+      if (res.ok) {
+        const data = await res.json();
+        const rows = Array.isArray(data.images) && data.images.length > 0 ? data.images : updateSampleRow;
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Update Images Template");
+        XLSX.writeFile(wb, `product_images_update_template.xlsx`);
+        return;
+      }
+    } catch (err) {
+      console.error("Failed to export full product images:", err);
+    } finally {
+      setExportingUpdate(false);
+    }
     const ws = XLSX.utils.json_to_sheet(updateSampleRow);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Update Images Template");
@@ -202,9 +220,10 @@ export default function BulkProductImagesImportPage() {
             <div>
               <button
                 onClick={handleDownloadUpdateTemplate}
-                style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "10px 18px", borderRadius: "8px", border: "1px solid #D97706", background: "#FEF3C7", color: "#B45309", fontWeight: 700, fontSize: "13px", cursor: "pointer" }}
+                disabled={exportingUpdate}
+                style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "10px 18px", borderRadius: "8px", border: "1px solid #D97706", background: "#FEF3C7", color: "#B45309", fontWeight: 700, fontSize: "13px", cursor: exportingUpdate ? "wait" : "pointer" }}
               >
-                <Download size={15} /> Update Template (.xlsx)
+                <Download size={15} /> {exportingUpdate ? "Exporting All Images..." : "Update Template (.xlsx)"}
               </button>
             </div>
           </div>
