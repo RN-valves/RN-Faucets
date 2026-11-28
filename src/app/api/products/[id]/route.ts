@@ -58,7 +58,7 @@ export async function GET(
     // Fast path for public traffic: serve from L1 In-Memory / L2 Redis with stampede protection
     if (!adminSession) {
       const normalizedKey = decodeURIComponent(id).trim().toLowerCase();
-      const cacheKey = `rn:catalogue:product-detail:v3:${normalizedKey}`;
+      const cacheKey = `rn:catalogue:product-detail:v4:${normalizedKey}`;
       const { data, cacheStatus } = await getOrSetCache(
         cacheKey,
         300,

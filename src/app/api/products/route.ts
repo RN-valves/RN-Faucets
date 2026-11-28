@@ -21,7 +21,7 @@ export async function GET(request: Request) {
 
     // Cache public search and category product queries in Redis (5 min TTL)
     if (!isAll) {
-      const cacheKey = `rn:catalogue:products:v5:q:${searchParams.toString().toLowerCase()}`;
+      const cacheKey = `rn:catalogue:products:v6:q:${searchParams.toString().toLowerCase()}`;
       const { data, cacheStatus } = await getOrSetCache(
         cacheKey,
         300,
