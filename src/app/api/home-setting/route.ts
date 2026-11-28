@@ -128,7 +128,7 @@ const DEFAULT_HOME_SETTINGS = {
     visible: true,
     cards: [
       {
-        title: "Become a Dealer / Distributor",
+        title: "Become a Dealer | Distributor",
         description: "Join our pan-India network and partner with India's trusted bath fittings manufacturer.",
         cta: "Join Our Network",
         href: "/business-user-registration",

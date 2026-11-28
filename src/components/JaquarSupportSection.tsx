@@ -30,7 +30,7 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
 
   const defaultCards = [
     {
-      title: "Become A Dealer / Distributor",
+      title: "Become a Dealer | Distributor",
       description: "Join our pan-India network and partner with India's trusted bath fittings manufacturer.",
       cta: "Join Our Network",
       href: "/business-user-registration",
@@ -56,7 +56,8 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
         c.href === "/store-locator" ||
         c.cta?.toLowerCase().includes("store");
 
-      const title = isStoreLocator ? "Become A Dealer / Distributor" : c.title;
+      const rawTitle = isStoreLocator ? "Become a Dealer | Distributor" : String(c.title || "");
+      const title = rawTitle.replace(/Become\s+a\s+Dealer\s*\/\s*Distributor/i, "Become a Dealer | Distributor");
       const description = isStoreLocator
         ? "Join our pan-India network and partner with India's trusted bath fittings manufacturer."
         : c.description;
