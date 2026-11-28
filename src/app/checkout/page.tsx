@@ -46,6 +46,28 @@ function generateOrderId(): string {
   return `RNOD${Math.floor(100000 + Math.random() * 900000)}`;
 }
 
+function isDefaultOrInvalidCustomerName(name?: string): boolean {
+  const trimmed = String(name || "").trim();
+  if (trimmed.length < 2) return true;
+  return /^(customer(\s*\d+)?|user(\s*\d+)?|guest(\s*\d+)?|valued\s+customer|default(\s+user)?|test(\s+user)?|unknown|n\/a|na|-)$/i.test(
+    trimmed
+  );
+}
+
+function isDefaultOrInvalidCustomerEmail(email?: string): boolean {
+  const trimmed = String(email || "").trim().toLowerCase();
+  if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) return true;
+  return (
+    trimmed === "customer@rnvalves.com" ||
+    trimmed === "user@rnvalves.com" ||
+    trimmed === "guest@rnvalves.com" ||
+    trimmed.startsWith("noreply@") ||
+    trimmed.startsWith("no-reply@") ||
+    trimmed.startsWith("default@") ||
+    trimmed.endsWith("@example.com")
+  );
+}
+
 export default function CheckoutPage() {
   const router = useRouter();
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -79,6 +101,7 @@ export default function CheckoutPage() {
 
   // Email and GST Invoice Details
   const [checkoutEmail, setCheckoutEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [checkoutGstNumber, setCheckoutGstNumber] = useState("");
   const [checkoutBusinessName, setCheckoutBusinessName] = useState("");
   const [isGstApplied, setIsGstApplied] = useState(false);
@@ -101,7 +124,9 @@ export default function CheckoutPage() {
     setIsAuthChecking(false);
 
     if (session) {
-      if (session.email) setCheckoutEmail(session.email);
+      if (session.email && !isDefaultOrInvalidCustomerEmail(session.email)) {
+        setCheckoutEmail(session.email);
+      }
       if (session.gstNumber) {
         setCheckoutGstNumber(session.gstNumber);
         setIsGstApplied(true);
@@ -124,7 +149,9 @@ export default function CheckoutPage() {
       .then((res) => res.json())
       .then((data) => {
         if (data.user) {
-          if (data.user.email) setCheckoutEmail(data.user.email);
+          if (data.user.email && !isDefaultOrInvalidCustomerEmail(data.user.email)) {
+            setCheckoutEmail(data.user.email);
+          }
           if (data.user.gstNumber) {
             setCheckoutGstNumber(data.user.gstNumber);
             setIsGstApplied(true);
@@ -168,15 +195,32 @@ export default function CheckoutPage() {
     }
 
     if (loadedAddresses.length > 0) {
-      setAddresses(loadedAddresses);
-      setSelectedAddressId(loadedAddresses[0].id);
+      const sanitizedAddresses = loadedAddresses.map((addr) => ({
+        ...addr,
+        name: isDefaultOrInvalidCustomerName(addr.name) ? "" : addr.name,
+      }));
+      setAddresses(sanitizedAddresses);
+      setSelectedAddressId(sanitizedAddresses[0].id);
+      if (isDefaultOrInvalidCustomerName(sanitizedAddresses[0].name)) {
+        setEditingAddrId(sanitizedAddresses[0].id);
+        setNewAddr({
+          name: "",
+          label: sanitizedAddresses[0].label || "HOME",
+          phone: sanitizedAddresses[0].phone || session?.mobile || "",
+          addressLine: sanitizedAddresses[0].addressLine || "",
+          city: sanitizedAddresses[0].city || "",
+          state: sanitizedAddresses[0].state || "",
+          pinCode: sanitizedAddresses[0].pinCode || "",
+        });
+        setShowAddForm(true);
+      }
     } else {
       setAddresses([]);
       setShowAddForm(true);
       if (session) {
         setNewAddr((prev) => ({
           ...prev,
-          name: session.name || "",
+          name: session.name && !isDefaultOrInvalidCustomerName(session.name) ? session.name : "",
           phone: session.mobile || "",
         }));
       }
@@ -256,7 +300,15 @@ export default function CheckoutPage() {
   const handleAddressFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const errors: Record<string, string> = {};
-    if (!newAddr.name.trim()) errors.name = "Name is required";
+    if (isDefaultOrInvalidCustomerName(newAddr.name)) {
+      errors.name = "Please enter your real full name (default name like 'Customer' is not allowed)";
+    }
+    if (isDefaultOrInvalidCustomerEmail(checkoutEmail)) {
+      errors.email = "A valid personal or business email address is required";
+      setEmailError("A valid personal or business email address is required");
+    } else {
+      setEmailError("");
+    }
     if (!newAddr.phone.trim() || newAddr.phone.replace(/[^\d]/g, "").length < 10) {
       errors.phone = "Valid 10-digit phone is required";
     }
@@ -275,13 +327,14 @@ export default function CheckoutPage() {
     let updatedList: Address[];
     if (editingAddrId) {
       // Update existing address
-      updatedList = addresses.map((a) => (a.id === editingAddrId ? { ...a, ...newAddr } : a));
+      updatedList = addresses.map((a) => (a.id === editingAddrId ? { ...a, ...newAddr, name: newAddr.name.trim() } : a));
       setEditingAddrId(null);
     } else {
       // Create new address
       const created: Address = {
         id: `addr-${Date.now()}`,
         ...newAddr,
+        name: newAddr.name.trim(),
       };
       updatedList = [...addresses, created];
       setSelectedAddressId(created.id);
@@ -295,7 +348,7 @@ export default function CheckoutPage() {
     setShowAddForm(false);
     const session = getCustomerSession();
     setNewAddr({
-      name: session?.name || "",
+      name: session?.name && !isDefaultOrInvalidCustomerName(session.name) ? session.name : "",
       label: "HOME",
       phone: session?.mobile || "",
       addressLine: "",
@@ -333,28 +386,60 @@ export default function CheckoutPage() {
 
     const selectedAddress = addresses.find((a) => a.id === selectedAddressId);
     if (!selectedAddress) {
-      alert("Please select or add a delivery address.");
+      setShowAddForm(true);
+      alert("Please fill in and save your delivery address (including your full name and email) to place the order.");
       return;
     }
 
-    const finalEmail = checkoutEmail.trim() || session?.email || "customer@rnvalves.com";
-    const customerPhone = selectedAddress.phone || session?.mobile || "9999999999";
-    const customerName = selectedAddress.name || session?.name || "Customer";
+    const candidateName = (selectedAddress.name || "").trim();
+    if (isDefaultOrInvalidCustomerName(candidateName)) {
+      handleEditAddress({ ...selectedAddress, name: "" });
+      setFormErrors((prev) => ({
+        ...prev,
+        name: "Your real full name is compulsory (default user name is not allowed).",
+      }));
+      alert("Please enter your real Full Name in the Delivery Address form before placing the order.");
+      return;
+    }
+
+    const candidateEmail = checkoutEmail.trim();
+    if (isDefaultOrInvalidCustomerEmail(candidateEmail)) {
+      setEmailError("Your real email address is compulsory to place an order (default email is not allowed).");
+      setFormErrors((prev) => ({
+        ...prev,
+        email: "Your real email address is compulsory to place an order.",
+      }));
+      alert("Please enter a valid Email Address before placing your order.");
+      return;
+    }
+    setEmailError("");
+
+    const finalEmail = candidateEmail;
+    const customerPhone = (selectedAddress.phone || session?.mobile || "").trim();
+    if (!customerPhone || customerPhone.replace(/\D/g, "").length < 10) {
+      handleEditAddress(selectedAddress);
+      setFormErrors((prev) => ({
+        ...prev,
+        phone: "A valid 10-digit mobile number is required.",
+      }));
+      alert("Please enter a valid 10-digit phone number.");
+      return;
+    }
+    const customerName = candidateName;
     const finalGst = isGstApplied ? checkoutGstNumber.trim().toUpperCase() : "";
     const finalBusinessName = isGstApplied ? checkoutBusinessName.trim() : "";
 
-    // Sync profile in background
-    if (finalEmail || finalGst || finalBusinessName) {
-      fetch("/api/user/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: finalEmail,
-          gstNumber: finalGst,
-          businessName: finalBusinessName,
-        }),
-      }).catch(() => {});
-    }
+    // Sync profile in background with real name & email
+    fetch("/api/user/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: customerName,
+        email: finalEmail,
+        gstNumber: finalGst,
+        businessName: finalBusinessName,
+      }),
+    }).catch(() => {});
 
     const generatedOrderId = generateOrderId();
 
@@ -934,12 +1019,39 @@ export default function CheckoutPage() {
                         </label>
                         <input
                           type="text"
+                          required
                           value={newAddr.name}
-                          onChange={(e) => setNewAddr((prev) => ({ ...prev, name: e.target.value }))}
+                          onChange={(e) => {
+                            setNewAddr((prev) => ({ ...prev, name: e.target.value }));
+                            if (formErrors.name) setFormErrors((prev) => ({ ...prev, name: "" }));
+                          }}
                           className={`checkout-input-field ${formErrors.name ? "error" : ""}`}
-                          placeholder="e.g. John Doe"
+                          placeholder="Enter your full name"
                         />
                         {formErrors.name && <span style={{ color: "#ef4444", fontSize: "11px", marginTop: "2px", display: "block" }}>{formErrors.name}</span>}
+                      </div>
+
+                      <div>
+                        <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#374151", marginBottom: "4px" }}>
+                          Email Address *
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          value={checkoutEmail}
+                          onChange={(e) => {
+                            setCheckoutEmail(e.target.value);
+                            if (emailError) setEmailError("");
+                            if (formErrors.email) setFormErrors((prev) => ({ ...prev, email: "" }));
+                          }}
+                          className={`checkout-input-field ${formErrors.email || emailError ? "error" : ""}`}
+                          placeholder="Enter your email address"
+                        />
+                        {(formErrors.email || emailError) && (
+                          <span style={{ color: "#ef4444", fontSize: "11px", marginTop: "2px", display: "block" }}>
+                            {formErrors.email || emailError}
+                          </span>
+                        )}
                       </div>
 
                       <div>
@@ -948,6 +1060,7 @@ export default function CheckoutPage() {
                         </label>
                         <input
                           type="tel"
+                          required
                           value={newAddr.phone}
                           onChange={(e) => setNewAddr((prev) => ({ ...prev, phone: e.target.value }))}
                           className={`checkout-input-field ${formErrors.phone ? "error" : ""}`}
@@ -1158,21 +1271,31 @@ export default function CheckoutPage() {
                 <div style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: "16px" }}>
                   <div>
                     <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#374151", marginBottom: "6px" }}>
-                      Email Address (For Tax Invoices &amp; Tracking)
+                      Email Address (For Tax Invoices &amp; Tracking) <span style={{ color: "#dc2626" }}>*</span>
                     </label>
                     <div style={{ position: "relative" }}>
                       <input
                         type="email"
-                        placeholder="your-email@example.com"
+                        required
+                        placeholder="Enter your email address"
                         value={checkoutEmail}
-                        onChange={(e) => setCheckoutEmail(e.target.value)}
-                        className="checkout-input-field"
+                        onChange={(e) => {
+                          setCheckoutEmail(e.target.value);
+                          if (emailError) setEmailError("");
+                          if (formErrors.email) setFormErrors((prev) => ({ ...prev, email: "" }));
+                        }}
+                        className={`checkout-input-field ${emailError ? "error" : ""}`}
                         style={{ paddingLeft: "36px" }}
                       />
                       <Mail size={16} style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }} />
                     </div>
+                    {emailError && (
+                      <span style={{ fontSize: "11.5px", color: "#dc2626", fontWeight: 600, marginTop: "4px", display: "block" }}>
+                        {emailError}
+                      </span>
+                    )}
                     <span style={{ fontSize: "11px", color: "#64748b", marginTop: "4px", display: "block" }}>
-                      Order confirmation, dispatch details, and tax invoice will be sent here.
+                      Compulsory: Order confirmation, dispatch details, and tax invoice will be sent here.
                     </span>
                   </div>
 

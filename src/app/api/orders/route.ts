@@ -26,6 +26,29 @@ function resolveAuthoritativeProductPrice(rawProduct: any, fallbackPrice: number
   return Math.max(1, Math.round(price));
 }
 
+function isDefaultOrInvalidCustomerNameServer(name?: string): boolean {
+  const trimmed = String(name || "").trim();
+  if (trimmed.length < 2) return true;
+  return /^(customer(\s*\d+)?|user(\s*\d+)?|guest(\s*\d+)?|valued\s+customer|default(\s+user)?|test(\s+user)?|unknown|n\/a|na|-)$/i.test(
+    trimmed
+  );
+}
+
+function isDefaultOrInvalidCustomerEmailServer(email?: string): boolean {
+  const trimmed = String(email || "").trim().toLowerCase();
+  if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) return true;
+  return (
+    trimmed === "customer@rnvalves.com" ||
+    trimmed === "user@rnvalves.com" ||
+    trimmed === "guest@rnvalves.com" ||
+    trimmed === "ecommerce@rnvalves.com" ||
+    trimmed.startsWith("noreply@") ||
+    trimmed.startsWith("no-reply@") ||
+    trimmed.startsWith("default@") ||
+    trimmed.endsWith("@example.com")
+  );
+}
+
 export async function GET(request: Request) {
   try {
     await connectDB();
@@ -163,6 +186,24 @@ export async function POST(request: Request) {
 
     if (!Array.isArray(body.items) || body.items.length === 0) {
       return NextResponse.json({ error: "Order must contain at least one item." }, { status: 400 });
+    }
+
+    const incomingName = String(body.customerName || body.shippingAddress?.firstName || "").trim();
+    const incomingEmail = String(body.customerEmail || body.shippingAddress?.email || "").trim();
+
+    if (!adminSession) {
+      if (isDefaultOrInvalidCustomerNameServer(incomingName)) {
+        return NextResponse.json(
+          { error: "Customer Full Name is compulsory. Default user name is not allowed." },
+          { status: 400 }
+        );
+      }
+      if (isDefaultOrInvalidCustomerEmailServer(incomingEmail)) {
+        return NextResponse.json(
+          { error: "A valid Customer Email Address is compulsory. Default email is not allowed." },
+          { status: 400 }
+        );
+      }
     }
 
     // ── 1. Authoritative Server-Side Product Price & Stock Validation ──
@@ -355,7 +396,7 @@ export async function POST(request: Request) {
       }).lean();
 
       if (userDoc) {
-        if ((!customerEmail || customerEmail.includes("noreply")) && userDoc.email) {
+        if ((!customerEmail || customerEmail.includes("noreply")) && userDoc.email && !isDefaultOrInvalidCustomerEmailServer(userDoc.email)) {
           customerEmail = userDoc.email;
         }
         if (!gstNumber && userDoc.gstNumber) {
@@ -363,6 +404,18 @@ export async function POST(request: Request) {
         }
         if (!businessName && userDoc.businessName) {
           businessName = userDoc.businessName;
+        }
+
+        // Persist the customer's verified real Name & real Email onto their User profile if previously default/blank
+        const profileUpdates: Record<string, string> = {};
+        if (!isDefaultOrInvalidCustomerNameServer(incomingName) && isDefaultOrInvalidCustomerNameServer(userDoc.name)) {
+          profileUpdates.name = incomingName;
+        }
+        if (!isDefaultOrInvalidCustomerEmailServer(incomingEmail) && isDefaultOrInvalidCustomerEmailServer(userDoc.email)) {
+          profileUpdates.email = incomingEmail;
+        }
+        if (Object.keys(profileUpdates).length > 0) {
+          await User.updateOne({ _id: userDoc._id }, { $set: profileUpdates }).catch(() => {});
         }
       }
     }
