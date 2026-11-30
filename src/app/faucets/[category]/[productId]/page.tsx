@@ -943,9 +943,9 @@ export default function FaucetProductPage({
           data-header-theme="light"
           className="product-detail-outer-section"
           style={{
-            maxWidth: "1360px",
+            maxWidth: "1520px",
             margin: "0 auto",
-            padding: "138px 28px 80px",
+            padding: "132px 28px 80px",
             boxSizing: "border-box",
             width: "100%",
           }}
@@ -959,16 +959,16 @@ export default function FaucetProductPage({
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "minmax(0, 1.05fr) minmax(0, 0.95fr)",
-              gap: "48px",
+              gridTemplateColumns: "minmax(0, 1.24fr) minmax(0, 0.86fr)",
+              gap: "38px",
               alignItems: "start",
             }}
           >
             {/* Left Media Column Shimmer */}
-            <div style={{ display: "grid", gridTemplateColumns: "84px minmax(0, 1fr)", gap: "16px", alignItems: "start" }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "100px minmax(0, 1fr)", gap: "16px", alignItems: "start" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                 {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="pdp-shimmer" style={{ width: "80px", height: "80px", borderRadius: "8px" }} />
+                  <div key={i} className="pdp-shimmer" style={{ width: "96px", height: "96px", borderRadius: "10px" }} />
                 ))}
               </div>
               <div className="pdp-shimmer" style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: "16px" }} />
@@ -1014,9 +1014,9 @@ export default function FaucetProductPage({
         data-header-theme="light"
         className="product-detail-outer-section"
         style={{
-          maxWidth: "1360px",
+          maxWidth: "1520px",
           margin: "0 auto",
-          padding: "138px 28px 80px",
+          padding: "132px 28px 80px",
           boxSizing: "border-box",
           width: "100%",
           overflowX: "hidden",
@@ -1124,9 +1124,9 @@ export default function FaucetProductPage({
                         key={`thumb-shimmer-${idx}`}
                         className="pdp-shimmer-box"
                         style={{
-                          width: "80px",
-                          height: "80px",
-                          borderRadius: "8px",
+                          width: "96px",
+                          height: "96px",
+                          borderRadius: "10px",
                           flexShrink: 0,
                         }}
                       />
@@ -1142,20 +1142,20 @@ export default function FaucetProductPage({
                           }
                         }}
                         style={{
-                          width: "80px",
-                          height: "80px",
+                          width: "96px",
+                          height: "96px",
                           padding: 0,
                           margin: 0,
                           overflow: "hidden",
                           border:
-                            selectedImage === index ? "2px solid #0f172a" : "1px solid #e2e8f0",
+                            selectedImage === index ? "2.5px solid #0f172a" : "1px solid #e2e8f0",
                           background: "#ffffff",
                           cursor: "pointer",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          borderRadius: "8px",
-                          boxShadow: selectedImage === index ? "0 2px 8px rgba(15, 23, 42, 0.1)" : "none",
+                          borderRadius: "10px",
+                          boxShadow: selectedImage === index ? "0 4px 12px rgba(15, 23, 42, 0.14)" : "none",
                           transition: "all 0.2s ease",
                           flexShrink: 0,
                         }}
@@ -1185,7 +1185,7 @@ export default function FaucetProductPage({
                   margin: 0,
                   background: "#ffffff",
                   border: "1px solid #f1f5f9",
-                  borderRadius: "16px",
+                  borderRadius: "18px",
                   overflow: "hidden",
                   display: "flex",
                   alignItems: "center",
@@ -1213,7 +1213,9 @@ export default function FaucetProductPage({
                     priority
                     onLoad={() => setIsMainImageLoaded(true)}
                     style={{
-                      objectFit: "contain",
+                      objectFit: "cover",
+                      width: "100%",
+                      height: "100%",
                       padding: 0,
                       margin: 0,
                       opacity: isMainImageLoaded ? 1 : 0,
@@ -2191,15 +2193,15 @@ export default function FaucetProductPage({
       <style jsx>{`
         .product-detail-layout {
           display: grid;
-          grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-          gap: 48px;
+          grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.86fr);
+          gap: 38px;
           align-items: start;
         }
 
         .product-gallery-column {
           display: grid;
-          grid-template-columns: 82px minmax(0, 1fr);
-          gap: 14px;
+          grid-template-columns: 100px minmax(0, 1fr);
+          gap: 16px;
           align-items: start;
         }
 
@@ -2464,8 +2466,8 @@ export default function FaucetProductPage({
         .product-thumbs {
           display: flex;
           flex-direction: column;
-          gap: 10px;
-          max-height: 540px;
+          gap: 12px;
+          max-height: 680px;
           overflow-y: auto;
           overflow-x: hidden;
           scrollbar-width: none;
