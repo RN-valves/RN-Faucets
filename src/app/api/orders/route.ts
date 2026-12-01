@@ -493,7 +493,7 @@ export async function POST(request: Request) {
       discountCode: verifiedDiscountCode,
       discountAmount: serverDiscountAmount,
       shippingAmount: serverShippingFee,
-      deliveryCharge: serverShippingFee,
+      deliveryCharge: 0,
       totalAmount: serverTotalAmount,
       customerEmail: customerEmail || body.customerEmail || "",
       gstNumber: gstNumber || body.gstNumber || "",

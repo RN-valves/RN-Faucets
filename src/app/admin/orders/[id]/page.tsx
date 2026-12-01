@@ -662,7 +662,14 @@ export default function AdminOrderDetailPage() {
   }, [order]);
 
   const isPaid = order?.paymentStatus === "Paid";
-  const hasShippingAssigned = Boolean(order?.trackingNumber || (order?.deliveryCharge && order.deliveryCharge > 0));
+  const hasShippingAssigned = Boolean(
+    (order?.trackingNumber && String(order.trackingNumber).trim() !== "") ||
+    (order?.carrierId && String(order.carrierId).trim() !== "") ||
+    (order?.courierPartner &&
+      String(order.courierPartner).trim() !== "" &&
+      order?.shippingProvider &&
+      order.shippingProvider !== "Manual")
+  );
 
   // Customer personal fields
   const customerName = order?.customerName || order?.shippingAddress?.firstName || "—";

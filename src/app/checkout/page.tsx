@@ -453,7 +453,7 @@ export default function CheckoutPage() {
       discountCode: isCouponApplied ? appliedCouponName : undefined,
       discountAmount: isCouponApplied ? discountAmount : 0,
       shippingAmount: shippingFee,
-      deliveryCharge: shippingFee,
+      deliveryCharge: 0,
       items: cartItems.map((item) => ({
         id: item.id,
         name: item.name,
