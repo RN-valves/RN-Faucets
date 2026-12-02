@@ -40,7 +40,8 @@ const PinterestIcon = () => (
 );
 
 const NAV_COL_1 = [
-  { label: "About RN Valves", href: "/about-us" },
+  { label: "About Us", href: "/about-us" },
+  { label: "R&D", href: "/r-and-d" },
   { label: "Career with Us", href: "/career" },
   { label: "Our Blogs", href: "/blogs" },
   { label: "Contact Us", href: "/contact-us" },

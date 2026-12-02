@@ -476,6 +476,7 @@ export default function Header({ data }: HeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [activeUserMenuLink, setActiveUserMenuLink] = useState<string | null>(null);
+  const [aboutMenuExpanded, setAboutMenuExpanded] = useState(false);
   const [activeMegaMenu, setActiveMegaMenu] = useState<MegaMenuType | null>(null);
   const megaMenuTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [isHeaderHovered, setIsHeaderHovered] = useState(false);
@@ -2179,75 +2180,186 @@ export default function Header({ data }: HeaderProps) {
             <ul style={{ listStyle: "none", padding: 0, margin: "44px 0 0" }}>
               {USER_MENU_LINKS.map((link) => {
                 const targetHref = USER_MENU_ROUTES[link] || "/catalogues";
+                const isAboutItem = link === "About Us";
                 return (
                 <li key={link} style={{ marginBottom: "26px", border: "none", boxShadow: "none" }}>
-                  <a
-                    href={targetHref}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      const route = USER_MENU_ROUTES[link];
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <a
+                      href={targetHref}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (isAboutItem) {
+                          setAboutMenuExpanded((prev) => !prev);
+                          setActiveUserMenuLink("About Us");
+                          return;
+                        }
+                        const route = USER_MENU_ROUTES[link];
 
-                      if (route) {
-                        setActiveUserMenuLink(null);
-                        setUserMenuOpen(false);
-                        router.push(route);
-                      } else if (link === "Our Products") {
-                        setActiveUserMenuLink(link);
-                      } else {
-                        setActiveUserMenuLink(null);
-                        setUserMenuOpen(false);
-                      }
-                    }}
-                    style={{
-                      textDecoration: "none",
-                      fontFamily: "'Inter', 'Helvetica Neue', Helvetica, 'Manrope', system-ui, sans-serif",
-                      fontSize: "clamp(18px, 1.35vw, 22px)",
-                      fontWeight: activeUserMenuLink === link ? 500 : 300,
-                      letterSpacing: "-0.01em",
-                      color:
-                        activeUserMenuLink === link ? "#ffffff" : "rgba(255, 255, 255, 0.7)",
-                      lineHeight: 1.4,
-                      border: "none",
-                      outline: "none",
-                      boxShadow: "none",
-                      display: "inline-block",
-                      transformOrigin: "left center",
-                      position: "relative",
-                      paddingLeft: activeUserMenuLink === link ? "14px" : "0px",
-                      transition: "color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.3s ease, padding-left 0.25s ease",
-                    }}
-                    onMouseEnter={(e) => {
-                      (e.currentTarget as HTMLAnchorElement).style.color = "#ffffff";
-                      (e.currentTarget as HTMLAnchorElement).style.transform = "scale(1.05) translateX(4px)";
-                      (e.currentTarget as HTMLAnchorElement).style.textShadow = "0 0 15px rgba(255,255,255,0.3)";
-                      if (link === "Our Products") {
-                        preloadCatalogueData();
-                        preheatOurProductsImages();
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      (e.currentTarget as HTMLAnchorElement).style.color =
-                        activeUserMenuLink === link ? "#ffffff" : "rgba(255, 255, 255, 0.7)";
-                      (e.currentTarget as HTMLAnchorElement).style.transform = "scale(1) translateX(0)";
-                      (e.currentTarget as HTMLAnchorElement).style.textShadow = "none";
-                    }}
-                  >
-                    {activeUserMenuLink === link ? (
-                      <span
-                        style={{
-                          position: "absolute",
-                          left: "0px",
-                          top: "3px",
-                          bottom: "3px",
-                          width: "3px",
-                          borderRadius: "999px",
-                          background: "linear-gradient(180deg, #00AEEF 0%, #0077B6 100%)",
-                          boxShadow: "0 0 12px rgba(0, 174, 239, 0.85)",
+                        if (route) {
+                          setActiveUserMenuLink(null);
+                          setUserMenuOpen(false);
+                          router.push(route);
+                        } else if (link === "Our Products") {
+                          setActiveUserMenuLink(link);
+                        } else {
+                          setActiveUserMenuLink(null);
+                          setUserMenuOpen(false);
+                        }
+                      }}
+                      style={{
+                        textDecoration: "none",
+                        fontFamily: "'Inter', 'Helvetica Neue', Helvetica, 'Manrope', system-ui, sans-serif",
+                        fontSize: "clamp(18px, 1.35vw, 22px)",
+                        fontWeight: activeUserMenuLink === link || (isAboutItem && aboutMenuExpanded) ? 500 : 300,
+                        letterSpacing: "-0.01em",
+                        color:
+                          activeUserMenuLink === link || (isAboutItem && aboutMenuExpanded)
+                            ? "#ffffff"
+                            : "rgba(255, 255, 255, 0.7)",
+                        lineHeight: 1.4,
+                        border: "none",
+                        outline: "none",
+                        boxShadow: "none",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "10px",
+                        transformOrigin: "left center",
+                        position: "relative",
+                        paddingLeft:
+                          activeUserMenuLink === link || (isAboutItem && aboutMenuExpanded) ? "14px" : "0px",
+                        transition: "color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.3s ease, padding-left 0.25s ease",
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLAnchorElement).style.color = "#ffffff";
+                        (e.currentTarget as HTMLAnchorElement).style.transform = "scale(1.05) translateX(4px)";
+                        (e.currentTarget as HTMLAnchorElement).style.textShadow = "0 0 15px rgba(255,255,255,0.3)";
+                        if (link === "Our Products") {
+                          preloadCatalogueData();
+                          preheatOurProductsImages();
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLAnchorElement).style.color =
+                          activeUserMenuLink === link || (isAboutItem && aboutMenuExpanded)
+                            ? "#ffffff"
+                            : "rgba(255, 255, 255, 0.7)";
+                        (e.currentTarget as HTMLAnchorElement).style.transform = "scale(1) translateX(0)";
+                        (e.currentTarget as HTMLAnchorElement).style.textShadow = "none";
+                      }}
+                    >
+                      {activeUserMenuLink === link || (isAboutItem && aboutMenuExpanded) ? (
+                        <span
+                          style={{
+                            position: "absolute",
+                            left: "0px",
+                            top: "3px",
+                            bottom: "3px",
+                            width: "3px",
+                            borderRadius: "999px",
+                            background: "linear-gradient(180deg, #00AEEF 0%, #0077B6 100%)",
+                            boxShadow: "0 0 12px rgba(0, 174, 239, 0.85)",
+                          }}
+                        />
+                      ) : null}
+                      <span>{link}</span>
+                      {isAboutItem && (
+                        <svg
+                          width="17"
+                          height="17"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#38BDF8"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          style={{
+                            transform: aboutMenuExpanded ? "rotate(180deg)" : "rotate(0deg)",
+                            transition: "transform 0.25s ease",
+                            marginTop: "2px",
+                          }}
+                        >
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      )}
+                    </a>
+                  </div>
+
+                  {/* Expandable Sub-Dropdown under "About Us" in Drawer */}
+                  {isAboutItem && aboutMenuExpanded && (
+                    <div
+                      style={{
+                        marginTop: "12px",
+                        marginLeft: "16px",
+                        paddingLeft: "16px",
+                        borderLeft: "1px solid rgba(56, 189, 248, 0.35)",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "12px",
+                      }}
+                    >
+                      <a
+                        href="/about-us"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setActiveUserMenuLink(null);
+                          setUserMenuOpen(false);
+                          router.push("/about-us");
                         }}
-                      />
-                    ) : null}
-                    {link}
-                  </a>
+                        style={{
+                          textDecoration: "none",
+                          fontSize: "15.5px",
+                          fontWeight: pathname === "/about-us" ? 700 : 400,
+                          color: pathname === "/about-us" ? "#38BDF8" : "rgba(255,255,255,0.78)",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          transition: "color 0.2s ease, transform 0.2s ease",
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = "#FFFFFF";
+                          e.currentTarget.style.transform = "translateX(4px)";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color =
+                            pathname === "/about-us" ? "#38BDF8" : "rgba(255,255,255,0.78)";
+                          e.currentTarget.style.transform = "translateX(0)";
+                        }}
+                      >
+                        <span>About Us</span>
+                      </a>
+
+                      <a
+                        href="/r-and-d"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setActiveUserMenuLink(null);
+                          setUserMenuOpen(false);
+                          router.push("/r-and-d");
+                        }}
+                        style={{
+                          textDecoration: "none",
+                          fontSize: "15.5px",
+                          fontWeight: pathname === "/r-and-d" ? 700 : 400,
+                          color: pathname === "/r-and-d" ? "#38BDF8" : "rgba(255,255,255,0.78)",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          transition: "color 0.2s ease, transform 0.2s ease",
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = "#FFFFFF";
+                          e.currentTarget.style.transform = "translateX(4px)";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color =
+                            pathname === "/r-and-d" ? "#38BDF8" : "rgba(255,255,255,0.78)";
+                          e.currentTarget.style.transform = "translateX(0)";
+                        }}
+                      >
+                        <span>R&amp;D</span>
+                      </a>
+                    </div>
+                  )}
                 </li>
                 );
               })}

@@ -91,6 +91,7 @@ function CheckIcon() {
 
 export default function AboutUsPage() {
   const [aboutSetting, setAboutSetting] = useState<any>(null);
+  const [aboutPageDropdownOpen, setAboutPageDropdownOpen] = useState(false);
 
   useEffect(() => {
     getAdminAboutSetting().then((data) => {
@@ -187,6 +188,137 @@ export default function AboutUsPage() {
               minHeight: 0,
             }}
           >
+            {/* About Us Dropdown Switcher Bar (Company Overview <-> R&D Page) */}
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "14px",
+                paddingBottom: "18px",
+                borderBottom: "1px solid #E2E8F0",
+              }}
+            >
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  fontSize: "12.5px",
+                  fontWeight: 700,
+                  color: "#64748B",
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                }}
+              >
+                <span>RN Valves &amp; Faucets</span>
+                <span>•</span>
+                <span style={{ color: ACCENT }}>Corporate &amp; Innovation Profile</span>
+              </div>
+
+              <div style={{ position: "relative" }}>
+                <button
+                  type="button"
+                  onClick={() => setAboutPageDropdownOpen((prev) => !prev)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "10px 18px",
+                    borderRadius: "999px",
+                    background: "#F8FAFC",
+                    border: `1.5px solid ${ACCENT}`,
+                    color: "#0F172A",
+                    fontSize: "13.5px",
+                    fontWeight: 800,
+                    cursor: "pointer",
+                    boxShadow: "0 4px 16px rgba(0, 174, 239, 0.12)",
+                  }}
+                >
+                  <span
+                    style={{
+                      width: "8px",
+                      height: "8px",
+                      borderRadius: "50%",
+                      background: ACCENT,
+                    }}
+                  />
+                  <span>About Us</span>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0077B6"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{
+                      transform: aboutPageDropdownOpen ? "rotate(180deg)" : "rotate(0deg)",
+                      transition: "transform 0.22s ease",
+                    }}
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+
+                {aboutPageDropdownOpen && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      right: 0,
+                      top: "calc(100% + 8px)",
+                      width: "210px",
+                      background: "#FFFFFF",
+                      borderRadius: "14px",
+                      padding: "6px",
+                      boxShadow: "0 20px 50px rgba(2, 23, 45, 0.18)",
+                      border: "1px solid rgba(0, 174, 239, 0.25)",
+                      zIndex: 50,
+                    }}
+                  >
+                    <a
+                      href="/about-us"
+                      onClick={() => setAboutPageDropdownOpen(false)}
+                      style={{
+                        display: "block",
+                        padding: "10px 14px",
+                        borderRadius: "10px",
+                        textDecoration: "none",
+                        background: "rgba(0, 174, 239, 0.08)",
+                        fontSize: "14px",
+                        fontWeight: 700,
+                        color: "#0077B6",
+                      }}
+                    >
+                      About Us
+                    </a>
+
+                    <a
+                      href="/r-and-d"
+                      onClick={() => setAboutPageDropdownOpen(false)}
+                      style={{
+                        display: "block",
+                        padding: "10px 14px",
+                        borderRadius: "10px",
+                        textDecoration: "none",
+                        marginTop: "2px",
+                        fontSize: "14px",
+                        fontWeight: 700,
+                        color: "#0F172A",
+                        transition: "background 0.15s ease",
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = "#F1F5F9")}
+                      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                    >
+                      R&amp;D
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+
             {/* Intro row */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16 items-start">
               <h2
