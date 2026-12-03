@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
 
@@ -8,6 +9,8 @@ const ACCENT = "#00AEEF";
 
 interface HeroVisualItem {
   id: string;
+  step: string;
+  tabLabel: string;
   title: string;
   subtitle: string;
   tag: string;
@@ -17,38 +20,177 @@ interface HeroVisualItem {
 
 const HERO_VISUALS: HeroVisualItem[] = [
   {
-    id: "exploded-architecture",
-    title: "Exploded Component Architecture",
-    subtitle: "Smarter Design. Superior Performance. — Full PTMT internal assembly breakdown.",
-    tag: "PTMT INTERNAL ARCHITECTURE",
-    src: "/images/r-and-d/exploded-ptmt-architecture.jpg",
-    bg: "#E2F2FF",
+    id: "concept-sketches",
+    step: "01",
+    tabLabel: "01 Concept & Design",
+    title: "Concept Sketches & Prototypes",
+    subtitle: "Ergonomic Refinement — Industrial design blueprints, variants & Ø35mm cartridge layout.",
+    tag: "CONCEPT & DESIGN • ERGONOMIC REFINEMENT",
+    src: "/images/r-and-d/concept-sketches-prototype.jpg",
+    bg: "#1D2226",
   },
   {
     id: "cad-flow-modeling",
+    step: "02",
+    tabLabel: "02 Product Engineering",
     title: "3D CAD & Flow Modeling",
     subtitle: "Parametric Geometry — Precision internal section & water-path simulation.",
-    tag: "PARAMETRIC GEOMETRY",
+    tag: "PRODUCT ENGINEERING • PARAMETRIC GEOMETRY",
     src: "/images/r-and-d/cad-flow-modeling.png",
     bg: "#FFFFFF",
   },
   {
-    id: "concept-sketches",
-    title: "Concept Sketches & Prototypes",
-    subtitle: "Ergonomic Refinement — Industrial design blueprints, variants & Ø35mm cartridge layout.",
-    tag: "ERGONOMIC REFINEMENT",
-    src: "/images/r-and-d/concept-sketches-prototype.jpg",
-    bg: "#1D2226",
+    id: "exploded-architecture",
+    step: "03",
+    tabLabel: "03 Testing & Refinement",
+    title: "Exploded Component Architecture",
+    subtitle: "Smarter Design. Superior Performance. — Full PTMT internal assembly breakdown.",
+    tag: "TESTING & REFINEMENT • PTMT ARCHITECTURE",
+    src: "/images/r-and-d/exploded-ptmt-architecture.jpg",
+    bg: "#E4F3FF",
+  },
+  {
+    id: "fluid-dynamics-lab",
+    step: "04",
+    tabLabel: "04 Fluid Dynamics Lab",
+    title: "Fluid Dynamics & Metallurgy Lab",
+    subtitle: "High-pressure hydraulic testing rig verifying zero-leak flow and pressure stability.",
+    tag: "RN VALVES & FAUCETS LAB • FLUID DYNAMICS",
+    src: "/images/r-and-d/fluid-dynamics-lab.jpg",
+    bg: "#0F172A",
+  },
+  {
+    id: "philosophy-design-studio",
+    step: "05",
+    tabLabel: "05 Philosophy & CAD",
+    title: "Where Ideas Become Innovation",
+    subtitle: "Industrial product design, 3D CAD engineering, and component refinement in our R&D studio.",
+    tag: "01 / PHILOSOPHY • INDUSTRIAL DESIGN",
+    src: "/images/r-and-d/philosophy-design-studio.jpg",
+    bg: "#0F172A",
+  },
+  {
+    id: "cad-ptmt-assembly-dark",
+    step: "06",
+    tabLabel: "06 PTMT CAD Assembly",
+    title: "3D CAD & Flow Modeling",
+    subtitle: "Parametric Geometry — PTMT_Faucet_Assembly.dwg sectional cutaway, dimensions & component BOM.",
+    tag: "03 / ENGINEERING & CAD • PARAMETRIC GEOMETRY",
+    src: "/images/r-and-d/cad-ptmt-assembly-dark.jpg",
+    bg: "#141821",
+  },
+  {
+    id: "material-selection",
+    step: "07",
+    tabLabel: "07 Material Selection",
+    title: "Material Selection",
+    subtitle: "Carefully sourced brass ingots and high-strength PTMT compounds engineered for thermal & hard-water endurance.",
+    tag: "04 / METALLURGY & POLYMERS",
+    src: "/images/r-and-d/material-selection-granules.jpg",
+    bg: "#E5E7EB",
+  },
+  {
+    id: "product-durability",
+    step: "08",
+    tabLabel: "08 Product Durability",
+    title: "Product Durability",
+    subtitle: "Reinforced wall thicknesses and precision-machined internal threads for multi-year mechanical stability.",
+    tag: "04 / METALLURGY & POLYMERS",
+    src: "/images/r-and-d/product-durability-strength.jpg",
+    bg: "#6C3E1F",
+  },
+  {
+    id: "surface-finish-quality",
+    step: "09",
+    tabLabel: "09 Surface & Finish",
+    title: "Surface & Finish Quality",
+    subtitle: "Multi-stage surface preparation and precision finishes built to resist tarnishing and daily wear.",
+    tag: "04 / METALLURGY & POLYMERS",
+    src: "/images/r-and-d/surface-finish-dual-tone.jpg",
+    bg: "#18181B",
+  },
+  {
+    id: "quality-assurance-lab",
+    step: "10",
+    tabLabel: "10 Quality Assurance",
+    title: "Every Detail. Tested.",
+    subtitle: "Multi-station hydraulic rig verifying water pressure, zero leakage, flow performance, durability & finish quality.",
+    tag: "05 / QUALITY ASSURANCE • RN LAB",
+    src: "/images/r-and-d/quality-assurance-ptmt-lab.jpg",
+    bg: "#E5E7EB",
+  },
+  {
+    id: "fluid-dynamics-flow",
+    step: "11",
+    tabLabel: "11 Fluid Dynamics",
+    title: "Better Flow. Smarter Water Use.",
+    subtitle: "Laminar Flow Series — Balanced pressure & aerated flow for comfortable, water-efficient everyday performance.",
+    tag: "06 / FLUID DYNAMICS • LAMINAR FLOW",
+    src: "/images/r-and-d/fluid-dynamics-flow.jpg",
+    bg: "#E5E7EB",
+  },
+  {
+    id: "lifecycle-sketch",
+    step: "12",
+    tabLabel: "12 Product Sketch",
+    title: "01 / Initial Product Sketch",
+    subtitle: "PTMT Single-Lever Basin Mixer — Geometric Minimalism dimensional engineering study.",
+    tag: "07 / PRODUCT LIFECYCLE • CONCEPT",
+    src: "/images/r-and-d/lifecycle-ptmt-sketch.jpg",
+    bg: "#E8ECEF",
+  },
+  {
+    id: "lifecycle-cad",
+    step: "13",
+    tabLabel: "13 3D CAD Engineering",
+    title: "02 / 3D CAD Engineering",
+    subtitle: "Parametric wireframe surface modeling and precision internal geometry verification.",
+    tag: "07 / PRODUCT LIFECYCLE • DESIGN",
+    src: "/images/r-and-d/lifecycle-cad.jpg",
+    bg: "#DCE6EE",
+  },
+  {
+    id: "lifecycle-finished",
+    step: "14",
+    tabLabel: "14 Finished Product",
+    title: "03 / Finished Chrome Product",
+    subtitle: "Production-ready mirror-bright chrome basin mixer crafted for long-lasting performance.",
+    tag: "07 / PRODUCT LIFECYCLE • MANUFACTURING",
+    src: "/images/r-and-d/lifecycle-finished.jpg",
+    bg: "#E5E7EB",
+  },
+  {
+    id: "innovation-every-home",
+    step: "15",
+    tabLabel: "15 Every Home",
+    title: "Innovation That Flows Into Every Home",
+    subtitle: "Thoughtfully engineered bath fittings designed for everyday performance, durability & water conservation.",
+    tag: "RN VALVES & FAUCETS • ARCHITECTURAL LIVING",
+    src: "/images/r-and-d/innovation-every-home.jpg",
+    bg: "#E5E7EB",
   },
 ];
 
 export default function ResearchAndDevelopmentPage() {
   const [lightboxVisual, setLightboxVisual] = useState<HeroVisualItem | null>(null);
 
+  const navigateLightbox = (direction: -1 | 1) => {
+    setLightboxVisual((current) => {
+      if (!current) return null;
+      const idx = HERO_VISUALS.findIndex((v) => v.id === current.id);
+      const nextIdx = (idx + direction + HERO_VISUALS.length) % HERO_VISUALS.length;
+      return HERO_VISUALS[nextIdx];
+    });
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setLightboxVisual(null);
+      } else if (e.key === "ArrowRight") {
+        navigateLightbox(1);
+      } else if (e.key === "ArrowLeft") {
+        navigateLightbox(-1);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -204,9 +346,8 @@ export default function ResearchAndDevelopmentPage() {
 
               {/* Primary CTA Button */}
               <div>
-                <button
-                  type="button"
-                  onClick={() => setLightboxVisual(HERO_VISUALS[1])}
+                <a
+                  href="#rnd-innovation-lab"
                   className="rnd-primary-cta"
                   style={{
                     display: "inline-flex",
@@ -218,15 +359,14 @@ export default function ResearchAndDevelopmentPage() {
                     color: "#FFFFFF",
                     fontSize: "14.5px",
                     fontWeight: 700,
-                    border: "none",
-                    cursor: "pointer",
+                    textDecoration: "none",
                     boxShadow: "0 10px 26px rgba(0, 149, 217, 0.28)",
                     transition: "transform 0.22s ease, box-shadow 0.22s ease",
                   }}
                 >
                   <span>Explore Our Process</span>
                   <span style={{ fontSize: "16px", lineHeight: 1 }}>→</span>
-                </button>
+                </a>
               </div>
             </div>
 
@@ -264,11 +404,11 @@ export default function ResearchAndDevelopmentPage() {
                 {/* Bottom-Left: Concept Sketches & Aura Basin Tap Blueprint */}
                 <div
                   className="rnd-slant-card rnd-slant-bottom"
-                  onClick={() => setLightboxVisual(HERO_VISUALS[2])}
+                  onClick={() => setLightboxVisual(HERO_VISUALS[0])}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[2]);
+                    if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[0]);
                   }}
                 >
                   <div className="rnd-slant-inner" style={{ background: "#1D2226", padding: "4px 18px" }}>
@@ -291,11 +431,11 @@ export default function ResearchAndDevelopmentPage() {
                 {/* Bottom-Right: Exploded PTMT Component Architecture */}
                 <div
                   className="rnd-slant-card rnd-slant-bottom"
-                  onClick={() => setLightboxVisual(HERO_VISUALS[0])}
+                  onClick={() => setLightboxVisual(HERO_VISUALS[2])}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[0]);
+                    if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[2]);
                   }}
                 >
                   <div
@@ -329,7 +469,7 @@ export default function ResearchAndDevelopmentPage() {
             <button
               type="button"
               className="rnd-hero-step-item"
-              onClick={() => setLightboxVisual(HERO_VISUALS[2])}
+              onClick={() => setLightboxVisual(HERO_VISUALS[0])}
             >
               <span className="rnd-step-icon-wrap">
                 <svg
@@ -380,7 +520,7 @@ export default function ResearchAndDevelopmentPage() {
             <button
               type="button"
               className="rnd-hero-step-item"
-              onClick={() => setLightboxVisual(HERO_VISUALS[0])}
+              onClick={() => setLightboxVisual(HERO_VISUALS[2])}
             >
               <span className="rnd-step-icon-wrap">
                 <svg
@@ -425,7 +565,1444 @@ export default function ResearchAndDevelopmentPage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════
-          FULL-RESOLUTION HERO VISUAL LIGHTBOX MODAL
+          2. SECOND HERO SECTION — ENGINEERING BETTER WATER EXPERIENCES
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="rnd-innovation-lab"
+        data-header-theme="light"
+        style={{
+          position: "relative",
+          width: "100%",
+          padding: "clamp(64px, 7.5vw, 112px) 0",
+          background:
+            "linear-gradient(105deg, #FFFFFF 0%, #FAFCFF 48%, #EEF6FF 100%)",
+          color: "#0A1D2D",
+          overflow: "hidden",
+        }}
+      >
+        {/* Subtle Architectural Engineering Graph-Grid Overlay */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage:
+              "linear-gradient(rgba(18, 60, 105, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(18, 60, 105, 0.045) 1px, transparent 1px)",
+            backgroundSize: "44px 44px",
+            pointerEvents: "none",
+          }}
+        />
+
+        <div
+          style={{
+            position: "relative",
+            zIndex: 2,
+            maxWidth: "1360px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "0 clamp(20px, 4vw, 56px)",
+          }}
+        >
+          <div className="rnd-sec2-grid">
+            {/* Left Copy Column */}
+            <div>
+              {/* Eyebrow: ── R&D & INNOVATION */}
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  marginBottom: "22px",
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: "26px",
+                    height: "1.5px",
+                    backgroundColor: "#123C69",
+                  }}
+                />
+                <span
+                  style={{
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    letterSpacing: "0.14em",
+                    color: "#1E3A5F",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  R&amp;D &amp; INNOVATION
+                </span>
+              </div>
+
+              {/* Bold Editorial Headline */}
+              <h2
+                style={{
+                  margin: "0 0 22px 0",
+                  fontSize: "clamp(32px, 3.7vw, 52px)",
+                  fontWeight: 800,
+                  lineHeight: 1.12,
+                  letterSpacing: "-0.025em",
+                  color: "#111827",
+                }}
+              >
+                Engineering Better
+                <br />
+                Water Experiences.
+              </h2>
+
+              {/* Supporting Paragraph */}
+              <p
+                style={{
+                  margin: "0 0 34px 0",
+                  fontSize: "clamp(15px, 1.12vw, 17px)",
+                  lineHeight: 1.72,
+                  color: "#475569",
+                  maxWidth: "490px",
+                  fontWeight: 500,
+                }}
+              >
+                Every faucet begins with an idea. Through research, engineering and
+                precision testing, we transform ideas into reliable water solutions.
+              </p>
+
+              {/* CTA Button + Lab Caption */}
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: "20px",
+                }}
+              >
+                <a
+                  href="#rnd-philosophy"
+                  className="rnd-sec2-cta"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "13px 24px",
+                    borderRadius: "6px",
+                    background: "#123C69",
+                    color: "#FFFFFF",
+                    fontSize: "14px",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                    boxShadow: "0 10px 24px rgba(18, 60, 105, 0.22)",
+                    transition: "background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease",
+                  }}
+                >
+                  <span>Explore Our Innovation</span>
+                  <span style={{ fontSize: "15px", lineHeight: 1 }}>↓</span>
+                </a>
+
+                <span
+                  style={{
+                    fontSize: "11.5px",
+                    fontWeight: 700,
+                    letterSpacing: "0.12em",
+                    color: "#64748B",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  RN VALVES &amp; FAUCETS LAB
+                </span>
+              </div>
+            </div>
+
+            {/* Right Lab Showcase Photo Card */}
+            <div
+              className="rnd-sec2-photo-card"
+              onClick={() => setLightboxVisual(HERO_VISUALS[3])}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[3]);
+              }}
+              style={{
+                position: "relative",
+                borderRadius: "10px",
+                overflow: "hidden",
+                boxShadow: "0 22px 52px rgba(10, 29, 45, 0.14)",
+                border: "1px solid rgba(18, 60, 105, 0.08)",
+                background: "#0F172A",
+                cursor: "pointer",
+                aspectRatio: "16 / 10",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/r-and-d/fluid-dynamics-lab.jpg"
+                alt="RN Valves & Faucets Fluid Dynamics & Metallurgy Testing Lab"
+                className="rnd-sec2-img"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center",
+                  display: "block",
+                }}
+              />
+
+              {/* Bottom-Left Floating White Caption Badge */}
+              <div
+                style={{
+                  position: "absolute",
+                  left: "18px",
+                  bottom: "18px",
+                  background: "rgba(255, 255, 255, 0.94)",
+                  backdropFilter: "blur(8px)",
+                  WebkitBackdropFilter: "blur(8px)",
+                  padding: "11px 18px",
+                  borderRadius: "4px",
+                  boxShadow: "0 8px 24px rgba(10, 29, 45, 0.16)",
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: "11.5px",
+                    fontWeight: 800,
+                    letterSpacing: "0.12em",
+                    color: "#1E293B",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  FLUID DYNAMICS &amp; METALLURGY
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          3. THIRD SECTION — 01 / PHILOSOPHY: WHERE IDEAS BECOME INNOVATION
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="rnd-philosophy"
+        data-header-theme="light"
+        style={{
+          width: "100%",
+          padding: "clamp(68px, 7.5vw, 116px) 0",
+          background: "#F7F9FC",
+          color: "#0A1D2D",
+          borderTop: "1px solid rgba(18, 60, 105, 0.06)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1360px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "0 clamp(20px, 4vw, 56px)",
+          }}
+        >
+          <div className="rnd-sec3-grid">
+            {/* Left Photo Column */}
+            <div
+              className="rnd-sec3-photo-card"
+              onClick={() => setLightboxVisual(HERO_VISUALS[4])}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[4]);
+              }}
+              style={{
+                position: "relative",
+                borderRadius: "8px",
+                overflow: "hidden",
+                boxShadow: "0 18px 46px rgba(10, 29, 45, 0.11)",
+                border: "1px solid rgba(18, 60, 105, 0.08)",
+                background: "#0F172A",
+                cursor: "pointer",
+                aspectRatio: "16 / 10",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/r-and-d/philosophy-design-studio.jpg"
+                alt="RN Valves & Faucets R&D Industrial Product Design Studio"
+                className="rnd-sec3-img"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center",
+                  display: "block",
+                }}
+              />
+            </div>
+
+            {/* Right Editorial Philosophy Column */}
+            <div style={{ maxWidth: "560px" }}>
+              <div
+                style={{
+                  fontSize: "11.5px",
+                  fontWeight: 700,
+                  letterSpacing: "0.14em",
+                  color: "#1E3A5F",
+                  textTransform: "uppercase",
+                  marginBottom: "18px",
+                }}
+              >
+                01 / PHILOSOPHY
+              </div>
+
+              <h2
+                style={{
+                  margin: "0 0 24px 0",
+                  fontSize: "clamp(30px, 3.3vw, 44px)",
+                  fontWeight: 700,
+                  lineHeight: 1.15,
+                  letterSpacing: "-0.02em",
+                  color: "#111827",
+                }}
+              >
+                Where Ideas Become
+                <br />
+                Innovation.
+              </h2>
+
+              <p
+                style={{
+                  margin: "0 0 20px 0",
+                  fontSize: "clamp(15px, 1.08vw, 16.5px)",
+                  lineHeight: 1.75,
+                  color: "#475569",
+                  fontWeight: 500,
+                }}
+              >
+                At RN Valves &amp; Faucets, innovation is rooted in practical engineering. We
+                combine industrial product design, material research, precision engineering,
+                and real-world testing to develop dependable PTMT and CP bath fittings.
+              </p>
+
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "clamp(14.5px, 1.04vw, 16px)",
+                  lineHeight: 1.75,
+                  color: "#64748B",
+                  fontWeight: 400,
+                }}
+              >
+                Every component—from internal valve cartridges to exterior chrome finishes—is
+                refined to perform reliably across diverse Indian water conditions, delivering
+                enduring quality for modern homes and commercial spaces.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          4. FOURTH SECTION — 02 / METHODOLOGY: OUR INNOVATION PROCESS
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="rnd-methodology"
+        data-header-theme="light"
+        style={{
+          width: "100%",
+          padding: "clamp(68px, 7.5vw, 112px) 0",
+          background: "#FFFFFF",
+          color: "#0A1D2D",
+          borderTop: "1px solid rgba(18, 60, 105, 0.06)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1360px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "0 clamp(20px, 4vw, 56px)",
+          }}
+        >
+          {/* Section Header */}
+          <div style={{ marginBottom: "clamp(40px, 4.8vw, 60px)" }}>
+            <div
+              style={{
+                fontSize: "11.5px",
+                fontWeight: 700,
+                letterSpacing: "0.14em",
+                color: "#1E3A5F",
+                textTransform: "uppercase",
+                marginBottom: "14px",
+              }}
+            >
+              02 / METHODOLOGY
+            </div>
+            <h2
+              style={{
+                margin: 0,
+                fontSize: "clamp(28px, 3.1vw, 42px)",
+                fontWeight: 700,
+                lineHeight: 1.15,
+                letterSpacing: "-0.02em",
+                color: "#111827",
+              }}
+            >
+              Our Innovation Process
+            </h2>
+          </div>
+
+          {/* 4-Column Step Grid */}
+          <div className="rnd-sec4-grid">
+            {/* Step 01 — Research */}
+            <div className="rnd-sec4-item">
+              <div className="rnd-sec4-meta">
+                <span className="rnd-sec4-step-tag">01 — RESEARCH</span>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#1E3A5F"
+                  strokeWidth="1.65"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M6 18h8" />
+                  <path d="M3 22h18" />
+                  <path d="M14 22a7 7 0 1 0 0-14h-1" />
+                  <path d="M9 14h2" />
+                  <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+                  <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
+                </svg>
+              </div>
+              <h3 className="rnd-sec4-title">Research</h3>
+              <p className="rnd-sec4-desc">
+                Understanding customer needs, water conditions and product requirements.
+              </p>
+            </div>
+
+            {/* Step 02 — Design */}
+            <div className="rnd-sec4-item">
+              <div className="rnd-sec4-meta">
+                <span className="rnd-sec4-step-tag">02 — DESIGN</span>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#1E3A5F"
+                  strokeWidth="1.65"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="5" r="2" />
+                  <path d="M10.8 6.8L6 21" />
+                  <path d="M13.2 6.8L18 21" />
+                  <path d="M8 15h8" />
+                </svg>
+              </div>
+              <h3 className="rnd-sec4-title">Design</h3>
+              <p className="rnd-sec4-desc">
+                Developing product concepts, CAD models and engineering designs.
+              </p>
+            </div>
+
+            {/* Step 03 — Development */}
+            <div className="rnd-sec4-item">
+              <div className="rnd-sec4-meta">
+                <span className="rnd-sec4-step-tag">03 — DEVELOPMENT</span>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#1E3A5F"
+                  strokeWidth="1.65"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                </svg>
+              </div>
+              <h3 className="rnd-sec4-title">Development</h3>
+              <p className="rnd-sec4-desc">
+                Creating prototypes and refining product performance.
+              </p>
+            </div>
+
+            {/* Step 04 — Testing */}
+            <div className="rnd-sec4-item">
+              <div className="rnd-sec4-meta">
+                <span className="rnd-sec4-step-tag">04 — TESTING</span>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#1E3A5F"
+                  strokeWidth="1.65"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3.1 1.4-1.4 3.1 1.4 3.1-3.1 1.4-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3.1-1.4 1.4-3.1-1.4-3.1 3.1-1.4.9-3.3 3.4.5L12 2z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </div>
+              <h3 className="rnd-sec4-title">Testing</h3>
+              <p className="rnd-sec4-desc">
+                Evaluating durability, functionality and product quality.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          5. FIFTH SECTION — 03 / ENGINEERING & CAD: DESIGNED WITH PURPOSE. ENGINEERED WITH PRECISION.
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="rnd-engineering-cad"
+        data-header-theme="dark"
+        style={{
+          width: "100%",
+          padding: "clamp(72px, 8vw, 118px) 0",
+          background: "#151821",
+          color: "#FFFFFF",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1360px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "0 clamp(20px, 4vw, 56px)",
+          }}
+        >
+          {/* Section Header Row */}
+          <div className="rnd-sec5-header">
+            <div>
+              <div
+                style={{
+                  fontSize: "11.5px",
+                  fontWeight: 700,
+                  letterSpacing: "0.14em",
+                  color: "#7DD3FC",
+                  textTransform: "uppercase",
+                  marginBottom: "14px",
+                }}
+              >
+                03 / ENGINEERING &amp; CAD
+              </div>
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: "clamp(28px, 3.2vw, 44px)",
+                  fontWeight: 700,
+                  lineHeight: 1.15,
+                  letterSpacing: "-0.02em",
+                  color: "#FFFFFF",
+                  maxWidth: "680px",
+                }}
+              >
+                Designed with Purpose. Engineered with Precision.
+              </h2>
+            </div>
+
+            <div
+              style={{
+                fontSize: "11px",
+                fontWeight: 700,
+                letterSpacing: "0.14em",
+                color: "rgba(255, 255, 255, 0.58)",
+                textTransform: "uppercase",
+                paddingBottom: "6px",
+              }}
+            >
+              TECHNICAL ARCHITECTURE
+            </div>
+          </div>
+
+          {/* 2-Column Asymmetric Architecture Grid */}
+          <div className="rnd-sec5-grid">
+            {/* LEFT LARGE PANEL: Exploded Component Architecture */}
+            <div
+              className="rnd-sec5-col-left"
+              onClick={() => setLightboxVisual(HERO_VISUALS[2])}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[2]);
+              }}
+            >
+              <div
+                className="rnd-sec5-media-frame"
+                style={{
+                  flex: 1,
+                  minHeight: "clamp(380px, 38vw, 540px)",
+                  background: "linear-gradient(180deg, #DCF0FF 0%, #EAF6FF 55%, #D7ECFF 100%)",
+                  padding: "clamp(12px, 1.6vw, 20px)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/r-and-d/exploded-ptmt-architecture.jpg"
+                  alt="Exploded Component Architecture — Internal Cartridge & Valve Body"
+                  className="rnd-sec5-img"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    maxHeight: "520px",
+                    objectFit: "contain",
+                    display: "block",
+                  }}
+                />
+              </div>
+
+              <div className="rnd-sec5-caption-row">
+                <span className="rnd-sec5-caption-left">EXPLODED COMPONENT ARCHITECTURE</span>
+                <span className="rnd-sec5-caption-right">Internal Cartridge &amp; Valve Body</span>
+              </div>
+            </div>
+
+            {/* RIGHT STACKED COLUMN: 3D CAD & Flow Modeling + Concept Sketches & Prototypes */}
+            <div className="rnd-sec5-col-right">
+              {/* Top-Right Panel: 3D CAD & Flow Modeling */}
+              <div
+                className="rnd-sec5-card-wrap"
+                onClick={() => setLightboxVisual(HERO_VISUALS[5])}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[5]);
+                }}
+              >
+                <div
+                  className="rnd-sec5-media-frame"
+                  style={{
+                    background: "#0E1117",
+                    aspectRatio: "16 / 9.2",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/r-and-d/cad-ptmt-assembly-dark.jpg"
+                    alt="3D CAD & Flow Modeling — Parametric Geometry"
+                    className="rnd-sec5-img"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      objectPosition: "center",
+                      display: "block",
+                    }}
+                  />
+                </div>
+                <div className="rnd-sec5-caption-row">
+                  <span className="rnd-sec5-caption-left">3D CAD &amp; FLOW MODELING</span>
+                  <span className="rnd-sec5-caption-right">Parametric Geometry</span>
+                </div>
+              </div>
+
+              {/* Bottom-Right Panel: Concept Sketches & Prototypes */}
+              <div
+                className="rnd-sec5-card-wrap"
+                onClick={() => setLightboxVisual(HERO_VISUALS[0])}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[0]);
+                }}
+              >
+                <div
+                  className="rnd-sec5-media-frame"
+                  style={{
+                    background: "#1C2125",
+                    aspectRatio: "16 / 9.8",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/r-and-d/concept-sketches-prototype.jpg"
+                    alt="Concept Sketches & Prototypes — Ergonomic Refinement"
+                    className="rnd-sec5-img"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      objectPosition: "center",
+                      display: "block",
+                    }}
+                  />
+                </div>
+                <div className="rnd-sec5-caption-row">
+                  <span className="rnd-sec5-caption-left">CONCEPT SKETCHES &amp; PROTOTYPES</span>
+                  <span className="rnd-sec5-caption-right">Ergonomic Refinement</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          6. SIXTH SECTION — 04 / METALLURGY & POLYMERS: MATERIAL MATTERS
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="rnd-material-matters"
+        data-header-theme="light"
+        style={{
+          width: "100%",
+          padding: "clamp(72px, 8vw, 118px) 0",
+          background: "#FFFFFF",
+          color: "#0A1D2D",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1360px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "0 clamp(20px, 4vw, 56px)",
+          }}
+        >
+          {/* Top 2-Column Editorial Header */}
+          <div className="rnd-sec6-header">
+            <div>
+              <div
+                style={{
+                  fontSize: "11.5px",
+                  fontWeight: 700,
+                  letterSpacing: "0.14em",
+                  color: "#1E3A5F",
+                  textTransform: "uppercase",
+                  marginBottom: "14px",
+                }}
+              >
+                04 / METALLURGY &amp; POLYMERS
+              </div>
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: "clamp(30px, 3.3vw, 44px)",
+                  fontWeight: 700,
+                  lineHeight: 1.15,
+                  letterSpacing: "-0.02em",
+                  color: "#111827",
+                }}
+              >
+                Material Matters.
+              </h2>
+            </div>
+
+            <p
+              style={{
+                margin: 0,
+                maxWidth: "560px",
+                fontSize: "clamp(14.5px, 1.05vw, 16px)",
+                lineHeight: 1.72,
+                color: "#475569",
+                fontWeight: 500,
+              }}
+            >
+              From high-grade brass alloys to engineered PTMT polymers and multi-layer
+              chrome plating, every material is selected for structural integrity and
+              long-term corrosion resistance.
+            </p>
+          </div>
+
+          {/* 3-Column Material Showcase Grid */}
+          <div className="rnd-sec6-grid">
+            {[
+              {
+                visualIndex: 6,
+                src: "/images/r-and-d/material-selection-granules.jpg",
+                alt: "Material Selection — Virgin Engineering PTMT Polymer Granules & Compounds",
+                title: "Material Selection",
+                desc: "Carefully sourced brass ingots and high-strength PTMT compounds engineered to withstand thermal variations and hard-water environments.",
+              },
+              {
+                visualIndex: 7,
+                src: "/images/r-and-d/product-durability-strength.jpg",
+                alt: "Product Durability — Strength You Trust, Sleek Reliable Durable RN PTMT Faucet",
+                title: "Product Durability",
+                desc: "Reinforced wall thicknesses and precision-machined internal threads ensure mechanical stability through years of daily operation.",
+                fit: "contain" as const,
+                frameBg: "radial-gradient(circle at center, #9A5F36 0%, #6D3D1E 65%, #512A12 100%)",
+              },
+              {
+                visualIndex: 8,
+                src: "/images/r-and-d/surface-finish-dual-tone.jpg",
+                alt: "Surface & Finish Quality — RN Dual-Tone Matte & Brushed Metallic Faucet Finish",
+                title: "Surface & Finish Quality",
+                desc: "Multi-stage surface preparation and electroplating deliver a uniform, mirror-bright finish that resists tarnishing and everyday wear.",
+              },
+            ].map((card) => (
+              <article
+                key={card.title}
+                className="rnd-sec6-card"
+                onClick={() => setLightboxVisual(HERO_VISUALS[card.visualIndex])}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    setLightboxVisual(HERO_VISUALS[card.visualIndex]);
+                  }
+                }}
+              >
+                <div
+                  className="rnd-sec6-media-frame"
+                  style={card.frameBg ? { background: card.frameBg } : undefined}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={card.src}
+                    alt={card.alt}
+                    className="rnd-sec6-img"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: card.fit || "cover",
+                      objectPosition: "center",
+                      display: "block",
+                    }}
+                  />
+                </div>
+                <div className="rnd-sec6-divider" />
+                <h3 className="rnd-sec6-title">{card.title}</h3>
+                <p className="rnd-sec6-desc">{card.desc}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          7. SEVENTH SECTION — 05 / QUALITY ASSURANCE: EVERY DETAIL. TESTED.
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="rnd-quality-assurance"
+        data-header-theme="light"
+        style={{
+          width: "100%",
+          padding: "clamp(72px, 8vw, 118px) 0",
+          background: "#F7F9FC",
+          color: "#0A1D2D",
+          borderTop: "1px solid rgba(18, 60, 105, 0.06)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1360px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "0 clamp(20px, 4vw, 56px)",
+          }}
+        >
+          <div className="rnd-sec7-grid">
+            {/* Left Column: Heading + 5 Testing Verification Rows */}
+            <div>
+              <div
+                style={{
+                  fontSize: "11.5px",
+                  fontWeight: 700,
+                  letterSpacing: "0.14em",
+                  color: "#1E3A5F",
+                  textTransform: "uppercase",
+                  marginBottom: "14px",
+                }}
+              >
+                05 / QUALITY ASSURANCE
+              </div>
+
+              <h2
+                style={{
+                  margin: "0 0 14px 0",
+                  fontSize: "clamp(30px, 3.3vw, 44px)",
+                  fontWeight: 700,
+                  lineHeight: 1.15,
+                  letterSpacing: "-0.02em",
+                  color: "#111827",
+                }}
+              >
+                Every Detail. Tested.
+              </h2>
+
+              <p
+                style={{
+                  margin: "0 0 36px 0",
+                  fontSize: "clamp(15px, 1.08vw, 16.5px)",
+                  lineHeight: 1.68,
+                  color: "#64748B",
+                  fontWeight: 400,
+                }}
+              >
+                Quality is built into every stage of product development.
+              </p>
+
+              {/* 5 Hairline Testing Rows */}
+              <div style={{ borderTop: "1px solid #E2E8F0" }}>
+                {/* 1. Water pressure testing */}
+                <div className="rnd-sec7-row">
+                  <span className="rnd-sec7-row-label">Water pressure testing</span>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#1E3A5F"
+                    strokeWidth="1.65"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 14l4-4" />
+                    <path d="M3.34 19a10 10 0 1 1 17.32 0Z" />
+                  </svg>
+                </div>
+
+                {/* 2. Leakage testing */}
+                <div className="rnd-sec7-row">
+                  <span className="rnd-sec7-row-label">Leakage testing</span>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#1E3A5F"
+                    strokeWidth="1.65"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                  </svg>
+                </div>
+
+                {/* 3. Flow performance testing */}
+                <div className="rnd-sec7-row">
+                  <span className="rnd-sec7-row-label">Flow performance testing</span>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#1E3A5F"
+                    strokeWidth="1.65"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
+                    <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
+                    <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
+                  </svg>
+                </div>
+
+                {/* 4. Durability testing */}
+                <div className="rnd-sec7-row">
+                  <span className="rnd-sec7-row-label">Durability testing</span>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#1E3A5F"
+                    strokeWidth="1.65"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                    <path d="M16 16h5v5" />
+                  </svg>
+                </div>
+
+                {/* 5. Surface finish inspection */}
+                <div className="rnd-sec7-row">
+                  <span className="rnd-sec7-row-label">Surface finish inspection</span>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#1E3A5F"
+                    strokeWidth="1.65"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Quality Assurance Lab Photo Card */}
+            <div
+              className="rnd-sec7-photo-card"
+              onClick={() => setLightboxVisual(HERO_VISUALS[9])}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[9]);
+              }}
+              style={{
+                position: "relative",
+                borderRadius: "8px",
+                overflow: "hidden",
+                boxShadow: "0 18px 46px rgba(10, 29, 45, 0.11)",
+                border: "1px solid rgba(18, 60, 105, 0.08)",
+                background: "#E2E8F0",
+                cursor: "pointer",
+                aspectRatio: "16 / 10.6",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/r-and-d/quality-assurance-ptmt-lab.jpg"
+                alt="RN Valves & Faucets Quality Assurance Lab — Multi-Station Pressure Rig"
+                className="rnd-sec7-img"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center",
+                  display: "block",
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          8. EIGHTH SECTION — 06 / FLUID DYNAMICS: BETTER FLOW. SMARTER WATER USE.
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="rnd-fluid-dynamics"
+        data-header-theme="light"
+        style={{
+          width: "100%",
+          padding: "clamp(72px, 8vw, 118px) 0",
+          background: "#FFFFFF",
+          color: "#0A1D2D",
+          borderTop: "1px solid rgba(18, 60, 105, 0.06)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1360px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "0 clamp(20px, 4vw, 56px)",
+          }}
+        >
+          <div className="rnd-sec8-grid">
+            {/* Left Photo Column */}
+            <div
+              className="rnd-sec8-photo-card"
+              onClick={() => setLightboxVisual(HERO_VISUALS[10])}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[10]);
+              }}
+              style={{
+                position: "relative",
+                borderRadius: "8px",
+                overflow: "hidden",
+                boxShadow: "0 18px 46px rgba(10, 29, 45, 0.09)",
+                border: "1px solid rgba(18, 60, 105, 0.07)",
+                background: "#E5E7EB",
+                cursor: "pointer",
+                aspectRatio: "16 / 10",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/r-and-d/fluid-dynamics-flow.jpg"
+                alt="RN Valves & Faucets Laminar Flow Series — Rain Shower and Wall Mixer"
+                className="rnd-sec8-img"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center",
+                  display: "block",
+                }}
+              />
+            </div>
+
+            {/* Right Editorial Fluid Dynamics Column */}
+            <div style={{ maxWidth: "560px" }}>
+              <div
+                style={{
+                  fontSize: "11.5px",
+                  fontWeight: 700,
+                  letterSpacing: "0.14em",
+                  color: "#1E3A5F",
+                  textTransform: "uppercase",
+                  marginBottom: "18px",
+                }}
+              >
+                06 / FLUID DYNAMICS
+              </div>
+
+              <h2
+                style={{
+                  margin: "0 0 24px 0",
+                  fontSize: "clamp(30px, 3.3vw, 44px)",
+                  fontWeight: 700,
+                  lineHeight: 1.15,
+                  letterSpacing: "-0.02em",
+                  color: "#111827",
+                }}
+              >
+                Better Flow. Smarter
+                <br />
+                Water Use.
+              </h2>
+
+              <p
+                style={{
+                  margin: "0 0 20px 0",
+                  fontSize: "clamp(15px, 1.08vw, 16.5px)",
+                  lineHeight: 1.75,
+                  color: "#475569",
+                  fontWeight: 500,
+                }}
+              >
+                Thoughtful internal geometry and precision-engineered aerators transform
+                how water moves through every fitting.
+              </p>
+
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "clamp(14.5px, 1.04vw, 16px)",
+                  lineHeight: 1.75,
+                  color: "#64748B",
+                  fontWeight: 400,
+                }}
+              >
+                By balancing pressure and aeration, our designs deliver a consistent,
+                comfortable water-flow experience while supporting responsible, efficient
+                water use in everyday life.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          9. NINTH SECTION — 07 / PRODUCT LIFECYCLE: FROM CONCEPT TO PRODUCT
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="rnd-product-lifecycle"
+        data-header-theme="light"
+        style={{
+          width: "100%",
+          padding: "clamp(72px, 8vw, 118px) 0",
+          background: "#F7F9FC",
+          color: "#0A1D2D",
+          borderTop: "1px solid rgba(18, 60, 105, 0.06)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1360px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "0 clamp(20px, 4vw, 56px)",
+          }}
+        >
+          {/* Section Header */}
+          <div style={{ marginBottom: "clamp(38px, 4.5vw, 54px)" }}>
+            <div
+              style={{
+                fontSize: "11.5px",
+                fontWeight: 700,
+                letterSpacing: "0.14em",
+                color: "#1E3A5F",
+                textTransform: "uppercase",
+                marginBottom: "14px",
+              }}
+            >
+              07 / PRODUCT LIFECYCLE
+            </div>
+            <h2
+              style={{
+                margin: 0,
+                fontSize: "clamp(30px, 3.3vw, 44px)",
+                fontWeight: 700,
+                lineHeight: 1.15,
+                letterSpacing: "-0.02em",
+                color: "#111827",
+              }}
+            >
+              From Concept to Product
+            </h2>
+          </div>
+
+          {/* 5-Stage Horizontal Timeline Strip */}
+          <div className="rnd-sec9-stages">
+            {[
+              { stage: "STAGE 01", label: "Concept" },
+              { stage: "STAGE 02", label: "Design" },
+              { stage: "STAGE 03", label: "Prototype" },
+              { stage: "STAGE 04", label: "Testing" },
+              { stage: "STAGE 05", label: "Manufacturing" },
+            ].map((item) => (
+              <div key={item.stage} className="rnd-sec9-stage-item">
+                <div className="rnd-sec9-stage-tag">{item.stage}</div>
+                <div className="rnd-sec9-stage-title">{item.label}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* 3-Column Visual Lifecycle Cards */}
+          <div className="rnd-sec9-cards">
+            {[
+              {
+                visualIndex: 11,
+                src: "/images/r-and-d/lifecycle-ptmt-sketch.jpg",
+                alt: "01 / Initial Product Sketch — RN PTMT Single-Lever Basin Mixer",
+                caption: "01 / INITIAL PRODUCT SKETCH",
+                fit: "contain" as const,
+                frameBg: "#E8ECEF",
+              },
+              {
+                visualIndex: 12,
+                src: "/images/r-and-d/lifecycle-cad.jpg",
+                alt: "02 / 3D CAD Engineering — Basin Mixer Faucet CAD Model",
+                caption: "02 / 3D CAD ENGINEERING",
+                fit: "cover" as const,
+                frameBg: "#DCE6EE",
+              },
+              {
+                visualIndex: 13,
+                src: "/images/r-and-d/lifecycle-finished.jpg",
+                alt: "03 / Finished Chrome Product — RN Basin Mixer",
+                caption: "03 / FINISHED CHROME PRODUCT",
+                fit: "cover" as const,
+                frameBg: "#E2E8F0",
+              },
+            ].map((card) => (
+              <figure
+                key={card.caption}
+                className="rnd-sec9-card"
+                onClick={() => setLightboxVisual(HERO_VISUALS[card.visualIndex])}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    setLightboxVisual(HERO_VISUALS[card.visualIndex]);
+                  }
+                }}
+              >
+                <div
+                  className="rnd-sec9-media-frame"
+                  style={{ background: card.frameBg }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={card.src}
+                    alt={card.alt}
+                    className="rnd-sec9-img"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: card.fit,
+                      objectPosition: "center",
+                      display: "block",
+                    }}
+                  />
+                </div>
+                <figcaption className="rnd-sec9-caption">{card.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          10. TENTH SECTION — CLOSING CTA: INNOVATION THAT FLOWS INTO EVERY HOME
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="rnd-every-home"
+        data-header-theme="light"
+        style={{
+          width: "100%",
+          padding: "clamp(72px, 8vw, 118px) 0",
+          background: "#FFFFFF",
+          color: "#0A1D2D",
+          borderTop: "1px solid rgba(18, 60, 105, 0.06)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1360px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "0 clamp(20px, 4vw, 56px)",
+          }}
+        >
+          <div className="rnd-sec10-grid">
+            {/* Left Copy & Dual CTA Column */}
+            <div>
+              <div
+                style={{
+                  fontSize: "11.5px",
+                  fontWeight: 700,
+                  letterSpacing: "0.14em",
+                  color: "#1E3A5F",
+                  textTransform: "uppercase",
+                  marginBottom: "16px",
+                }}
+              >
+                RN VALVES &amp; FAUCETS
+              </div>
+
+              <h2
+                style={{
+                  margin: "0 0 22px 0",
+                  fontSize: "clamp(30px, 3.4vw, 46px)",
+                  fontWeight: 700,
+                  lineHeight: 1.15,
+                  letterSpacing: "-0.02em",
+                  color: "#111827",
+                }}
+              >
+                Innovation That Flows Into
+                <br />
+                Every Home.
+              </h2>
+
+              <p
+                style={{
+                  margin: "0 0 34px 0",
+                  fontSize: "clamp(15px, 1.08vw, 16.5px)",
+                  lineHeight: 1.72,
+                  color: "#475569",
+                  maxWidth: "510px",
+                  fontWeight: 400,
+                }}
+              >
+                Discover thoughtfully engineered bath fittings designed for everyday
+                performance, enduring durability, and superior water conservation.
+              </p>
+
+              {/* Dual CTA Buttons */}
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: "14px",
+                }}
+              >
+                <Link
+                  href="/faucets/ptmt-taps-or-faucets"
+                  className="rnd-sec2-cta"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "13px 24px",
+                    borderRadius: "6px",
+                    background: "#123C69",
+                    color: "#FFFFFF",
+                    fontSize: "14px",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                    boxShadow: "0 10px 24px rgba(18, 60, 105, 0.22)",
+                    transition: "background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease",
+                  }}
+                >
+                  <span>Explore Our Products</span>
+                  <span style={{ fontSize: "15px", lineHeight: 1 }}>→</span>
+                </Link>
+
+                <Link
+                  href="/contact-us"
+                  className="rnd-sec10-outline-cta"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "12.5px 22px",
+                    borderRadius: "6px",
+                    background: "#FFFFFF",
+                    border: "1px solid #CBD5E1",
+                    color: "#111827",
+                    fontSize: "14px",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                    transition: "border-color 0.2s ease, background 0.2s ease, transform 0.2s ease",
+                  }}
+                >
+                  <span>Contact Engineering Lab</span>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#1E3A5F"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M6 18h8" />
+                    <path d="M3 22h18" />
+                    <path d="M14 22a7 7 0 1 0 0-14h-1" />
+                    <path d="M9 14h2" />
+                    <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+                    <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Architectural Bathroom Showcase Photo */}
+            <div
+              className="rnd-sec10-photo-card"
+              onClick={() => setLightboxVisual(HERO_VISUALS[14])}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[14]);
+              }}
+              style={{
+                position: "relative",
+                borderRadius: "6px",
+                overflow: "hidden",
+                boxShadow: "0 24px 56px rgba(10, 29, 45, 0.16)",
+                border: "1px solid rgba(18, 60, 105, 0.08)",
+                background: "#D6CFC7",
+                cursor: "pointer",
+                aspectRatio: "16 / 10",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/r-and-d/innovation-every-home.jpg"
+                alt="RN Valves & Faucets — Modern Luxury Architectural Bathroom"
+                className="rnd-sec10-img"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center",
+                  display: "block",
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          LIGHT ARCHITECTURAL HERO VISUAL LIGHTBOX MODAL (MATCHES OVERALL UI)
       ══════════════════════════════════════════════════════════════════════ */}
       {lightboxVisual && (
         <div
@@ -436,8 +2013,9 @@ export default function ResearchAndDevelopmentPage() {
             position: "fixed",
             inset: 0,
             zIndex: 100001,
-            backgroundColor: "rgba(3, 10, 20, 0.88)",
-            backdropFilter: "blur(12px)",
+            backgroundColor: "rgba(10, 29, 45, 0.48)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -448,125 +2026,250 @@ export default function ResearchAndDevelopmentPage() {
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "100%",
-              maxWidth: "1060px",
+              maxWidth: "1040px",
               maxHeight: "92vh",
-              background: "#071426",
-              borderRadius: "20px",
-              border: "1px solid rgba(56, 189, 248, 0.35)",
-              boxShadow: "0 32px 90px rgba(0, 0, 0, 0.65)",
+              background: "#FFFFFF",
+              borderRadius: "24px",
+              border: "1px solid rgba(0, 149, 217, 0.18)",
+              boxShadow: "0 28px 80px rgba(10, 29, 45, 0.24), 0 4px 18px rgba(0, 149, 217, 0.1)",
               overflow: "hidden",
               display: "flex",
               flexDirection: "column",
             }}
           >
+            {/* Modal Light Header */}
             <div
               style={{
-                padding: "16px 22px",
-                background: "#050E1C",
-                borderBottom: "1px solid rgba(56, 189, 248, 0.18)",
+                padding: "18px 26px",
+                background: "linear-gradient(115deg, #FFFFFF 0%, #F4FAFF 100%)",
+                borderBottom: "1px solid #E2EEF8",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                gap: "12px",
+                gap: "16px",
               }}
             >
               <div>
                 <div
                   style={{
-                    fontSize: "10.5px",
-                    fontWeight: 800,
-                    letterSpacing: "0.14em",
-                    color: "#38BDF8",
-                    textTransform: "uppercase",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    marginBottom: "4px",
                   }}
                 >
-                  {lightboxVisual.tag}
+                  <span
+                    style={{
+                      padding: "2px 8px",
+                      borderRadius: "6px",
+                      background: "rgba(0, 149, 217, 0.1)",
+                      color: "#008FD5",
+                      fontSize: "11px",
+                      fontWeight: 800,
+                      letterSpacing: "0.06em",
+                    }}
+                  >
+                    STEP {lightboxVisual.step}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: "11px",
+                      fontWeight: 800,
+                      letterSpacing: "0.14em",
+                      color: "#008FD5",
+                      textTransform: "uppercase",
+                    }}
+                  >
+                    {lightboxVisual.tag}
+                  </span>
                 </div>
-                <h3 style={{ margin: "2px 0 0 0", fontSize: "18px", fontWeight: 800, color: "#FFFFFF" }}>
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: "clamp(18px, 1.5vw, 22px)",
+                    fontWeight: 800,
+                    color: "#0A1D2D",
+                    letterSpacing: "-0.015em",
+                  }}
+                >
                   {lightboxVisual.title}
                 </h3>
               </div>
+
               <button
                 type="button"
                 onClick={() => setLightboxVisual(null)}
-                aria-label="Close visual modal"
+                aria-label="Close modal"
+                className="rnd-modal-close-btn"
                 style={{
-                  width: "36px",
-                  height: "36px",
+                  width: "38px",
+                  height: "38px",
                   borderRadius: "50%",
-                  background: "rgba(255,255,255,0.12)",
-                  border: "none",
-                  color: "#FFFFFF",
-                  fontSize: "20px",
+                  background: "#F1F5F9",
+                  border: "1px solid #E2E8F0",
+                  color: "#0A1D2D",
+                  fontSize: "22px",
+                  lineHeight: 1,
                   cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                   flexShrink: 0,
+                  transition: "background 0.18s ease, color 0.18s ease, border-color 0.18s ease",
                 }}
               >
                 ×
               </button>
             </div>
 
+            {/* Modal Gallery Visual Stage (Airy Studio Mat + Framed Print + Prev/Next Arrows) */}
             <div
               style={{
+                position: "relative",
                 flex: 1,
                 minHeight: 0,
-                background: lightboxVisual.bg,
+                background: "linear-gradient(180deg, #F6FAFF 0%, #EEF6FD 100%)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                padding: "16px",
+                padding: "clamp(14px, 2vw, 24px) clamp(44px, 5vw, 64px)",
                 overflow: "auto",
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={lightboxVisual.src}
-                alt={lightboxVisual.title}
+              {/* Previous Button */}
+              <button
+                type="button"
+                onClick={() => navigateLightbox(-1)}
+                aria-label="Previous visual"
+                className="rnd-modal-nav-btn"
                 style={{
-                  maxWidth: "100%",
-                  maxHeight: "68vh",
-                  objectFit: "contain",
-                  display: "block",
-                  borderRadius: "8px",
+                  position: "absolute",
+                  left: "14px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "#FFFFFF",
+                  border: "1px solid #DCEAF6",
+                  color: "#0A1D2D",
+                  boxShadow: "0 6px 18px rgba(10, 29, 45, 0.1)",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "18px",
+                  fontWeight: 700,
+                  zIndex: 4,
+                  transition: "all 0.2s ease",
                 }}
-              />
+              >
+                ‹
+              </button>
+
+              <div
+                style={{
+                  background: lightboxVisual.bg,
+                  borderRadius: "16px",
+                  border: "4px solid #FFFFFF",
+                  boxShadow: "0 16px 40px rgba(10, 29, 45, 0.12)",
+                  padding: "8px",
+                  maxWidth: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "hidden",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={lightboxVisual.src}
+                  alt={lightboxVisual.title}
+                  style={{
+                    maxWidth: "100%",
+                    maxHeight: "62vh",
+                    objectFit: "contain",
+                    display: "block",
+                    borderRadius: "10px",
+                  }}
+                />
+              </div>
+
+              {/* Next Button */}
+              <button
+                type="button"
+                onClick={() => navigateLightbox(1)}
+                aria-label="Next visual"
+                className="rnd-modal-nav-btn"
+                style={{
+                  position: "absolute",
+                  right: "14px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  width: "38px",
+                  height: "38px",
+                  borderRadius: "50%",
+                  background: "#FFFFFF",
+                  border: "1px solid #DCEAF6",
+                  color: "#0A1D2D",
+                  boxShadow: "0 6px 18px rgba(10, 29, 45, 0.1)",
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "18px",
+                  fontWeight: 700,
+                  zIndex: 4,
+                  transition: "all 0.2s ease",
+                }}
+              >
+                ›
+              </button>
             </div>
 
+            {/* Modal Light Footer with Clean 01 / 02 / 03 Process Tabs */}
             <div
               style={{
-                padding: "14px 22px",
-                background: "#050E1C",
-                borderTop: "1px solid rgba(56, 189, 248, 0.18)",
+                padding: "16px 26px",
+                background: "#FFFFFF",
+                borderTop: "1px solid #E2EEF8",
                 display: "flex",
                 flexWrap: "wrap",
                 alignItems: "center",
                 justifyContent: "space-between",
-                gap: "12px",
+                gap: "14px",
               }}
             >
-              <span style={{ fontSize: "13px", color: "rgba(226, 232, 240, 0.82)" }}>
+              <span style={{ fontSize: "13.5px", color: "#475569", fontWeight: 500 }}>
                 {lightboxVisual.subtitle}
               </span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                {HERO_VISUALS.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => setLightboxVisual(v)}
-                    style={{
-                      padding: "6px 12px",
-                      borderRadius: "999px",
-                      fontSize: "11.5px",
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      border: v.id === lightboxVisual.id ? "none" : "1px solid rgba(255,255,255,0.22)",
-                      background: v.id === lightboxVisual.id ? ACCENT : "transparent",
-                      color: "#FFFFFF",
-                    }}
-                  >
-                    {v.title.split(" ")[0]} {v.title.split(" ")[1]}
-                  </button>
-                ))}
+                {HERO_VISUALS.map((v) => {
+                  const isActive = v.id === lightboxVisual.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => setLightboxVisual(v)}
+                      style={{
+                        padding: "8px 14px",
+                        borderRadius: "10px",
+                        fontSize: "12.5px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        border: isActive ? "1px solid transparent" : "1px solid #E2E8F0",
+                        background: isActive
+                          ? "linear-gradient(135deg, #0095D9 0%, #0077B6 100%)"
+                          : "#F8FAFC",
+                        color: isActive ? "#FFFFFF" : "#334155",
+                        boxShadow: isActive ? "0 6px 16px rgba(0, 149, 217, 0.28)" : "none",
+                        transition: "all 0.2s ease",
+                      }}
+                    >
+                      {v.tabLabel}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -649,17 +2352,29 @@ export default function ResearchAndDevelopmentPage() {
           top: 12px;
           right: 16px;
           transform: skewX(9deg) translateY(-4px);
-          padding: 5px 11px;
+          padding: 5px 12px;
           border-radius: 999px;
-          background: rgba(10, 29, 45, 0.8);
-          color: #FFFFFF;
+          background: rgba(255, 255, 255, 0.94);
+          border: 1px solid rgba(0, 149, 217, 0.25);
+          color: #0077B6;
+          box-shadow: 0 6px 16px rgba(10, 29, 45, 0.12);
           font-size: 11px;
-          font-weight: 700;
+          font-weight: 800;
           letter-spacing: 0.03em;
           opacity: 0;
           transition: opacity 0.22s ease, transform 0.22s ease;
           pointer-events: none;
           backdrop-filter: blur(8px);
+        }
+        .rnd-modal-close-btn:hover {
+          background: #E0F2FE !important;
+          border-color: #BAE6FD !important;
+          color: #0077B6 !important;
+        }
+        .rnd-modal-nav-btn:hover {
+          background: #0095D9 !important;
+          border-color: #0095D9 !important;
+          color: #FFFFFF !important;
         }
         .rnd-slant-card:hover .rnd-light-zoom-pill {
           opacity: 1;
@@ -713,7 +2428,362 @@ export default function ResearchAndDevelopmentPage() {
           letter-spacing: -0.01em;
           white-space: nowrap;
         }
+        .rnd-sec2-grid {
+          display: grid;
+          grid-template-columns: 0.92fr 1.08fr;
+          gap: clamp(32px, 4.5vw, 68px);
+          align-items: center;
+        }
+        .rnd-sec2-cta:hover {
+          background: #0B2C52 !important;
+          transform: translateY(-2px);
+          box-shadow: 0 14px 30px rgba(18, 60, 105, 0.3) !important;
+        }
+        .rnd-sec2-img {
+          transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .rnd-sec2-photo-card:hover .rnd-sec2-img {
+          transform: scale(1.03);
+        }
+        .rnd-sec3-grid {
+          display: grid;
+          grid-template-columns: 1.04fr 0.96fr;
+          gap: clamp(32px, 5vw, 76px);
+          align-items: center;
+        }
+        .rnd-sec3-img {
+          transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .rnd-sec3-photo-card:hover .rnd-sec3-img {
+          transform: scale(1.03);
+        }
+        .rnd-sec4-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: clamp(24px, 3vw, 40px);
+        }
+        .rnd-sec4-item {
+          border-top: 1px solid #CBD5E1;
+          padding-top: 20px;
+          transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+        .rnd-sec4-item:hover {
+          border-top-color: #0095D9;
+          transform: translateY(-2px);
+        }
+        .rnd-sec4-meta {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 18px;
+        }
+        .rnd-sec4-step-tag {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          color: #1E3A5F;
+          text-transform: uppercase;
+        }
+        .rnd-sec4-title {
+          margin: 0 0 12px 0;
+          font-size: clamp(20px, 1.55vw, 23px);
+          font-weight: 600;
+          color: #111827;
+          letter-spacing: -0.015em;
+        }
+        .rnd-sec4-desc {
+          margin: 0;
+          font-size: 14.5px;
+          line-height: 1.7;
+          color: #64748B;
+          font-weight: 400;
+        }
+        .rnd-sec5-header {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 24px;
+          margin-bottom: clamp(32px, 3.8vw, 48px);
+          flex-wrap: wrap;
+        }
+        .rnd-sec5-grid {
+          display: grid;
+          grid-template-columns: 1.14fr 0.86fr;
+          gap: 24px;
+          align-items: stretch;
+        }
+        .rnd-sec5-col-left {
+          display: flex;
+          flex-direction: column;
+          cursor: pointer;
+        }
+        .rnd-sec5-col-right {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 24px;
+        }
+        .rnd-sec5-card-wrap {
+          display: flex;
+          flex-direction: column;
+          cursor: pointer;
+        }
+        .rnd-sec5-media-frame {
+          border-radius: 6px;
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .rnd-sec5-col-left:hover .rnd-sec5-media-frame,
+        .rnd-sec5-card-wrap:hover .rnd-sec5-media-frame {
+          border-color: rgba(56, 189, 248, 0.45);
+          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+        }
+        .rnd-sec5-img {
+          transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .rnd-sec5-col-left:hover .rnd-sec5-img,
+        .rnd-sec5-card-wrap:hover .rnd-sec5-img {
+          transform: scale(1.025);
+        }
+        .rnd-sec5-caption-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          margin-top: 12px;
+          flex-wrap: wrap;
+        }
+        .rnd-sec5-caption-left {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          color: #FFFFFF;
+          text-transform: uppercase;
+        }
+        .rnd-sec5-caption-right {
+          font-size: 12px;
+          font-weight: 500;
+          color: rgba(255, 255, 255, 0.58);
+        }
+        .rnd-sec6-header {
+          display: grid;
+          grid-template-columns: 0.9fr 1.1fr;
+          gap: clamp(24px, 4vw, 56px);
+          align-items: end;
+          margin-bottom: clamp(36px, 4.2vw, 52px);
+        }
+        .rnd-sec6-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: clamp(24px, 2.8vw, 34px);
+        }
+        .rnd-sec6-card {
+          display: flex;
+          flex-direction: column;
+          cursor: pointer;
+        }
+        .rnd-sec6-media-frame {
+          aspect-ratio: 16 / 10.6;
+          border-radius: 6px;
+          overflow: hidden;
+          background: #F1F5F9;
+          border: 1px solid rgba(15, 23, 42, 0.06);
+          transition: box-shadow 0.25s ease;
+        }
+        .rnd-sec6-card:hover .rnd-sec6-media-frame {
+          box-shadow: 0 16px 36px rgba(10, 29, 45, 0.12);
+        }
+        .rnd-sec6-img {
+          transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .rnd-sec6-card:hover .rnd-sec6-img {
+          transform: scale(1.035);
+        }
+        .rnd-sec6-divider {
+          height: 1px;
+          background: #E2E8F0;
+          margin: 24px 0 18px;
+          transition: background 0.25s ease;
+        }
+        .rnd-sec6-card:hover .rnd-sec6-divider {
+          background: #0095D9;
+        }
+        .rnd-sec6-title {
+          margin: 0 0 10px 0;
+          font-size: clamp(19px, 1.45vw, 22px);
+          font-weight: 600;
+          color: #111827;
+          letter-spacing: -0.015em;
+        }
+        .rnd-sec6-desc {
+          margin: 0;
+          font-size: 14px;
+          line-height: 1.68;
+          color: #64748B;
+          font-weight: 400;
+        }
+        .rnd-sec7-grid {
+          display: grid;
+          grid-template-columns: 0.92fr 1.08fr;
+          gap: clamp(32px, 5vw, 72px);
+          align-items: center;
+        }
+        .rnd-sec7-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          padding: 18px 6px;
+          border-bottom: 1px solid #E2E8F0;
+          transition: background 0.2s ease, padding-left 0.2s ease, border-color 0.2s ease;
+        }
+        .rnd-sec7-row:hover {
+          background: rgba(0, 149, 217, 0.045);
+          padding-left: 12px;
+          border-bottom-color: rgba(0, 149, 217, 0.35);
+        }
+        .rnd-sec7-row-label {
+          font-size: 15px;
+          font-weight: 500;
+          color: #1E293B;
+          letter-spacing: -0.01em;
+        }
+        .rnd-sec7-img {
+          transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .rnd-sec7-photo-card:hover .rnd-sec7-img {
+          transform: scale(1.03);
+        }
+        .rnd-sec8-grid {
+          display: grid;
+          grid-template-columns: 1.06fr 0.94fr;
+          gap: clamp(32px, 5vw, 76px);
+          align-items: center;
+        }
+        .rnd-sec8-img {
+          transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .rnd-sec8-photo-card:hover .rnd-sec8-img {
+          transform: scale(1.03);
+        }
+        .rnd-sec9-stages {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: clamp(16px, 2.2vw, 28px);
+          margin-bottom: clamp(36px, 4.2vw, 52px);
+        }
+        .rnd-sec9-stage-item {
+          border-top: 2px solid #1E3A5F;
+          padding-top: 14px;
+          transition: border-color 0.25s ease;
+        }
+        .rnd-sec9-stage-item:hover {
+          border-top-color: #0095D9;
+        }
+        .rnd-sec9-stage-tag {
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          color: #64748B;
+          text-transform: uppercase;
+          margin-bottom: 6px;
+        }
+        .rnd-sec9-stage-title {
+          font-size: clamp(16px, 1.3vw, 18.5px);
+          font-weight: 600;
+          color: #111827;
+          letter-spacing: -0.01em;
+        }
+        .rnd-sec9-cards {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: clamp(20px, 2.5vw, 30px);
+        }
+        .rnd-sec9-card {
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          cursor: pointer;
+        }
+        .rnd-sec9-media-frame {
+          aspect-ratio: 16 / 9.4;
+          border-radius: 6px;
+          overflow: hidden;
+          background: #E2E8F0;
+          border: 1px solid rgba(15, 23, 42, 0.08);
+          transition: box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .rnd-sec9-card:hover .rnd-sec9-media-frame {
+          box-shadow: 0 18px 40px rgba(10, 29, 45, 0.14);
+          border-color: rgba(0, 149, 217, 0.35);
+        }
+        .rnd-sec9-img {
+          transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .rnd-sec9-card:hover .rnd-sec9-img {
+          transform: scale(1.03);
+        }
+        .rnd-sec9-caption {
+          margin-top: 14px;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          color: #1E3A5F;
+          text-transform: uppercase;
+        }
+        .rnd-sec10-grid {
+          display: grid;
+          grid-template-columns: 0.94fr 1.06fr;
+          gap: clamp(32px, 5vw, 72px);
+          align-items: center;
+        }
+        .rnd-sec10-outline-cta:hover {
+          border-color: #123C69 !important;
+          background: #F8FAFC !important;
+          transform: translateY(-2px);
+        }
+        .rnd-sec10-img {
+          transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .rnd-sec10-photo-card:hover .rnd-sec10-img {
+          transform: scale(1.03);
+        }
         @media (max-width: 1100px) {
+          .rnd-sec10-grid {
+            grid-template-columns: 1fr;
+            gap: 32px;
+          }
+          .rnd-sec9-stages {
+            grid-template-columns: repeat(3, 1fr);
+          }
+          .rnd-sec9-cards {
+            grid-template-columns: repeat(2, 1fr);
+          }
+          .rnd-sec7-grid,
+          .rnd-sec8-grid {
+            grid-template-columns: 1fr;
+            gap: 32px;
+          }
+          .rnd-sec6-header {
+            grid-template-columns: 1fr;
+            gap: 18px;
+          }
+          .rnd-sec6-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+          .rnd-sec5-grid {
+            grid-template-columns: 1fr;
+          }
+          .rnd-sec4-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px 28px;
+          }
+          .rnd-sec2-grid,
+          .rnd-sec3-grid {
+            grid-template-columns: 1fr;
+            gap: 32px;
+          }
           .rnd-light-hero-grid {
             grid-template-columns: 1fr;
             gap: 36px;
@@ -753,6 +2823,22 @@ export default function ResearchAndDevelopmentPage() {
             grid-template-columns: 1fr;
             gap: 8px;
             justify-items: start;
+          }
+          .rnd-sec4-grid {
+            grid-template-columns: 1fr;
+            gap: 28px;
+          }
+          .rnd-sec6-grid {
+            grid-template-columns: 1fr;
+            gap: 32px;
+          }
+          .rnd-sec9-stages {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+          }
+          .rnd-sec9-cards {
+            grid-template-columns: 1fr;
+            gap: 28px;
           }
         }
       `}</style>
