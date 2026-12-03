@@ -84,7 +84,7 @@ const HERO_VISUALS: HeroVisualItem[] = [
     step: "07",
     tabLabel: "07 Material Selection",
     title: "Material Selection",
-    subtitle: "Carefully sourced brass ingots and high-strength PTMT compounds engineered for thermal & hard-water endurance.",
+    subtitle: "High-strength virgin PTMT polymer compounds and carefully sourced brass alloys engineered for thermal & hard-water endurance.",
     tag: "04 / METALLURGY & POLYMERS",
     src: "/images/r-and-d/material-selection-granules.jpg",
     bg: "#E5E7EB",
@@ -94,17 +94,17 @@ const HERO_VISUALS: HeroVisualItem[] = [
     step: "08",
     tabLabel: "08 Product Durability",
     title: "Product Durability",
-    subtitle: "Reinforced wall thicknesses and precision-machined internal threads for multi-year mechanical stability.",
+    subtitle: "Built Strong, Trusted Long — Reinforced wall thicknesses and precision-machined internal threads for years of daily operation.",
     tag: "04 / METALLURGY & POLYMERS",
-    src: "/images/r-and-d/product-durability-strength.jpg",
-    bg: "#6C3E1F",
+    src: "/images/r-and-d/product-durability-built-strong.jpg",
+    bg: "#DCEEFB",
   },
   {
     id: "surface-finish-quality",
     step: "09",
     tabLabel: "09 Surface & Finish",
     title: "Surface & Finish Quality",
-    subtitle: "Multi-stage surface preparation and precision finishes built to resist tarnishing and daily wear.",
+    subtitle: "Multi-stage surface preparation, precision electroplating, and durable matte & dual-tone finishes built to resist tarnishing and daily wear.",
     tag: "04 / METALLURGY & POLYMERS",
     src: "/images/r-and-d/surface-finish-dual-tone.jpg",
     bg: "#18181B",
@@ -124,10 +124,10 @@ const HERO_VISUALS: HeroVisualItem[] = [
     step: "11",
     tabLabel: "11 Fluid Dynamics",
     title: "Better Flow. Smarter Water Use.",
-    subtitle: "Laminar Flow Series — Balanced pressure & aerated flow for comfortable, water-efficient everyday performance.",
+    subtitle: "Balanced pressure and precision aeration engineered for comfortable, water-efficient everyday performance.",
     tag: "06 / FLUID DYNAMICS • LAMINAR FLOW",
-    src: "/images/r-and-d/fluid-dynamics-flow.jpg",
-    bg: "#E5E7EB",
+    src: "/images/r-and-d/fluid-dynamics-rn-flow.jpg",
+    bg: "#DCEEFB",
   },
   {
     id: "lifecycle-sketch",
@@ -144,19 +144,19 @@ const HERO_VISUALS: HeroVisualItem[] = [
     step: "13",
     tabLabel: "13 3D CAD Engineering",
     title: "02 / 3D CAD Engineering",
-    subtitle: "Parametric wireframe surface modeling and precision internal geometry verification.",
+    subtitle: "PTMT Basin Mixer — Parametric wireframe surface modeling and precision internal geometry verification.",
     tag: "07 / PRODUCT LIFECYCLE • DESIGN",
-    src: "/images/r-and-d/lifecycle-cad.jpg",
-    bg: "#DCE6EE",
+    src: "/images/r-and-d/lifecycle-ptmt-cad.jpg",
+    bg: "#DDE4EC",
   },
   {
     id: "lifecycle-finished",
     step: "14",
     tabLabel: "14 Finished Product",
-    title: "03 / Finished Chrome Product",
-    subtitle: "Production-ready mirror-bright chrome basin mixer crafted for long-lasting performance.",
+    title: "03 / Finished Product",
+    subtitle: "Production-ready RN PTMT Single-Lever Basin Mixer crafted for everyday durability and style.",
     tag: "07 / PRODUCT LIFECYCLE • MANUFACTURING",
-    src: "/images/r-and-d/lifecycle-finished.jpg",
+    src: "/images/r-and-d/lifecycle-ptmt-finished.jpg",
     bg: "#E5E7EB",
   },
   {
@@ -166,8 +166,8 @@ const HERO_VISUALS: HeroVisualItem[] = [
     title: "Innovation That Flows Into Every Home",
     subtitle: "Thoughtfully engineered bath fittings designed for everyday performance, durability & water conservation.",
     tag: "RN VALVES & FAUCETS • ARCHITECTURAL LIVING",
-    src: "/images/r-and-d/innovation-every-home.jpg",
-    bg: "#E5E7EB",
+    src: "/images/r-and-d/innovation-every-home-rn.jpg",
+    bg: "#D6CFC7",
   },
 ];
 
@@ -888,9 +888,10 @@ export default function ResearchAndDevelopmentPage() {
                   fontWeight: 400,
                 }}
               >
-                Every component—from internal valve cartridges to exterior chrome finishes—is
-                refined to perform reliably across diverse Indian water conditions, delivering
-                enduring quality for modern homes and commercial spaces.
+                Every component—from internal valve cartridges to exterior PTMT and chrome
+                finishes—is refined to perform reliably across diverse Indian water
+                conditions, delivering enduring quality for modern homes and commercial
+                spaces.
               </p>
             </div>
           </div>
@@ -1306,8 +1307,8 @@ export default function ResearchAndDevelopmentPage() {
                 fontWeight: 500,
               }}
             >
-              From high-grade brass alloys to engineered PTMT polymers and multi-layer
-              chrome plating, every material is selected for structural integrity and
+              From engineered virgin PTMT polymers and high-grade brass alloys to precision
+              multi-layer finishes, every material is selected for structural integrity and
               long-term corrosion resistance.
             </p>
           </div>
@@ -1320,23 +1321,23 @@ export default function ResearchAndDevelopmentPage() {
                 src: "/images/r-and-d/material-selection-granules.jpg",
                 alt: "Material Selection — Virgin Engineering PTMT Polymer Granules & Compounds",
                 title: "Material Selection",
-                desc: "Carefully sourced brass ingots and high-strength PTMT compounds engineered to withstand thermal variations and hard-water environments.",
+                desc: "High-strength virgin PTMT polymer compounds and carefully sourced brass alloys engineered to withstand thermal variations and hard-water environments.",
               },
               {
                 visualIndex: 7,
-                src: "/images/r-and-d/product-durability-strength.jpg",
-                alt: "Product Durability — Strength You Trust, Sleek Reliable Durable RN PTMT Faucet",
+                src: "/images/r-and-d/product-durability-built-strong.jpg",
+                alt: "Product Durability — Built Strong Trusted Long RN Faucets",
                 title: "Product Durability",
                 desc: "Reinforced wall thicknesses and precision-machined internal threads ensure mechanical stability through years of daily operation.",
                 fit: "contain" as const,
-                frameBg: "radial-gradient(circle at center, #9A5F36 0%, #6D3D1E 65%, #512A12 100%)",
+                frameBg: "linear-gradient(135deg, #D9ECFA 0%, #EAF4FC 100%)",
               },
               {
                 visualIndex: 8,
                 src: "/images/r-and-d/surface-finish-dual-tone.jpg",
                 alt: "Surface & Finish Quality — RN Dual-Tone Matte & Brushed Metallic Faucet Finish",
                 title: "Surface & Finish Quality",
-                desc: "Multi-stage surface preparation and electroplating deliver a uniform, mirror-bright finish that resists tarnishing and everyday wear.",
+                desc: "Multi-stage surface preparation, precision electroplating, and durable matte & dual-tone finishes resist tarnishing, corrosion, and everyday wear.",
               },
             ].map((card) => (
               <article
@@ -1613,15 +1614,15 @@ export default function ResearchAndDevelopmentPage() {
                 overflow: "hidden",
                 boxShadow: "0 18px 46px rgba(10, 29, 45, 0.09)",
                 border: "1px solid rgba(18, 60, 105, 0.07)",
-                background: "#E5E7EB",
+                background: "#DCEEFB",
                 cursor: "pointer",
-                aspectRatio: "16 / 10",
+                aspectRatio: "4 / 3",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/fluid-dynamics-flow.jpg"
-                alt="RN Valves & Faucets Laminar Flow Series — Rain Shower and Wall Mixer"
+                src="/images/r-and-d/fluid-dynamics-rn-flow.jpg"
+                alt="RN Valves & Faucets — Build Strong Trusted Long, Better Flow & Smarter Water Use"
                 className="rnd-sec8-img"
                 style={{
                   width: "100%",
@@ -1773,17 +1774,17 @@ export default function ResearchAndDevelopmentPage() {
               },
               {
                 visualIndex: 12,
-                src: "/images/r-and-d/lifecycle-cad.jpg",
-                alt: "02 / 3D CAD Engineering — Basin Mixer Faucet CAD Model",
+                src: "/images/r-and-d/lifecycle-ptmt-cad.jpg",
+                alt: "02 / 3D CAD Engineering — RN PTMT Basin Mixer CAD Model",
                 caption: "02 / 3D CAD ENGINEERING",
-                fit: "cover" as const,
-                frameBg: "#DCE6EE",
+                fit: "contain" as const,
+                frameBg: "#DDE4EC",
               },
               {
                 visualIndex: 13,
-                src: "/images/r-and-d/lifecycle-finished.jpg",
-                alt: "03 / Finished Chrome Product — RN Basin Mixer",
-                caption: "03 / FINISHED CHROME PRODUCT",
+                src: "/images/r-and-d/lifecycle-ptmt-finished.jpg",
+                alt: "03 / Finished Product — RN PTMT Single-Lever Basin Mixer",
+                caption: "03 / FINISHED PRODUCT",
                 fit: "cover" as const,
                 frameBg: "#E2E8F0",
               },
@@ -1985,8 +1986,8 @@ export default function ResearchAndDevelopmentPage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/innovation-every-home.jpg"
-                alt="RN Valves & Faucets — Modern Luxury Architectural Bathroom"
+                src="/images/r-and-d/innovation-every-home-rn.jpg"
+                alt="RN Valves & Faucets — Modern Luxury Architectural Bathroom with RN Fittings"
                 className="rnd-sec10-img"
                 style={{
                   width: "100%",
@@ -2227,7 +2228,7 @@ export default function ResearchAndDevelopmentPage() {
               </button>
             </div>
 
-            {/* Modal Light Footer with Clean 01 / 02 / 03 Process Tabs */}
+            {/* Modal Light Footer with Clean Slide Counter & Prev/Next Controls */}
             <div
               style={{
                 padding: "16px 26px",
@@ -2240,36 +2241,63 @@ export default function ResearchAndDevelopmentPage() {
                 gap: "14px",
               }}
             >
-              <span style={{ fontSize: "13.5px", color: "#475569", fontWeight: 500 }}>
+              <span
+                style={{
+                  fontSize: "13.5px",
+                  color: "#475569",
+                  fontWeight: 500,
+                  flex: "1 1 320px",
+                }}
+              >
                 {lightboxVisual.subtitle}
               </span>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                {HERO_VISUALS.map((v) => {
-                  const isActive = v.id === lightboxVisual.id;
-                  return (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => setLightboxVisual(v)}
-                      style={{
-                        padding: "8px 14px",
-                        borderRadius: "10px",
-                        fontSize: "12.5px",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        border: isActive ? "1px solid transparent" : "1px solid #E2E8F0",
-                        background: isActive
-                          ? "linear-gradient(135deg, #0095D9 0%, #0077B6 100%)"
-                          : "#F8FAFC",
-                        color: isActive ? "#FFFFFF" : "#334155",
-                        boxShadow: isActive ? "0 6px 16px rgba(0, 149, 217, 0.28)" : "none",
-                        transition: "all 0.2s ease",
-                      }}
-                    >
-                      {v.tabLabel}
-                    </button>
-                  );
-                })}
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+                <span
+                  style={{
+                    padding: "6px 12px",
+                    borderRadius: "8px",
+                    background: "#F1F5F9",
+                    color: "#1E3A5F",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    letterSpacing: "0.04em",
+                  }}
+                >
+                  {HERO_VISUALS.findIndex((v) => v.id === lightboxVisual.id) + 1} / {HERO_VISUALS.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigateLightbox(-1)}
+                  style={{
+                    padding: "7px 14px",
+                    borderRadius: "8px",
+                    fontSize: "12.5px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    border: "1px solid #E2E8F0",
+                    background: "#FFFFFF",
+                    color: "#0A1D2D",
+                  }}
+                >
+                  ‹ Prev
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateLightbox(1)}
+                  style={{
+                    padding: "7px 14px",
+                    borderRadius: "8px",
+                    fontSize: "12.5px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    border: "1px solid transparent",
+                    background: "linear-gradient(135deg, #0095D9 0%, #0077B6 100%)",
+                    color: "#FFFFFF",
+                    boxShadow: "0 4px 12px rgba(0, 149, 217, 0.25)",
+                  }}
+                >
+                  Next ›
+                </button>
               </div>
             </div>
           </div>
@@ -2707,7 +2735,7 @@ export default function ResearchAndDevelopmentPage() {
           cursor: pointer;
         }
         .rnd-sec9-media-frame {
-          aspect-ratio: 16 / 9.4;
+          aspect-ratio: 4 / 3;
           border-radius: 6px;
           overflow: hidden;
           background: #E2E8F0;

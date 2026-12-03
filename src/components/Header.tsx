@@ -441,18 +441,22 @@ interface HeaderProps {
 }
 
 export default function Header({ data }: HeaderProps) {
-  const cachedHdr = getCachedHeaderConfig();
-  const [logoSrc, setLogoSrc] = useState<string>(data?.logo || cachedHdr?.logo || DEFAULT_LOGO);
+  const [logoSrc, setLogoSrc] = useState<string>(data?.logo || DEFAULT_LOGO);
   const [menuVideoSrc, setMenuVideoSrc] = useState<string>(
-    data?.menuVideo || cachedHdr?.menuVideo || DEFAULT_MENU_VIDEO
+    data?.menuVideo || DEFAULT_MENU_VIDEO
   );
 
   useEffect(() => {
+    const cachedHdr = getCachedHeaderConfig();
     if (data?.logo) {
       setLogoSrc(data.logo);
+    } else if (cachedHdr?.logo) {
+      setLogoSrc(cachedHdr.logo);
     }
     if (data?.menuVideo) {
       setMenuVideoSrc(data.menuVideo);
+    } else if (cachedHdr?.menuVideo) {
+      setMenuVideoSrc(cachedHdr.menuVideo);
     }
 
     // Fetch unified Redis-cached Header + Our Products Catalogue bundle in 1 request
