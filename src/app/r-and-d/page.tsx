@@ -5,12 +5,9 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
 
-const ACCENT = "#00AEEF";
-
 interface HeroVisualItem {
   id: string;
   step: string;
-  tabLabel: string;
   title: string;
   subtitle: string;
   tag: string;
@@ -22,157 +19,145 @@ const HERO_VISUALS: HeroVisualItem[] = [
   {
     id: "concept-sketches",
     step: "01",
-    tabLabel: "01 Concept & Design",
     title: "Concept Sketches & Prototypes",
     subtitle: "Ergonomic Refinement — Industrial design blueprints, variants & Ø35mm cartridge layout.",
     tag: "CONCEPT & DESIGN • ERGONOMIC REFINEMENT",
-    src: "/images/r-and-d/concept-sketches-prototype.jpg",
+    src: "/images/r-and-d/concept-sketches-prototype.webp",
     bg: "#1D2226",
   },
   {
     id: "cad-flow-modeling",
     step: "02",
-    tabLabel: "02 Product Engineering",
     title: "3D CAD & Flow Modeling",
     subtitle: "Parametric Geometry — PTMT_Faucet_Assembly.dwg sectional cutaway, dimensions & component BOM.",
     tag: "PRODUCT ENGINEERING • PARAMETRIC GEOMETRY",
-    src: "/images/r-and-d/cad-view-hero.jpg",
+    src: "/images/r-and-d/cad-ptmt-assembly-dark.webp",
     bg: "#141821",
   },
   {
     id: "exploded-architecture",
     step: "03",
-    tabLabel: "03 Testing & Refinement",
     title: "Exploded Component Architecture",
     subtitle: "Smarter Design. Superior Performance. — Full PTMT internal assembly breakdown.",
     tag: "TESTING & REFINEMENT • PTMT ARCHITECTURE",
-    src: "/images/r-and-d/exploded-ptmt-architecture.jpg",
+    src: "/images/r-and-d/exploded-ptmt-architecture.webp",
     bg: "#E4F3FF",
   },
   {
     id: "fluid-dynamics-lab",
     step: "04",
-    tabLabel: "04 Fluid Dynamics Lab",
     title: "Fluid Dynamics & Metallurgy Lab",
     subtitle: "High-pressure hydraulic testing rig verifying zero-leak flow and pressure stability.",
     tag: "RN VALVES & FAUCETS LAB • FLUID DYNAMICS",
-    src: "/images/r-and-d/fluid-dynamics-lab.jpg",
+    src: "/images/r-and-d/fluid-dynamics-lab.webp",
     bg: "#0F172A",
   },
   {
     id: "philosophy-design-studio",
     step: "05",
-    tabLabel: "05 Philosophy & CAD",
     title: "Where Ideas Become Innovation",
     subtitle: "Industrial product design, 3D CAD engineering, and component refinement in our R&D studio.",
     tag: "01 / PHILOSOPHY • INDUSTRIAL DESIGN",
-    src: "/images/r-and-d/philosophy-design-studio.jpg",
+    src: "/images/r-and-d/philosophy-design-studio.webp",
     bg: "#0F172A",
   },
   {
-    id: "cad-ptmt-assembly-dark",
-    step: "06",
-    tabLabel: "06 PTMT CAD Assembly",
-    title: "3D CAD & Flow Modeling",
-    subtitle: "Parametric Geometry — PTMT_Faucet_Assembly.dwg sectional cutaway, dimensions & component BOM.",
-    tag: "03 / ENGINEERING & CAD • PARAMETRIC GEOMETRY",
-    src: "/images/r-and-d/cad-ptmt-assembly-dark.jpg",
-    bg: "#141821",
-  },
-  {
     id: "material-selection",
-    step: "07",
-    tabLabel: "07 Material Selection",
+    step: "06",
     title: "Material Selection",
     subtitle: "High-strength virgin PTMT polymer compounds and carefully sourced brass alloys engineered for thermal & hard-water endurance.",
     tag: "04 / METALLURGY & POLYMERS",
-    src: "/images/r-and-d/material-selection-granules.jpg",
+    src: "/images/r-and-d/material-selection-granules.webp",
     bg: "#E5E7EB",
   },
   {
     id: "product-durability",
-    step: "08",
-    tabLabel: "08 Product Durability",
+    step: "07",
     title: "Product Durability",
     subtitle: "Built Strong, Trusted Long — Reinforced wall thicknesses and precision-machined internal threads for years of daily operation.",
     tag: "04 / METALLURGY & POLYMERS",
-    src: "/images/r-and-d/product-durability-built-strong.jpg",
+    src: "/images/r-and-d/product-durability-built-strong.webp",
     bg: "#DCEEFB",
   },
   {
     id: "surface-finish-quality",
-    step: "09",
-    tabLabel: "09 Surface & Finish",
+    step: "08",
     title: "Surface & Finish Quality",
     subtitle: "Multi-stage surface preparation, precision electroplating, and durable matte & dual-tone finishes built to resist tarnishing and daily wear.",
     tag: "04 / METALLURGY & POLYMERS",
-    src: "/images/r-and-d/surface-finish-dual-tone.jpg",
+    src: "/images/r-and-d/surface-finish-dual-tone.webp",
     bg: "#18181B",
   },
   {
     id: "quality-assurance-lab",
-    step: "10",
-    tabLabel: "10 Quality Assurance",
+    step: "09",
     title: "Every Detail. Tested.",
     subtitle: "Multi-station hydraulic rig verifying water pressure, zero leakage, flow performance, durability & finish quality.",
     tag: "05 / QUALITY ASSURANCE • RN LAB",
-    src: "/images/r-and-d/quality-assurance-ptmt-lab.jpg",
+    src: "/images/r-and-d/quality-assurance-ptmt-lab.webp",
     bg: "#E5E7EB",
   },
   {
     id: "fluid-dynamics-flow",
-    step: "11",
-    tabLabel: "11 Fluid Dynamics",
+    step: "10",
     title: "Better Flow. Smarter Water Use.",
     subtitle: "Internal cartridge cutaway & precision aeration engineered for balanced pressure and comfortable, water-efficient flow.",
     tag: "06 / FLUID DYNAMICS • LAMINAR FLOW",
-    src: "/images/r-and-d/fluid-dynamics-cutaway.jpg",
+    src: "/images/r-and-d/fluid-dynamics-cutaway.webp",
     bg: "#E3F2FD",
   },
   {
     id: "lifecycle-sketch",
-    step: "12",
-    tabLabel: "12 Product Sketch",
+    step: "11",
     title: "01 / Initial Product Sketch",
-    subtitle: "PTMT Single-Lever Basin Mixer — Geometric Minimalism dimensional engineering study.",
+    subtitle: "G20 Pillar Cock (White-Blue-Dual • 15mm 1/2\") — 360° dimensional concept & ergonomic sketch.",
     tag: "07 / PRODUCT LIFECYCLE • CONCEPT",
-    src: "/images/r-and-d/lifecycle-ptmt-sketch.jpg",
+    src: "/images/r-and-d/lifecycle-g20-sketch.webp",
     bg: "#E8ECEF",
   },
   {
     id: "lifecycle-cad",
-    step: "13",
-    tabLabel: "13 3D CAD Engineering",
+    step: "12",
     title: "02 / 3D CAD Engineering",
-    subtitle: "PTMT Basin Mixer — Parametric wireframe surface modeling and precision internal geometry verification.",
+    subtitle: "G20 Pillar Cock (White-Blue-Dual) — Parametric wireframe surface modeling and precision internal geometry verification.",
     tag: "07 / PRODUCT LIFECYCLE • DESIGN",
-    src: "/images/r-and-d/lifecycle-ptmt-cad.jpg",
+    src: "/images/r-and-d/lifecycle-ptmt-cad.webp",
     bg: "#DDE4EC",
   },
   {
     id: "lifecycle-finished",
-    step: "14",
-    tabLabel: "14 Finished Product",
+    step: "13",
     title: "03 / Finished Product",
-    subtitle: "Production-ready RN PTMT Single-Lever Basin Mixer crafted for everyday durability and style.",
+    subtitle: "Production-ready RN G20 Pillar Cock (White-Blue-Dual) crafted for everyday durability and style.",
     tag: "07 / PRODUCT LIFECYCLE • MANUFACTURING",
-    src: "/images/r-and-d/lifecycle-ptmt-finished.jpg",
+    src: "/images/r-and-d/lifecycle-ptmt-finished.webp",
     bg: "#E5E7EB",
   },
   {
     id: "innovation-every-home",
-    step: "15",
-    tabLabel: "15 Every Home",
+    step: "14",
     title: "Innovation That Flows Into Every Home",
     subtitle: "Thoughtfully engineered bath fittings designed for everyday performance, durability & water conservation.",
     tag: "RN VALVES & FAUCETS • ARCHITECTURAL LIVING",
-    src: "/images/r-and-d/innovation-every-home-rn.jpg",
+    src: "/images/r-and-d/innovation-every-home-rn.webp",
     bg: "#D6CFC7",
   },
 ];
 
 export default function ResearchAndDevelopmentPage() {
   const [lightboxVisual, setLightboxVisual] = useState<HeroVisualItem | null>(null);
+
+  const openVisualById = (id: string) => {
+    const found = HERO_VISUALS.find((v) => v.id === id);
+    if (found) setLightboxVisual(found);
+  };
+
+  const handleCardKeyDown = (e: React.KeyboardEvent, id: string) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openVisualById(id);
+    }
+  };
 
   const navigateLightbox = (direction: -1 | 1) => {
     setLightboxVisual((current) => {
@@ -183,26 +168,31 @@ export default function ResearchAndDevelopmentPage() {
     });
   };
 
+  const isLightboxOpen = lightboxVisual !== null;
+
   useEffect(() => {
+    if (!isLightboxOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setLightboxVisual(null);
       } else if (e.key === "ArrowRight") {
+        e.preventDefault();
         navigateLightbox(1);
       } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
         navigateLightbox(-1);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [isLightboxOpen]);
 
   useEffect(() => {
-    document.body.style.overflow = lightboxVisual ? "hidden" : "";
+    document.body.style.overflow = isLightboxOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [lightboxVisual]);
+  }, [isLightboxOpen]);
 
   return (
     <div
@@ -210,11 +200,12 @@ export default function ResearchAndDevelopmentPage() {
         minHeight: "100vh",
         backgroundColor: "#FFFFFF",
         color: "#111827",
-        fontFamily: "'Manrope', system-ui, -apple-system, sans-serif",
+        fontFamily: "var(--font-manrope), 'Manrope', system-ui, -apple-system, sans-serif",
         overflowX: "hidden",
       }}
     >
       <Header />
+      <main>
 
       {/* ══════════════════════════════════════════════════════════════════════
           1. LIGHT ARCHITECTURAL R&D HERO — RESEARCH & DEVELOPMENT, ENGINEERED FOR EVERYDAY EXCELLENCE
@@ -293,7 +284,7 @@ export default function ResearchAndDevelopmentPage() {
                     fontSize: "13px",
                     fontWeight: 800,
                     letterSpacing: "0.22em",
-                    color: "#008FD5",
+                    color: "#0095D9",
                     textTransform: "uppercase",
                   }}
                 >
@@ -305,7 +296,7 @@ export default function ResearchAndDevelopmentPage() {
                     width: "58px",
                     height: "1.5px",
                     background:
-                      "linear-gradient(90deg, rgba(0, 143, 213, 0.55) 0%, rgba(0, 143, 213, 0.08) 100%)",
+                      "linear-gradient(90deg, rgba(0, 174, 239, 0.7) 0%, rgba(0, 174, 239, 0.1) 100%)",
                   }}
                 />
               </div>
@@ -325,7 +316,7 @@ export default function ResearchAndDevelopmentPage() {
                 <br />
                 engineered for everyday
                 <br />
-                <span style={{ color: "#0095D9" }}>excellence.</span>
+                <span style={{ color: "#00AEEF" }}>excellence.</span>
               </h1>
 
               {/* Clean Subtext */}
@@ -355,12 +346,12 @@ export default function ResearchAndDevelopmentPage() {
                     gap: "10px",
                     padding: "13px 26px",
                     borderRadius: "10px",
-                    background: "linear-gradient(135deg, #0095D9 0%, #0077B6 100%)",
+                    background: "linear-gradient(135deg, #00AEEF 0%, #0088CC 100%)",
                     color: "#FFFFFF",
                     fontSize: "14.5px",
                     fontWeight: 700,
                     textDecoration: "none",
-                    boxShadow: "0 10px 26px rgba(0, 149, 217, 0.28)",
+                    boxShadow: "0 10px 26px rgba(0, 174, 239, 0.28)",
                     transition: "transform 0.22s ease, box-shadow 0.22s ease",
                   }}
                 >
@@ -375,19 +366,20 @@ export default function ResearchAndDevelopmentPage() {
               {/* TOP WIDE SLANTED CARD: 3D CAD Monitor on Desk */}
               <div
                 className="rnd-slant-card rnd-slant-top"
-                onClick={() => setLightboxVisual(HERO_VISUALS[1])}
+                onClick={() => openVisualById("cad-flow-modeling")}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[1]);
-                }}
+                aria-label="Inspect 3D CAD and Flow Modeling in full view"
+                onKeyDown={(e) => handleCardKeyDown(e, "cad-flow-modeling")}
               >
                 <div className="rnd-slant-inner" style={{ background: "#141821", padding: "0" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/r-and-d/cad-view-hero.jpg"
+                    src="/images/r-and-d/cad-ptmt-assembly-dark.webp"
                     alt="3D CAD and Flow Modeling — RN PTMT Faucet Assembly Design"
                     className="rnd-collage-img"
+                    decoding="async"
+                    fetchPriority="high"
                     style={{
                       width: "100%",
                       height: "100%",
@@ -405,19 +397,19 @@ export default function ResearchAndDevelopmentPage() {
                 {/* Bottom-Left: Concept Sketches & Aura Basin Tap Blueprint */}
                 <div
                   className="rnd-slant-card rnd-slant-bottom"
-                  onClick={() => setLightboxVisual(HERO_VISUALS[0])}
+                  onClick={() => openVisualById("concept-sketches")}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[0]);
-                  }}
+                  aria-label="Inspect Concept Sketches and Blueprint in full view"
+                  onKeyDown={(e) => handleCardKeyDown(e, "concept-sketches")}
                 >
                   <div className="rnd-slant-inner" style={{ background: "#1D2226", padding: "4px 18px" }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/images/r-and-d/concept-sketches-prototype.jpg"
+                      src="/images/r-and-d/concept-sketches-prototype.webp"
                       alt="Aura Basin Tap — Industrial Design Concept & Blueprint"
                       className="rnd-collage-img"
+                      decoding="async"
                       style={{
                         width: "100%",
                         height: "100%",
@@ -432,12 +424,11 @@ export default function ResearchAndDevelopmentPage() {
                 {/* Bottom-Right: Exploded PTMT Component Architecture */}
                 <div
                   className="rnd-slant-card rnd-slant-bottom"
-                  onClick={() => setLightboxVisual(HERO_VISUALS[2])}
+                  onClick={() => openVisualById("exploded-architecture")}
                   role="button"
                   tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[2]);
-                  }}
+                  aria-label="Inspect Exploded PTMT Component Architecture in full view"
+                  onKeyDown={(e) => handleCardKeyDown(e, "exploded-architecture")}
                 >
                   <div
                     className="rnd-slant-inner"
@@ -448,9 +439,10 @@ export default function ResearchAndDevelopmentPage() {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/images/r-and-d/exploded-ptmt-architecture.jpg"
+                      src="/images/r-and-d/exploded-ptmt-architecture.webp"
                       alt="Exploded PTMT Faucet Component Architecture"
                       className="rnd-collage-img"
+                      decoding="async"
                       style={{
                         width: "100%",
                         height: "100%",
@@ -470,15 +462,16 @@ export default function ResearchAndDevelopmentPage() {
             <button
               type="button"
               className="rnd-hero-step-item"
-              onClick={() => setLightboxVisual(HERO_VISUALS[0])}
+              onClick={() => openVisualById("concept-sketches")}
             >
-              <span className="rnd-step-icon-wrap">
+              <span className="rnd-step-icon-wrap" aria-hidden="true">
                 <svg
+                  aria-hidden="true"
                   width="26"
                   height="26"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#008FD5"
+                  stroke="#00AEEF"
                   strokeWidth="1.75"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -495,15 +488,16 @@ export default function ResearchAndDevelopmentPage() {
             <button
               type="button"
               className="rnd-hero-step-item"
-              onClick={() => setLightboxVisual(HERO_VISUALS[1])}
+              onClick={() => openVisualById("cad-flow-modeling")}
             >
-              <span className="rnd-step-icon-wrap">
+              <span className="rnd-step-icon-wrap" aria-hidden="true">
                 <svg
+                  aria-hidden="true"
                   width="26"
                   height="26"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#008FD5"
+                  stroke="#00AEEF"
                   strokeWidth="1.75"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -521,15 +515,16 @@ export default function ResearchAndDevelopmentPage() {
             <button
               type="button"
               className="rnd-hero-step-item"
-              onClick={() => setLightboxVisual(HERO_VISUALS[2])}
+              onClick={() => openVisualById("exploded-architecture")}
             >
-              <span className="rnd-step-icon-wrap">
+              <span className="rnd-step-icon-wrap" aria-hidden="true">
                 <svg
+                  aria-hidden="true"
                   width="26"
                   height="26"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#008FD5"
+                  stroke="#00AEEF"
                   strokeWidth="1.75"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -716,12 +711,11 @@ export default function ResearchAndDevelopmentPage() {
             {/* Right Lab Showcase Photo Card */}
             <div
               className="rnd-sec2-photo-card"
-              onClick={() => setLightboxVisual(HERO_VISUALS[3])}
+              onClick={() => openVisualById("fluid-dynamics-lab")}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[3]);
-              }}
+              aria-label="Inspect Fluid Dynamics and Metallurgy Lab in full view"
+              onKeyDown={(e) => handleCardKeyDown(e, "fluid-dynamics-lab")}
               style={{
                 position: "relative",
                 borderRadius: "10px",
@@ -735,9 +729,11 @@ export default function ResearchAndDevelopmentPage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/fluid-dynamics-lab.jpg"
+                src="/images/r-and-d/fluid-dynamics-lab.webp"
                 alt="RN Valves & Faucets Fluid Dynamics & Metallurgy Testing Lab"
                 className="rnd-sec2-img"
+                loading="lazy"
+                decoding="async"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -804,12 +800,11 @@ export default function ResearchAndDevelopmentPage() {
             {/* Left Photo Column */}
             <div
               className="rnd-sec3-photo-card"
-              onClick={() => setLightboxVisual(HERO_VISUALS[4])}
+              onClick={() => openVisualById("philosophy-design-studio")}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[4]);
-              }}
+              aria-label="Inspect R&D Industrial Product Design Studio in full view"
+              onKeyDown={(e) => handleCardKeyDown(e, "philosophy-design-studio")}
               style={{
                 position: "relative",
                 borderRadius: "8px",
@@ -823,9 +818,11 @@ export default function ResearchAndDevelopmentPage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/philosophy-design-studio.jpg"
+                src="/images/r-and-d/philosophy-design-studio.webp"
                 alt="RN Valves & Faucets R&D Industrial Product Design Studio"
                 className="rnd-sec3-img"
+                loading="lazy"
+                decoding="async"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -956,6 +953,7 @@ export default function ResearchAndDevelopmentPage() {
               <div className="rnd-sec4-meta">
                 <span className="rnd-sec4-step-tag">01 — RESEARCH</span>
                 <svg
+                  aria-hidden="true"
                   width="18"
                   height="18"
                   viewBox="0 0 24 24"
@@ -984,6 +982,7 @@ export default function ResearchAndDevelopmentPage() {
               <div className="rnd-sec4-meta">
                 <span className="rnd-sec4-step-tag">02 — DESIGN</span>
                 <svg
+                  aria-hidden="true"
                   width="18"
                   height="18"
                   viewBox="0 0 24 24"
@@ -1010,6 +1009,7 @@ export default function ResearchAndDevelopmentPage() {
               <div className="rnd-sec4-meta">
                 <span className="rnd-sec4-step-tag">03 — DEVELOPMENT</span>
                 <svg
+                  aria-hidden="true"
                   width="18"
                   height="18"
                   viewBox="0 0 24 24"
@@ -1033,6 +1033,7 @@ export default function ResearchAndDevelopmentPage() {
               <div className="rnd-sec4-meta">
                 <span className="rnd-sec4-step-tag">04 — TESTING</span>
                 <svg
+                  aria-hidden="true"
                   width="18"
                   height="18"
                   viewBox="0 0 24 24"
@@ -1093,7 +1094,7 @@ export default function ResearchAndDevelopmentPage() {
               </div>
               <h2
                 style={{
-                  margin: 0,
+                  margin: "0 0 12px 0",
                   fontSize: "clamp(28px, 3.2vw, 44px)",
                   fontWeight: 700,
                   lineHeight: 1.15,
@@ -1104,6 +1105,19 @@ export default function ResearchAndDevelopmentPage() {
               >
                 Designed with Purpose. Engineered with Precision.
               </h2>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "14.5px",
+                  lineHeight: 1.65,
+                  color: "rgba(226, 232, 240, 0.72)",
+                  maxWidth: "660px",
+                }}
+              >
+                Backed by our in-house CNC Tool Room &amp; Precision Mould Engineering
+                facility in Sahibabad—enabling rapid prototyping and proprietary dual-tone
+                PTMT &amp; CP brass architectures.
+              </p>
             </div>
 
             <div
@@ -1125,12 +1139,11 @@ export default function ResearchAndDevelopmentPage() {
             {/* LEFT LARGE PANEL: Exploded Component Architecture */}
             <div
               className="rnd-sec5-col-left"
-              onClick={() => setLightboxVisual(HERO_VISUALS[2])}
+              onClick={() => openVisualById("exploded-architecture")}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[2]);
-              }}
+              aria-label="Inspect Exploded Component Architecture in full view"
+              onKeyDown={(e) => handleCardKeyDown(e, "exploded-architecture")}
             >
               <div
                 className="rnd-sec5-media-frame"
@@ -1146,9 +1159,11 @@ export default function ResearchAndDevelopmentPage() {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/r-and-d/exploded-ptmt-architecture.jpg"
+                  src="/images/r-and-d/exploded-ptmt-architecture.webp"
                   alt="Exploded Component Architecture — Internal Cartridge & Valve Body"
                   className="rnd-sec5-img"
+                  loading="lazy"
+                  decoding="async"
                   style={{
                     width: "100%",
                     height: "100%",
@@ -1170,12 +1185,11 @@ export default function ResearchAndDevelopmentPage() {
               {/* Top-Right Panel: 3D CAD & Flow Modeling */}
               <div
                 className="rnd-sec5-card-wrap"
-                onClick={() => setLightboxVisual(HERO_VISUALS[5])}
+                onClick={() => openVisualById("cad-flow-modeling")}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[5]);
-                }}
+                aria-label="Inspect 3D CAD and Flow Modeling in full view"
+                onKeyDown={(e) => handleCardKeyDown(e, "cad-flow-modeling")}
               >
                 <div
                   className="rnd-sec5-media-frame"
@@ -1186,9 +1200,11 @@ export default function ResearchAndDevelopmentPage() {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/r-and-d/cad-ptmt-assembly-dark.jpg"
+                    src="/images/r-and-d/cad-ptmt-assembly-dark.webp"
                     alt="3D CAD & Flow Modeling — Parametric Geometry"
                     className="rnd-sec5-img"
+                    loading="lazy"
+                    decoding="async"
                     style={{
                       width: "100%",
                       height: "100%",
@@ -1207,12 +1223,11 @@ export default function ResearchAndDevelopmentPage() {
               {/* Bottom-Right Panel: Concept Sketches & Prototypes */}
               <div
                 className="rnd-sec5-card-wrap"
-                onClick={() => setLightboxVisual(HERO_VISUALS[0])}
+                onClick={() => openVisualById("concept-sketches")}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[0]);
-                }}
+                aria-label="Inspect Concept Sketches and Prototypes in full view"
+                onKeyDown={(e) => handleCardKeyDown(e, "concept-sketches")}
               >
                 <div
                   className="rnd-sec5-media-frame"
@@ -1226,9 +1241,11 @@ export default function ResearchAndDevelopmentPage() {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/r-and-d/concept-sketches-prototype.jpg"
+                    src="/images/r-and-d/concept-sketches-prototype.webp"
                     alt="Concept Sketches & Prototypes — Ergonomic Refinement"
                     className="rnd-sec5-img"
+                    loading="lazy"
+                    decoding="async"
                     style={{
                       width: "100%",
                       height: "100%",
@@ -1318,15 +1335,15 @@ export default function ResearchAndDevelopmentPage() {
           <div className="rnd-sec6-grid">
             {[
               {
-                visualIndex: 6,
-                src: "/images/r-and-d/material-selection-granules.jpg",
+                visualId: "material-selection",
+                src: "/images/r-and-d/material-selection-granules.webp",
                 alt: "Material Selection — Virgin Engineering PTMT Polymer Granules & Compounds",
                 title: "Material Selection",
                 desc: "High-strength virgin PTMT polymer compounds and carefully sourced brass alloys engineered to withstand thermal variations and hard-water environments.",
               },
               {
-                visualIndex: 7,
-                src: "/images/r-and-d/product-durability-built-strong.jpg",
+                visualId: "product-durability",
+                src: "/images/r-and-d/product-durability-built-strong.webp",
                 alt: "Product Durability — Built Strong Trusted Long RN Faucets",
                 title: "Product Durability",
                 desc: "Reinforced wall thicknesses and precision-machined internal threads ensure mechanical stability through years of daily operation.",
@@ -1334,8 +1351,8 @@ export default function ResearchAndDevelopmentPage() {
                 frameBg: "linear-gradient(135deg, #D9ECFA 0%, #EAF4FC 100%)",
               },
               {
-                visualIndex: 8,
-                src: "/images/r-and-d/surface-finish-dual-tone.jpg",
+                visualId: "surface-finish-quality",
+                src: "/images/r-and-d/surface-finish-dual-tone.webp",
                 alt: "Surface & Finish Quality — RN Dual-Tone Matte & Brushed Metallic Faucet Finish",
                 title: "Surface & Finish Quality",
                 desc: "Multi-stage surface preparation, precision electroplating, and durable matte & dual-tone finishes resist tarnishing, corrosion, and everyday wear.",
@@ -1344,14 +1361,11 @@ export default function ResearchAndDevelopmentPage() {
               <article
                 key={card.title}
                 className="rnd-sec6-card"
-                onClick={() => setLightboxVisual(HERO_VISUALS[card.visualIndex])}
+                onClick={() => openVisualById(card.visualId)}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    setLightboxVisual(HERO_VISUALS[card.visualIndex]);
-                  }
-                }}
+                aria-label={`Inspect ${card.title} in full view`}
+                onKeyDown={(e) => handleCardKeyDown(e, card.visualId)}
               >
                 <div
                   className="rnd-sec6-media-frame"
@@ -1362,6 +1376,8 @@ export default function ResearchAndDevelopmentPage() {
                     src={card.src}
                     alt={card.alt}
                     className="rnd-sec6-img"
+                    loading="lazy"
+                    decoding="async"
                     style={{
                       width: "100%",
                       height: "100%",
@@ -1403,7 +1419,7 @@ export default function ResearchAndDevelopmentPage() {
           }}
         >
           <div className="rnd-sec7-grid">
-            {/* Left Column: Heading + 5 Testing Verification Rows */}
+            {/* Left Column: Heading + 9 Testing Verification Rows */}
             <div>
               <div
                 style={{
@@ -1451,7 +1467,7 @@ export default function ResearchAndDevelopmentPage() {
                     <div className="rnd-sec7-row-label">Water pressure testing</div>
                     <div className="rnd-sec7-row-sub">High-pressure hydrostatic &amp; surge pressure endurance</div>
                   </div>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M12 14l4-4" />
                     <path d="M3.34 19a10 10 0 1 1 17.32 0Z" />
                   </svg>
@@ -1463,7 +1479,7 @@ export default function ResearchAndDevelopmentPage() {
                     <div className="rnd-sec7-row-label">Pneumatic &amp; hydraulic leakage testing</div>
                     <div className="rnd-sec7-row-sub">100% online air-under-water zero-drip verification</div>
                   </div>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
                   </svg>
                 </div>
@@ -1474,7 +1490,7 @@ export default function ResearchAndDevelopmentPage() {
                     <div className="rnd-sec7-row-label">Flow performance &amp; aeration testing</div>
                     <div className="rnd-sec7-row-sub">LPM discharge rate, laminar stream &amp; acoustic balance</div>
                   </div>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
                     <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
                     <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
@@ -1487,7 +1503,7 @@ export default function ResearchAndDevelopmentPage() {
                     <div className="rnd-sec7-row-label">Cartridge life-cycle &amp; durability testing</div>
                     <div className="rnd-sec7-row-sub">Automated on/off mechanical fatigue &amp; smooth torque validation</div>
                   </div>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                     <path d="M3 3v5h5" />
                     <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
@@ -1501,7 +1517,7 @@ export default function ResearchAndDevelopmentPage() {
                     <div className="rnd-sec7-row-label">Load-bearing &amp; structural strength testing</div>
                     <div className="rnd-sec7-row-sub">Static dead-weight load, handle torque &amp; impact resistance</div>
                   </div>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     <path d="M9 12l2 2 4-4" />
                   </svg>
@@ -1513,7 +1529,7 @@ export default function ResearchAndDevelopmentPage() {
                     <div className="rnd-sec7-row-label">Thermal shock &amp; hot-cold cycle testing</div>
                     <div className="rnd-sec7-row-sub">Dimensional stability across extreme hot &amp; cold water conditions</div>
                   </div>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
                   </svg>
                 </div>
@@ -1524,7 +1540,7 @@ export default function ResearchAndDevelopmentPage() {
                     <div className="rnd-sec7-row-label">Salt-spray &amp; corrosion resistance testing</div>
                     <div className="rnd-sec7-row-sub">NSS chamber validation against hard water, scale &amp; coastal humidity</div>
                   </div>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M10 2v7.31" />
                     <path d="M14 9.3V1.99" />
                     <path d="M8.5 2h7" />
@@ -1539,7 +1555,7 @@ export default function ResearchAndDevelopmentPage() {
                     <div className="rnd-sec7-row-label">Raw material &amp; polymer purity testing</div>
                     <div className="rnd-sec7-row-sub">100% virgin PTMT Melt Flow Index (MFI) &amp; brass composition audit</div>
                   </div>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M6 18h8" />
                     <path d="M3 22h18" />
                     <path d="M14 22a7 7 0 1 0 0-14h-1" />
@@ -1553,7 +1569,7 @@ export default function ResearchAndDevelopmentPage() {
                     <div className="rnd-sec7-row-label">Surface finish &amp; dimensional inspection</div>
                     <div className="rnd-sec7-row-sub">Plating micron thickness, UV color fastness &amp; precision thread gauge</div>
                   </div>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
                     <circle cx="12" cy="12" r="3" />
                   </svg>
@@ -1564,12 +1580,11 @@ export default function ResearchAndDevelopmentPage() {
             {/* Right Column: Quality Assurance Lab Photo Card */}
             <div
               className="rnd-sec7-photo-card"
-              onClick={() => setLightboxVisual(HERO_VISUALS[9])}
+              onClick={() => openVisualById("quality-assurance-lab")}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[9]);
-              }}
+              aria-label="Inspect Quality Assurance Lab multi-station rig in full view"
+              onKeyDown={(e) => handleCardKeyDown(e, "quality-assurance-lab")}
               style={{
                 position: "relative",
                 borderRadius: "8px",
@@ -1583,9 +1598,11 @@ export default function ResearchAndDevelopmentPage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/quality-assurance-ptmt-lab.jpg"
+                src="/images/r-and-d/quality-assurance-ptmt-lab.webp"
                 alt="RN Valves & Faucets Quality Assurance Lab — Multi-Station Pressure Rig"
                 className="rnd-sec7-img"
+                loading="lazy"
+                decoding="async"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -1625,12 +1642,11 @@ export default function ResearchAndDevelopmentPage() {
             {/* Left Photo Column */}
             <div
               className="rnd-sec8-photo-card"
-              onClick={() => setLightboxVisual(HERO_VISUALS[10])}
+              onClick={() => openVisualById("fluid-dynamics-flow")}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[10]);
-              }}
+              aria-label="Inspect Internal Cartridge Cutaway and Aerated Flow in full view"
+              onKeyDown={(e) => handleCardKeyDown(e, "fluid-dynamics-flow")}
               style={{
                 position: "relative",
                 borderRadius: "8px",
@@ -1644,9 +1660,11 @@ export default function ResearchAndDevelopmentPage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/fluid-dynamics-cutaway.jpg"
+                src="/images/r-and-d/fluid-dynamics-cutaway.webp"
                 alt="RN Valves & Faucets — Internal Cartridge Cutaway & Precision Aerated Water Flow"
                 className="rnd-sec8-img"
+                loading="lazy"
+                decoding="async"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -1702,17 +1720,49 @@ export default function ResearchAndDevelopmentPage() {
 
               <p
                 style={{
-                  margin: 0,
+                  margin: "0 0 24px 0",
                   fontSize: "clamp(14.5px, 1.04vw, 16px)",
                   lineHeight: 1.75,
                   color: "#64748B",
                   fontWeight: 400,
                 }}
               >
-                By balancing pressure and aeration, our designs deliver a consistent,
-                comfortable water-flow experience while supporting responsible, efficient
-                water use in everyday life.
+                By balancing pressure and aeration, our designs resist hard-water scale
+                build-up and deliver a consistent, comfortable water-flow experience—from
+                low-pressure overhead tanks to high-pressure booster pumps—while supporting
+                responsible, efficient water use in everyday life.
               </p>
+
+              {/* Minimal Fluid Dynamics Capability Tags */}
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "10px",
+                }}
+              >
+                {[
+                  "Anti-Scale Hard-Water Ready",
+                  "Low-to-High Head Pressure",
+                  "Aerated Water-Saving Stream",
+                ].map((tag) => (
+                  <span
+                    key={tag}
+                    style={{
+                      padding: "7px 13px",
+                      borderRadius: "6px",
+                      background: "#F4F8FC",
+                      border: "1px solid #DCE8F4",
+                      color: "#1E3A5F",
+                      fontSize: "12px",
+                      fontWeight: 700,
+                      letterSpacing: "0.02em",
+                    }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -1788,25 +1838,25 @@ export default function ResearchAndDevelopmentPage() {
           <div className="rnd-sec9-cards">
             {[
               {
-                visualIndex: 11,
-                src: "/images/r-and-d/lifecycle-ptmt-sketch.jpg",
-                alt: "01 / Initial Product Sketch — RN PTMT Single-Lever Basin Mixer",
+                visualId: "lifecycle-sketch",
+                src: "/images/r-and-d/lifecycle-g20-sketch.webp",
+                alt: "01 / Initial Product Sketch — RN G20 Pillar Cock White-Blue-Dual",
                 caption: "01 / INITIAL PRODUCT SKETCH",
                 fit: "contain" as const,
                 frameBg: "#E8ECEF",
               },
               {
-                visualIndex: 12,
-                src: "/images/r-and-d/lifecycle-ptmt-cad.jpg",
-                alt: "02 / 3D CAD Engineering — RN PTMT Basin Mixer CAD Model",
+                visualId: "lifecycle-cad",
+                src: "/images/r-and-d/lifecycle-ptmt-cad.webp",
+                alt: "02 / 3D CAD Engineering — RN G20 Pillar Cock CAD Model",
                 caption: "02 / 3D CAD ENGINEERING",
                 fit: "contain" as const,
                 frameBg: "#DDE4EC",
               },
               {
-                visualIndex: 13,
-                src: "/images/r-and-d/lifecycle-ptmt-finished.jpg",
-                alt: "03 / Finished Product — RN PTMT Single-Lever Basin Mixer",
+                visualId: "lifecycle-finished",
+                src: "/images/r-and-d/lifecycle-ptmt-finished.webp",
+                alt: "03 / Finished Product — RN G20 Pillar Cock White-Blue-Dual",
                 caption: "03 / FINISHED PRODUCT",
                 fit: "cover" as const,
                 frameBg: "#E2E8F0",
@@ -1815,14 +1865,11 @@ export default function ResearchAndDevelopmentPage() {
               <figure
                 key={card.caption}
                 className="rnd-sec9-card"
-                onClick={() => setLightboxVisual(HERO_VISUALS[card.visualIndex])}
+                onClick={() => openVisualById(card.visualId)}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    setLightboxVisual(HERO_VISUALS[card.visualIndex]);
-                  }
-                }}
+                aria-label={`Inspect ${card.caption} in full view`}
+                onKeyDown={(e) => handleCardKeyDown(e, card.visualId)}
               >
                 <div
                   className="rnd-sec9-media-frame"
@@ -1833,6 +1880,8 @@ export default function ResearchAndDevelopmentPage() {
                     src={card.src}
                     alt={card.alt}
                     className="rnd-sec9-img"
+                    loading="lazy"
+                    decoding="async"
                     style={{
                       width: "100%",
                       height: "100%",
@@ -1850,6 +1899,72 @@ export default function ResearchAndDevelopmentPage() {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════
+          9B. COMPACT ENGINEERING BENCHMARKS & CERTIFICATIONS STRIP
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="rnd-benchmarks"
+        data-header-theme="light"
+        style={{
+          width: "100%",
+          padding: "clamp(42px, 5vw, 60px) 0",
+          background: "#FFFFFF",
+          color: "#0A1D2D",
+          borderTop: "1px solid rgba(18, 60, 105, 0.08)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: "1360px",
+            width: "100%",
+            margin: "0 auto",
+            padding: "0 clamp(20px, 4vw, 56px)",
+          }}
+        >
+          <div className="rnd-benchmarks-grid">
+            <div className="rnd-benchmark-item">
+              <div className="rnd-benchmark-value">25+ Years</div>
+              <div className="rnd-benchmark-label">Manufacturing &amp; R&amp;D Legacy</div>
+              <div className="rnd-benchmark-sub">Trusted bath fittings expertise since 2000</div>
+            </div>
+
+            <div className="rnd-benchmark-item">
+              <div className="rnd-benchmark-value">100% Virgin</div>
+              <div className="rnd-benchmark-label">PTMT &amp; Lead-Free Brass</div>
+              <div className="rnd-benchmark-sub">Zero recycled filler for potable water safety</div>
+            </div>
+
+            <div className="rnd-benchmark-item">
+              <div className="rnd-benchmark-value">9-Stage</div>
+              <div className="rnd-benchmark-label">In-House QA Verification</div>
+              <div className="rnd-benchmark-sub">Pressure, leakage, thermal &amp; corrosion lab</div>
+            </div>
+
+            <div className="rnd-benchmark-item">
+              <div className="rnd-benchmark-value">ISO 9001:2015</div>
+              <div className="rnd-benchmark-label">Certified Quality System</div>
+              <Link
+                href="/certificates"
+                className="rnd-benchmark-link"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  marginTop: "6px",
+                  fontSize: "12.5px",
+                  fontWeight: 700,
+                  color: "#008FD5",
+                  textDecoration: "none",
+                }}
+              >
+                <span>View Our Certifications</span>
+                <span className="rnd-benchmark-arrow" aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
           10. TENTH SECTION — CLOSING CTA: INNOVATION THAT FLOWS INTO EVERY HOME
       ══════════════════════════════════════════════════════════════════════ */}
       <section
@@ -1858,9 +1973,9 @@ export default function ResearchAndDevelopmentPage() {
         style={{
           width: "100%",
           padding: "clamp(72px, 8vw, 118px) 0",
-          background: "#FFFFFF",
+          background: "#F7F9FC",
           color: "#0A1D2D",
-          borderTop: "1px solid rgba(18, 60, 105, 0.06)",
+          borderTop: "1px solid rgba(18, 60, 105, 0.08)",
         }}
       >
         <div
@@ -1872,7 +1987,7 @@ export default function ResearchAndDevelopmentPage() {
           }}
         >
           <div className="rnd-sec10-grid">
-            {/* Left Copy & Dual CTA Column */}
+            {/* Left Copy & CTA Column */}
             <div>
               <div
                 style={{
@@ -1916,7 +2031,7 @@ export default function ResearchAndDevelopmentPage() {
                 performance, enduring durability, and superior water conservation.
               </p>
 
-              {/* Dual CTA Buttons */}
+              {/* CTA Button */}
               <div
                 style={{
                   display: "flex",
@@ -1946,56 +2061,17 @@ export default function ResearchAndDevelopmentPage() {
                   <span>Explore Our Products</span>
                   <span style={{ fontSize: "15px", lineHeight: 1 }}>→</span>
                 </Link>
-
-                <Link
-                  href="/contact-us"
-                  className="rnd-sec10-outline-cta"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    padding: "12.5px 22px",
-                    borderRadius: "6px",
-                    background: "#FFFFFF",
-                    border: "1px solid #CBD5E1",
-                    color: "#111827",
-                    fontSize: "14px",
-                    fontWeight: 600,
-                    textDecoration: "none",
-                    transition: "border-color 0.2s ease, background 0.2s ease, transform 0.2s ease",
-                  }}
-                >
-                  <span>Contact Engineering Lab</span>
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#1E3A5F"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M6 18h8" />
-                    <path d="M3 22h18" />
-                    <path d="M14 22a7 7 0 1 0 0-14h-1" />
-                    <path d="M9 14h2" />
-                    <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
-                    <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
-                  </svg>
-                </Link>
               </div>
             </div>
 
             {/* Right Architectural Bathroom Showcase Photo */}
             <div
               className="rnd-sec10-photo-card"
-              onClick={() => setLightboxVisual(HERO_VISUALS[14])}
+              onClick={() => openVisualById("innovation-every-home")}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[14]);
-              }}
+              aria-label="Inspect Innovation That Flows Into Every Home in full view"
+              onKeyDown={(e) => handleCardKeyDown(e, "innovation-every-home")}
               style={{
                 position: "relative",
                 borderRadius: "6px",
@@ -2009,9 +2085,11 @@ export default function ResearchAndDevelopmentPage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/innovation-every-home-rn.jpg"
+                src="/images/r-and-d/innovation-every-home-rn.webp"
                 alt="RN Valves & Faucets — Modern Luxury Architectural Bathroom with RN Fittings"
                 className="rnd-sec10-img"
+                loading="lazy"
+                decoding="async"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -2024,6 +2102,7 @@ export default function ResearchAndDevelopmentPage() {
           </div>
         </div>
       </section>
+      </main>
 
       {/* ══════════════════════════════════════════════════════════════════════
           LIGHT ARCHITECTURAL HERO VISUAL LIGHTBOX MODAL (MATCHES OVERALL UI)
@@ -2032,6 +2111,8 @@ export default function ResearchAndDevelopmentPage() {
         <div
           role="dialog"
           aria-modal="true"
+          aria-labelledby="rnd-lightbox-title"
+          className="rnd-modal-backdrop"
           onClick={() => setLightboxVisual(null)}
           style={{
             position: "fixed",
@@ -2063,6 +2144,7 @@ export default function ResearchAndDevelopmentPage() {
           >
             {/* Modal Light Header */}
             <div
+              className="rnd-modal-header"
               style={{
                 padding: "18px 26px",
                 background: "linear-gradient(115deg, #FFFFFF 0%, #F4FAFF 100%)",
@@ -2078,6 +2160,7 @@ export default function ResearchAndDevelopmentPage() {
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
+                    flexWrap: "wrap",
                     gap: "10px",
                     marginBottom: "4px",
                   }}
@@ -2093,7 +2176,7 @@ export default function ResearchAndDevelopmentPage() {
                       letterSpacing: "0.06em",
                     }}
                   >
-                    STEP {lightboxVisual.step}
+                    VISUAL {lightboxVisual.step}
                   </span>
                   <span
                     style={{
@@ -2108,6 +2191,7 @@ export default function ResearchAndDevelopmentPage() {
                   </span>
                 </div>
                 <h3
+                  id="rnd-lightbox-title"
                   style={{
                     margin: 0,
                     fontSize: "clamp(18px, 1.5vw, 22px)",
@@ -2148,6 +2232,7 @@ export default function ResearchAndDevelopmentPage() {
 
             {/* Modal Gallery Visual Stage (Airy Studio Mat + Framed Print + Prev/Next Arrows) */}
             <div
+              className="rnd-modal-stage"
               style={{
                 position: "relative",
                 flex: 1,
@@ -2253,6 +2338,7 @@ export default function ResearchAndDevelopmentPage() {
 
             {/* Modal Light Footer with Clean Slide Counter & Prev/Next Controls */}
             <div
+              className="rnd-modal-footer"
               style={{
                 padding: "16px 26px",
                 background: "#FFFFFF",
@@ -2314,9 +2400,9 @@ export default function ResearchAndDevelopmentPage() {
                     fontWeight: 700,
                     cursor: "pointer",
                     border: "1px solid transparent",
-                    background: "linear-gradient(135deg, #0095D9 0%, #0077B6 100%)",
+                    background: "linear-gradient(135deg, #00AEEF 0%, #0088CC 100%)",
                     color: "#FFFFFF",
-                    boxShadow: "0 4px 12px rgba(0, 149, 217, 0.25)",
+                    boxShadow: "0 4px 12px rgba(0, 174, 239, 0.28)",
                   }}
                 >
                   Next ›
@@ -2331,6 +2417,12 @@ export default function ResearchAndDevelopmentPage() {
 
       {/* ── Responsive Styles ── */}
       <style>{`
+        html {
+          scroll-behavior: smooth;
+        }
+        section[id^="rnd-"] {
+          scroll-margin-top: 78px;
+        }
         .rnd-light-hero-grid {
           display: grid;
           grid-template-columns: 0.84fr 1.16fr;
@@ -2343,7 +2435,7 @@ export default function ResearchAndDevelopmentPage() {
         }
         .rnd-primary-cta:hover {
           transform: translateY(-2px);
-          box-shadow: 0 14px 32px rgba(0, 149, 217, 0.38) !important;
+          box-shadow: 0 14px 32px rgba(0, 174, 239, 0.38) !important;
         }
         .rnd-collage-wrap {
           position: relative;
@@ -2423,8 +2515,8 @@ export default function ResearchAndDevelopmentPage() {
           color: #0077B6 !important;
         }
         .rnd-modal-nav-btn:hover {
-          background: #0095D9 !important;
-          border-color: #0095D9 !important;
+          background: #00AEEF !important;
+          border-color: #00AEEF !important;
           color: #FFFFFF !important;
         }
         .rnd-slant-card:hover .rnd-light-zoom-pill {
@@ -2469,7 +2561,7 @@ export default function ResearchAndDevelopmentPage() {
         .rnd-step-num {
           font-size: 17px;
           font-weight: 800;
-          color: #008FD5;
+          color: #00AEEF;
           letter-spacing: -0.01em;
         }
         .rnd-step-label {
@@ -2519,7 +2611,7 @@ export default function ResearchAndDevelopmentPage() {
           transition: border-color 0.25s ease, transform 0.25s ease;
         }
         .rnd-sec4-item:hover {
-          border-top-color: #0095D9;
+          border-top-color: #00AEEF;
           transform: translateY(-2px);
         }
         .rnd-sec4-meta {
@@ -2658,7 +2750,7 @@ export default function ResearchAndDevelopmentPage() {
           transition: background 0.25s ease;
         }
         .rnd-sec6-card:hover .rnd-sec6-divider {
-          background: #0095D9;
+          background: #00AEEF;
         }
         .rnd-sec6-title {
           margin: 0 0 10px 0;
@@ -2737,7 +2829,7 @@ export default function ResearchAndDevelopmentPage() {
           transition: border-color 0.25s ease;
         }
         .rnd-sec9-stage-item:hover {
-          border-top-color: #0095D9;
+          border-top-color: #00AEEF;
         }
         .rnd-sec9-stage-tag {
           font-size: 10.5px;
@@ -2790,16 +2882,72 @@ export default function ResearchAndDevelopmentPage() {
           color: #1E3A5F;
           text-transform: uppercase;
         }
+        .rnd-benchmarks-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: clamp(20px, 2.8vw, 36px);
+        }
+        .rnd-benchmark-item {
+          padding-left: 20px;
+          border-left: 2px solid #E2E8F0;
+          transition: border-color 0.25s ease;
+        }
+        .rnd-benchmark-item:hover {
+          border-left-color: #00AEEF;
+        }
+        .rnd-benchmark-value {
+          font-size: clamp(24px, 2.2vw, 32px);
+          font-weight: 800;
+          color: #123C69;
+          letter-spacing: -0.025em;
+          line-height: 1.15;
+          margin-bottom: 6px;
+        }
+        .rnd-benchmark-label {
+          font-size: 14px;
+          font-weight: 700;
+          color: #111827;
+          margin-bottom: 4px;
+        }
+        .rnd-benchmark-sub {
+          font-size: 12.5px;
+          line-height: 1.5;
+          color: #64748B;
+        }
+        .rnd-benchmark-link {
+          transition: color 0.2s ease;
+        }
+        .rnd-benchmark-link:hover {
+          color: #006EA6 !important;
+          text-decoration: underline !important;
+        }
+        .rnd-benchmark-arrow {
+          display: inline-block;
+          transition: transform 0.2s ease;
+        }
+        .rnd-benchmark-link:hover .rnd-benchmark-arrow {
+          transform: translateX(3px);
+        }
+        .rnd-slant-card:focus-visible,
+        .rnd-hero-step-item:focus-visible,
+        .rnd-sec2-photo-card:focus-visible,
+        .rnd-sec3-photo-card:focus-visible,
+        .rnd-sec5-col-left:focus-visible,
+        .rnd-sec5-card-wrap:focus-visible,
+        .rnd-sec6-card:focus-visible,
+        .rnd-sec7-photo-card:focus-visible,
+        .rnd-sec8-photo-card:focus-visible,
+        .rnd-sec9-card:focus-visible,
+        .rnd-sec10-photo-card:focus-visible,
+        .rnd-benchmark-link:focus-visible {
+          outline: 2px solid #00AEEF;
+          outline-offset: 4px;
+        }
         .rnd-sec10-grid {
           display: grid;
           grid-template-columns: 0.94fr 1.06fr;
           gap: clamp(32px, 5vw, 72px);
           align-items: center;
-        }
-        .rnd-sec10-outline-cta:hover {
-          border-color: #123C69 !important;
-          background: #F8FAFC !important;
-          transform: translateY(-2px);
         }
         .rnd-sec10-img {
           transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
@@ -2808,6 +2956,10 @@ export default function ResearchAndDevelopmentPage() {
           transform: scale(1.03);
         }
         @media (max-width: 1100px) {
+          .rnd-benchmarks-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px 24px;
+          }
           .rnd-sec10-grid {
             grid-template-columns: 1fr;
             gap: 32px;
@@ -2847,7 +2999,22 @@ export default function ResearchAndDevelopmentPage() {
             gap: 36px;
           }
           .rnd-collage-wrap {
-            padding: 4px 12px;
+            padding: 4px 20px;
+          }
+          .rnd-slant-card {
+            transform: skewX(-5deg);
+          }
+          .rnd-slant-card:hover {
+            transform: skewX(-5deg) translateY(-4px);
+          }
+          .rnd-slant-inner {
+            transform: skewX(5deg);
+          }
+          .rnd-light-zoom-pill {
+            transform: skewX(5deg) translateY(-4px);
+          }
+          .rnd-slant-card:hover .rnd-light-zoom-pill {
+            transform: skewX(5deg) translateY(0);
           }
           .rnd-slant-top {
             width: 100%;
@@ -2857,7 +3024,20 @@ export default function ResearchAndDevelopmentPage() {
             height: clamp(200px, 32vw, 270px);
           }
         }
+        @media (max-width: 960px) {
+          .rnd-hero-steps-bar {
+            grid-template-columns: 1fr;
+            gap: 8px;
+            justify-items: start;
+          }
+          .rnd-step-label {
+            white-space: normal;
+          }
+        }
         @media (max-width: 768px) {
+          .rnd-collage-wrap {
+            padding: 4px 0;
+          }
           .rnd-slant-card,
           .rnd-slant-card:hover {
             transform: none !important;
@@ -2877,11 +3057,6 @@ export default function ResearchAndDevelopmentPage() {
             padding-right: 0;
             gap: 14px;
           }
-          .rnd-hero-steps-bar {
-            grid-template-columns: 1fr;
-            gap: 8px;
-            justify-items: start;
-          }
           .rnd-sec4-grid {
             grid-template-columns: 1fr;
             gap: 28px;
@@ -2897,6 +3072,27 @@ export default function ResearchAndDevelopmentPage() {
           .rnd-sec9-cards {
             grid-template-columns: 1fr;
             gap: 28px;
+          }
+          .rnd-benchmarks-grid {
+            grid-template-columns: 1fr;
+            gap: 22px;
+          }
+          .rnd-modal-backdrop {
+            padding: 12px !important;
+          }
+          .rnd-modal-header {
+            padding: 14px 16px !important;
+          }
+          .rnd-modal-footer {
+            padding: 12px 16px !important;
+          }
+        }
+        @media (max-width: 640px) {
+          .rnd-modal-stage {
+            padding: 14px !important;
+          }
+          .rnd-modal-nav-btn {
+            display: none !important;
           }
         }
       `}</style>
