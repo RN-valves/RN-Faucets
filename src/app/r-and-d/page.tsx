@@ -34,10 +34,10 @@ const HERO_VISUALS: HeroVisualItem[] = [
     step: "02",
     tabLabel: "02 Product Engineering",
     title: "3D CAD & Flow Modeling",
-    subtitle: "Parametric Geometry — Precision internal section & water-path simulation.",
+    subtitle: "Parametric Geometry — PTMT_Faucet_Assembly.dwg sectional cutaway, dimensions & component BOM.",
     tag: "PRODUCT ENGINEERING • PARAMETRIC GEOMETRY",
-    src: "/images/r-and-d/cad-flow-modeling.png",
-    bg: "#FFFFFF",
+    src: "/images/r-and-d/cad-view-hero.jpg",
+    bg: "#141821",
   },
   {
     id: "exploded-architecture",
@@ -124,10 +124,10 @@ const HERO_VISUALS: HeroVisualItem[] = [
     step: "11",
     tabLabel: "11 Fluid Dynamics",
     title: "Better Flow. Smarter Water Use.",
-    subtitle: "Balanced pressure and precision aeration engineered for comfortable, water-efficient everyday performance.",
+    subtitle: "Internal cartridge cutaway & precision aeration engineered for balanced pressure and comfortable, water-efficient flow.",
     tag: "06 / FLUID DYNAMICS • LAMINAR FLOW",
-    src: "/images/r-and-d/fluid-dynamics-rn-flow.jpg",
-    bg: "#DCEEFB",
+    src: "/images/r-and-d/fluid-dynamics-cutaway.jpg",
+    bg: "#E3F2FD",
   },
   {
     id: "lifecycle-sketch",
@@ -382,16 +382,17 @@ export default function ResearchAndDevelopmentPage() {
                   if (e.key === "Enter" || e.key === " ") setLightboxVisual(HERO_VISUALS[1]);
                 }}
               >
-                <div className="rnd-slant-inner" style={{ background: "#FFFFFF", padding: "6px 26px 0" }}>
+                <div className="rnd-slant-inner" style={{ background: "#141821", padding: "0" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/r-and-d/cad-flow-modeling.png"
+                    src="/images/r-and-d/cad-view-hero.jpg"
                     alt="3D CAD and Flow Modeling — RN PTMT Faucet Assembly Design"
                     className="rnd-collage-img"
                     style={{
                       width: "100%",
                       height: "100%",
-                      objectFit: "contain",
+                      objectFit: "cover",
+                      objectPosition: "center",
                       display: "block",
                     }}
                   />
@@ -1442,21 +1443,15 @@ export default function ResearchAndDevelopmentPage() {
                 Quality is built into every stage of product development.
               </p>
 
-              {/* 5 Hairline Testing Rows */}
+              {/* 9 Hairline Testing Rows */}
               <div style={{ borderTop: "1px solid #E2E8F0" }}>
                 {/* 1. Water pressure testing */}
                 <div className="rnd-sec7-row">
-                  <span className="rnd-sec7-row-label">Water pressure testing</span>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#1E3A5F"
-                    strokeWidth="1.65"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <div>
+                    <div className="rnd-sec7-row-label">Water pressure testing</div>
+                    <div className="rnd-sec7-row-sub">High-pressure hydrostatic &amp; surge pressure endurance</div>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M12 14l4-4" />
                     <path d="M3.34 19a10 10 0 1 1 17.32 0Z" />
                   </svg>
@@ -1464,53 +1459,35 @@ export default function ResearchAndDevelopmentPage() {
 
                 {/* 2. Leakage testing */}
                 <div className="rnd-sec7-row">
-                  <span className="rnd-sec7-row-label">Leakage testing</span>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#1E3A5F"
-                    strokeWidth="1.65"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <div>
+                    <div className="rnd-sec7-row-label">Pneumatic &amp; hydraulic leakage testing</div>
+                    <div className="rnd-sec7-row-sub">100% online air-under-water zero-drip verification</div>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
                   </svg>
                 </div>
 
                 {/* 3. Flow performance testing */}
                 <div className="rnd-sec7-row">
-                  <span className="rnd-sec7-row-label">Flow performance testing</span>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#1E3A5F"
-                    strokeWidth="1.65"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <div>
+                    <div className="rnd-sec7-row-label">Flow performance &amp; aeration testing</div>
+                    <div className="rnd-sec7-row-sub">LPM discharge rate, laminar stream &amp; acoustic balance</div>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
                     <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
                     <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
                   </svg>
                 </div>
 
-                {/* 4. Durability testing */}
+                {/* 4. Cartridge life-cycle & durability testing */}
                 <div className="rnd-sec7-row">
-                  <span className="rnd-sec7-row-label">Durability testing</span>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#1E3A5F"
-                    strokeWidth="1.65"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <div>
+                    <div className="rnd-sec7-row-label">Cartridge life-cycle &amp; durability testing</div>
+                    <div className="rnd-sec7-row-sub">Automated on/off mechanical fatigue &amp; smooth torque validation</div>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                     <path d="M3 3v5h5" />
                     <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
@@ -1518,19 +1495,65 @@ export default function ResearchAndDevelopmentPage() {
                   </svg>
                 </div>
 
-                {/* 5. Surface finish inspection */}
+                {/* 5. Load-bearing & impact strength testing */}
                 <div className="rnd-sec7-row">
-                  <span className="rnd-sec7-row-label">Surface finish inspection</span>
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#1E3A5F"
-                    strokeWidth="1.65"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <div>
+                    <div className="rnd-sec7-row-label">Load-bearing &amp; structural strength testing</div>
+                    <div className="rnd-sec7-row-sub">Static dead-weight load, handle torque &amp; impact resistance</div>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M9 12l2 2 4-4" />
+                  </svg>
+                </div>
+
+                {/* 6. Thermal shock & temperature resistance testing */}
+                <div className="rnd-sec7-row">
+                  <div>
+                    <div className="rnd-sec7-row-label">Thermal shock &amp; hot-cold cycle testing</div>
+                    <div className="rnd-sec7-row-sub">Dimensional stability across extreme hot &amp; cold water conditions</div>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                  </svg>
+                </div>
+
+                {/* 7. Salt-spray & corrosion resistance testing */}
+                <div className="rnd-sec7-row">
+                  <div>
+                    <div className="rnd-sec7-row-label">Salt-spray &amp; corrosion resistance testing</div>
+                    <div className="rnd-sec7-row-sub">NSS chamber validation against hard water, scale &amp; coastal humidity</div>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                    <path d="M10 2v7.31" />
+                    <path d="M14 9.3V1.99" />
+                    <path d="M8.5 2h7" />
+                    <path d="M14 9.3a6.5 6.5 0 1 1-4 0" />
+                    <path d="M5.52 16h12.96" />
+                  </svg>
+                </div>
+
+                {/* 8. Raw material & polymer purity audit */}
+                <div className="rnd-sec7-row">
+                  <div>
+                    <div className="rnd-sec7-row-label">Raw material &amp; polymer purity testing</div>
+                    <div className="rnd-sec7-row-sub">100% virgin PTMT Melt Flow Index (MFI) &amp; brass composition audit</div>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                    <path d="M6 18h8" />
+                    <path d="M3 22h18" />
+                    <path d="M14 22a7 7 0 1 0 0-14h-1" />
+                    <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+                  </svg>
+                </div>
+
+                {/* 9. Surface finish & dimensional inspection */}
+                <div className="rnd-sec7-row">
+                  <div>
+                    <div className="rnd-sec7-row-label">Surface finish &amp; dimensional inspection</div>
+                    <div className="rnd-sec7-row-sub">Plating micron thickness, UV color fastness &amp; precision thread gauge</div>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E3A5F" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
                     <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
                     <circle cx="12" cy="12" r="3" />
                   </svg>
@@ -1621,8 +1644,8 @@ export default function ResearchAndDevelopmentPage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/fluid-dynamics-rn-flow.jpg"
-                alt="RN Valves & Faucets — Build Strong Trusted Long, Better Flow & Smarter Water Use"
+                src="/images/r-and-d/fluid-dynamics-cutaway.jpg"
+                alt="RN Valves & Faucets — Internal Cartridge Cutaway & Precision Aerated Water Flow"
                 className="rnd-sec8-img"
                 style={{
                   width: "100%",
@@ -2662,7 +2685,7 @@ export default function ResearchAndDevelopmentPage() {
           align-items: center;
           justify-content: space-between;
           gap: 16px;
-          padding: 18px 6px;
+          padding: 13px 6px;
           border-bottom: 1px solid #E2E8F0;
           transition: background 0.2s ease, padding-left 0.2s ease, border-color 0.2s ease;
         }
@@ -2672,10 +2695,17 @@ export default function ResearchAndDevelopmentPage() {
           border-bottom-color: rgba(0, 149, 217, 0.35);
         }
         .rnd-sec7-row-label {
-          font-size: 15px;
-          font-weight: 500;
-          color: #1E293B;
+          font-size: 14.5px;
+          font-weight: 600;
+          color: #111827;
           letter-spacing: -0.01em;
+        }
+        .rnd-sec7-row-sub {
+          font-size: 12px;
+          font-weight: 400;
+          color: #64748B;
+          margin-top: 2px;
+          line-height: 1.45;
         }
         .rnd-sec7-img {
           transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
