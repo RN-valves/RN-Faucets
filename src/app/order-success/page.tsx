@@ -27,6 +27,58 @@ interface OrderInfo {
   };
 }
 
+function formatEnhancedConversionPhone(rawPhone?: string): string {
+  const trimmed = (rawPhone || "").trim();
+  if (!trimmed) return "";
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
+  if (digits.length === 11 && digits.startsWith("0")) return `+91${digits.slice(1)}`;
+  if (digits.length > 0 && trimmed.startsWith("+")) return `+${digits}`;
+  return trimmed;
+}
+
+function pushPurchaseDataLayer(info: OrderInfo, rawOrderId: string) {
+  if (typeof window === "undefined") return;
+  const transactionId = String(rawOrderId || info.orderId || info.id || "").trim();
+  if (!transactionId) return;
+
+  const firedKey = `gtm_purchase_fired_${transactionId}`;
+  try {
+    if (sessionStorage.getItem(firedKey)) return;
+    sessionStorage.setItem(firedKey, "1");
+  } catch {
+    // Ignore sessionStorage restrictions
+  }
+
+  const email = (info.shipping?.email || "").trim().toLowerCase();
+  const phone_number = formatEnhancedConversionPhone(info.shipping?.phone);
+  const userData: { email?: string; phone_number?: string } = {};
+  if (email) userData.email = email;
+  if (phone_number) userData.phone_number = phone_number;
+
+  const items = (info.items || []).map((item) => ({
+    item_id: String(item.code || item.id || "").trim(),
+    item_name: item.name,
+    price: Number(item.price) || 0,
+    quantity: Number(item.quantity) || 1,
+  }));
+
+  const w = window as Window & { dataLayer?: Record<string, unknown>[] };
+  w.dataLayer = w.dataLayer || [];
+  w.dataLayer.push({ ecommerce: null });
+  w.dataLayer.push({
+    event: "purchase",
+    ecommerce: {
+      transaction_id: transactionId,
+      currency: "INR",
+      value: Number(info.total) || 0,
+      items,
+    },
+    ...(Object.keys(userData).length > 0 ? { user_data: userData } : {}),
+  });
+}
+
 export default function OrderSuccessPage() {
   const [orderInfo, setOrderInfo] = useState<OrderInfo | null>(null);
   const [orderNumber, setOrderNumber] = useState("");
@@ -53,12 +105,43 @@ export default function OrderSuccessPage() {
         setOrderInfo(parsed);
         const rawId = urlOrderId || parsed.orderId || parsed.id || `RNOD${Math.floor(100000 + Math.random() * 900000)}`;
         setOrderNumber(rawId.replace(/-/g, "").replace(/ORD/i, "OD"));
+        pushPurchaseDataLayer(parsed, rawId);
       } catch (e) {
         console.error(e);
         setOrderNumber(urlOrderId || `RNOD${Math.floor(100000 + Math.random() * 900000)}`);
       }
+    } else if (urlOrderId) {
+      setOrderNumber(urlOrderId.replace(/-/g, "").replace(/ORD/i, "OD"));
+      // Fallback: fetch order details if localStorage was cleared or opened in a different session
+      fetch(`/api/orders/${encodeURIComponent(urlOrderId)}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((orderData) => {
+          if (!orderData || orderData.error) return;
+          const fallbackInfo: OrderInfo = {
+            id: orderData.id,
+            orderId: orderData.id || urlOrderId,
+            items: Array.isArray(orderData.items) ? orderData.items : [],
+            total: Number(orderData.totalAmount) || 0,
+            shippingAmount: orderData.shippingAmount,
+            paymentMethod: orderData.paymentMethod,
+            paymentStatus: orderData.paymentStatus,
+            shipping: {
+              firstName: orderData.shippingAddress?.firstName || orderData.customerName || "",
+              lastName: orderData.shippingAddress?.lastName || "",
+              address: orderData.shippingAddress?.address || "",
+              city: orderData.shippingAddress?.city || "",
+              state: orderData.shippingAddress?.state || "",
+              pinCode: orderData.shippingAddress?.pinCode || "",
+              email: orderData.shippingAddress?.email || orderData.customerEmail || "",
+              phone: orderData.shippingAddress?.phone || orderData.customerPhone || "",
+            },
+          };
+          setOrderInfo(fallbackInfo);
+          pushPurchaseDataLayer(fallbackInfo, fallbackInfo.orderId || urlOrderId);
+        })
+        .catch(() => {});
     } else {
-      setOrderNumber(urlOrderId || `RNOD${Math.floor(100000 + Math.random() * 900000)}`);
+      setOrderNumber(`RNOD${Math.floor(100000 + Math.random() * 900000)}`);
     }
 
     // Clear cart items in localStorage only after reaching order-success

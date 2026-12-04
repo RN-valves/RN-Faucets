@@ -1156,6 +1156,7 @@ export default function BestSellerCategoriesSection({
                         addToCart({
                           id: `bestseller-${product.id}`,
                           name: product.name,
+                          code: product.sku || String(product.id),
                           price: isNaN(numericPrice) ? 0 : numericPrice,
                           image: product.image,
                           color: "Star White",

@@ -39,19 +39,43 @@ export function saveCartItems(items: CartItem[]) {
 
 // Helper to add an item
 export function addToCart(item: Omit<CartItem, "quantity"> & { quantity?: number }) {
+  const qty = item.quantity ?? 1;
   const items = getCartItems();
   const existing = items.find(
     (i) => i.id === item.id && i.color === item.color && (i.size || "") === (item.size || "")
   );
   if (existing) {
-    existing.quantity += (item.quantity ?? 1);
+    existing.quantity += qty;
   } else {
     items.push({
       ...item,
-      quantity: item.quantity ?? 1
+      quantity: qty,
     });
   }
   saveCartItems(items);
+
+  if (typeof window !== "undefined") {
+    const price = Number(item.price) || 0;
+    const sku = String(item.code || item.id || "").trim();
+    const w = window as Window & { dataLayer?: Record<string, unknown>[] };
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push({ ecommerce: null });
+    w.dataLayer.push({
+      event: "add_to_cart",
+      ecommerce: {
+        currency: "INR",
+        value: price * qty,
+        items: [
+          {
+            item_id: sku,
+            item_name: item.name,
+            price,
+            quantity: qty,
+          },
+        ],
+      },
+    });
+  }
 }
 
 // Helper to remove an item
