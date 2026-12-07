@@ -31,7 +31,7 @@ const HERO_VISUALS: HeroVisualItem[] = [
     title: "3D CAD & Flow Modeling",
     subtitle: "Parametric Geometry — PTMT_Faucet_Assembly.dwg sectional cutaway, dimensions & component BOM.",
     tag: "PRODUCT ENGINEERING • PARAMETRIC GEOMETRY",
-    src: "/images/r-and-d/cad-ptmt-assembly-dark.webp",
+    src: "/images/r-and-d/cad-ptmt-assembly-dark.webp?v=2",
     bg: "#141821",
   },
   {
@@ -49,7 +49,7 @@ const HERO_VISUALS: HeroVisualItem[] = [
     title: "Fluid Dynamics & Metallurgy Lab",
     subtitle: "High-pressure hydraulic testing rig verifying zero-leak flow and pressure stability.",
     tag: "RN VALVES & FAUCETS LAB • FLUID DYNAMICS",
-    src: "/images/r-and-d/fluid-dynamics-lab.webp?v=2",
+    src: "/images/r-and-d/fluid-dynamics-lab.webp?v=3",
     bg: "#0F172A",
   },
   {
@@ -612,7 +612,7 @@ export default function ResearchAndDevelopmentPage() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/fluid-dynamics-lab.webp?v=2"
+                src="/images/r-and-d/fluid-dynamics-lab.webp?v=3"
                 alt="RN Valves & Faucets Fluid Dynamics & Metallurgy Testing Lab"
                 className="rnd-sec2-img"
                 loading="lazy"
@@ -649,7 +649,7 @@ export default function ResearchAndDevelopmentPage() {
                     textTransform: "uppercase",
                   }}
                 >
-                  FLUID DYNAMICS &amp; METALLURGY
+                  CONCEPT • CAD • POLYMER LAB
                 </span>
               </div>
             </div>
@@ -1083,7 +1083,7 @@ export default function ResearchAndDevelopmentPage() {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/r-and-d/cad-ptmt-assembly-dark.webp"
+                    src="/images/r-and-d/cad-ptmt-assembly-dark.webp?v=2"
                     alt="3D CAD & Flow Modeling — Parametric Geometry"
                     className="rnd-sec5-img"
                     loading="lazy"
