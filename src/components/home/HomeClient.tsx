@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
 import { ChevronDown } from "lucide-react";
@@ -43,6 +43,7 @@ function ProgressRing({
   isActive,
   itemType,
   videoRef,
+  heroInView = true,
   imageDuration = 5000,
   onComplete,
   onClick,
@@ -51,6 +52,7 @@ function ProgressRing({
   isActive: boolean;
   itemType: ItemType;
   videoRef: React.RefObject<HTMLVideoElement | null>;
+  heroInView?: boolean;
   imageDuration?: number;
   onComplete: () => void;
   onClick: () => void;
@@ -66,9 +68,11 @@ function ProgressRing({
 
     if (itemType === "video") {
       let attachedVid: HTMLVideoElement | null = null;
-      let interval: NodeJS.Timeout | null = null;
       let pollInterval: NodeJS.Timeout | null = null;
-      let failsafeTimer: NodeJS.Timeout | null = null;
+      let stallCheckInterval: NodeJS.Timeout | null = null;
+      let lastTime = -1;
+      let stalledTicks = 0;
+      let retryAttempted = false;
 
       const updateProgress = () => {
         if (!active || !circleRef.current || !attachedVid) return;
@@ -90,42 +94,53 @@ function ProgressRing({
         vid.addEventListener("loadedmetadata", updateProgress);
         updateProgress();
 
-        // Generous 65s failsafe only in case video permanently freezes or breaks
-        failsafeTimer = setTimeout(() => {
-          if (active) onComplete();
-        }, 65000);
-
-        interval = setInterval(updateProgress, 100);
+        // MacBook / Safari stall watchdog: detects frozen video frames within seconds instead of 65s
+        stallCheckInterval = setInterval(() => {
+          if (!active || !attachedVid || !heroInView || document.hidden) {
+            stalledTicks = 0;
+            return;
+          }
+          const ct = attachedVid.currentTime;
+          if (ct === lastTime) {
+            stalledTicks++;
+            // At 3.5s frozen: gently nudge Safari muted playback once
+            if (stalledTicks === 7 && !retryAttempted) {
+              retryAttempted = true;
+              attachedVid.muted = true;
+              attachedVid.play().catch(() => {});
+            }
+            // At 7s still completely frozen (e.g. Low Power Mode / broken stream): advance smoothly
+            if (stalledTicks >= 14) {
+              if (active) onComplete();
+            }
+          } else {
+            lastTime = ct;
+            stalledTicks = 0;
+            retryAttempted = false;
+          }
+        }, 500);
       };
 
-      // Continuously poll until video element is rendered and attached
-      pollInterval = setInterval(() => {
-        if (attachedVid) {
-          if (pollInterval) clearInterval(pollInterval);
-          return;
-        }
-        const vid =
-          videoRef.current ||
-          document.querySelector<HTMLVideoElement>("section[data-header-theme='dark'] video");
-        if (vid) {
-          if (pollInterval) clearInterval(pollInterval);
-          attachToVideo(vid);
-        }
-      }, 100);
-
-      // Check immediately
-      const initialVid =
-        videoRef.current ||
-        document.querySelector<HTMLVideoElement>("section[data-header-theme='dark'] video");
+      const initialVid = videoRef.current;
       if (initialVid) {
-        if (pollInterval) clearInterval(pollInterval);
         attachToVideo(initialVid);
+      } else {
+        pollInterval = setInterval(() => {
+          if (attachedVid) {
+            if (pollInterval) clearInterval(pollInterval);
+            return;
+          }
+          const vid = videoRef.current;
+          if (vid) {
+            if (pollInterval) clearInterval(pollInterval);
+            attachToVideo(vid);
+          }
+        }, 120);
       }
 
       return () => {
         active = false;
-        if (failsafeTimer) clearTimeout(failsafeTimer);
-        if (interval) clearInterval(interval);
+        if (stallCheckInterval) clearInterval(stallCheckInterval);
         if (pollInterval) clearInterval(pollInterval);
         if (attachedVid) {
           attachedVid.removeEventListener("timeupdate", updateProgress);
@@ -159,7 +174,7 @@ function ProgressRing({
         }
       };
     }
-  }, [isActive, itemType, videoRef, imageDuration, onComplete]);
+  }, [isActive, itemType, videoRef, heroInView, imageDuration, onComplete]);
 
   if (!isActive) {
     /* ── Inactive: small hollow white ring ── */
@@ -302,11 +317,22 @@ export default function HomeClient({
     return () => observer.disconnect();
   }, []);
 
-  // Only use active items with valid sources directly from the database - zero hardcoded fallbacks
-  const heroSequence: SeqItem[] =
-    homeSetting?.hero && Array.isArray(homeSetting.hero)
-      ? homeSetting.hero.filter((h: any) => h.active !== false && Boolean(h.src))
-      : [];
+  // Memoized active hero slides so video effect never re-fires on unrelated renders
+  const heroSequence: SeqItem[] = useMemo(
+    () =>
+      homeSetting?.hero && Array.isArray(homeSetting.hero)
+        ? homeSetting.hero.filter((h: any) => h.active !== false && Boolean(h.src))
+        : [],
+    [homeSetting]
+  );
+
+  const transitionTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    };
+  }, []);
 
   /* ── Crossfade to next item ── */
   const advance = useCallback(() => {
@@ -314,24 +340,25 @@ export default function HomeClient({
     advancingRef.current = true;
     setVisible(false);
 
-    setTimeout(() => {
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    transitionTimerRef.current = setTimeout(() => {
       setActiveIdx((prev) => (prev + 1) % heroSequence.length);
       setVisible(true);
       advancingRef.current = false;
-    }, 500);
+    }, 450);
   }, [heroSequence.length]);
 
   /* ── Jump directly to target item on click ── */
   const jumpTo = useCallback((targetIdx: number) => {
-    if (advancingRef.current) return;
+    if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     advancingRef.current = true;
     setVisible(false);
 
-    setTimeout(() => {
+    transitionTimerRef.current = setTimeout(() => {
       setActiveIdx(targetIdx);
       setVisible(true);
       advancingRef.current = false;
-    }, 300);
+    }, 280);
   }, []);
 
   const getOptimizedVideoSrc = (src?: string) => {
@@ -354,16 +381,20 @@ export default function HomeClient({
     );
   };
 
-  /* ── React to active index & viewport visibility changes (Guaranteed Safari/Mac support) ── */
+  /* ── Single Safari/MacBook-safe playback controller (no overlapping play() storms) ── */
   useEffect(() => {
-    if (heroSequence.length === 0) return;
+    if (!hasMounted || isBot || heroSequence.length === 0) return;
     const item = heroSequence[activeIdx] || heroSequence[0];
     if (!item) return;
 
     const vid = videoRef.current;
     if (!vid) return;
 
-    if (isVideoSlide(item) && heroInView) {
+    let cancelled = false;
+
+    const safePlay = () => {
+      if (cancelled || !vid || !heroInView) return;
+      if (!vid.paused && !vid.ended) return;
       vid.muted = true;
       vid.defaultMuted = true;
       vid.playsInline = true;
@@ -371,18 +402,29 @@ export default function HomeClient({
       vid.setAttribute("playsinline", "");
       vid.setAttribute("webkit-playsinline", "true");
 
-      const playPromise = vid.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Retry playback with forced mute for Safari autoplay rules
-          vid.muted = true;
-          vid.play().catch(() => {});
+      const p = vid.play();
+      if (p !== undefined) {
+        p.catch(() => {
+          // Ignore Safari AbortError / Low Power Mode autoplay block; watchdog will recover cleanly
         });
       }
-    } else {
+    };
+
+    if (isVideoSlide(item) && heroInView) {
+      if (vid.readyState >= 2) {
+        safePlay();
+      } else {
+        vid.addEventListener("canplay", safePlay, { once: true });
+      }
+    } else if (!vid.paused) {
       vid.pause();
     }
-  }, [activeIdx, heroInView, heroSequence]);
+
+    return () => {
+      cancelled = true;
+      vid.removeEventListener("canplay", safePlay);
+    };
+  }, [activeIdx, heroInView, heroSequence, hasMounted, isBot]);
 
   const getPosterSrc = (item: any, idx: number) => {
     if (!item) return "";
@@ -426,7 +468,7 @@ export default function HomeClient({
           .rn-hero-overlay-content {
             position: absolute;
             inset: 0;
-            zIndex: 3;
+            z-index: 3;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -535,20 +577,11 @@ export default function HomeClient({
                   autoPlay
                   muted
                   playsInline
-                  preload="auto"
+                  preload="metadata"
                   disablePictureInPicture
                   disableRemotePlayback
                   onEnded={advance}
-                  onLoadedData={(e) => {
-                    const el = e.currentTarget;
-                    el.muted = true;
-                    el.play().catch(() => {});
-                  }}
-                  onCanPlay={(e) => {
-                    const el = e.currentTarget;
-                    el.muted = true;
-                    el.play().catch(() => {});
-                  }}
+                  onError={advance}
                   style={{
                     position: "absolute",
                     inset: 0,
@@ -558,8 +591,6 @@ export default function HomeClient({
                     objectPosition: "center center",
                     zIndex: 2,
                     pointerEvents: "none",
-                    transform: "translate3d(0, 0, 0)",
-                    backfaceVisibility: "hidden",
                   }}
                 />
               )}
@@ -643,6 +674,7 @@ export default function HomeClient({
                     isActive={activeIdx === i}
                     itemType={isVideoSlide(item) ? "video" : "image"}
                     videoRef={videoRef}
+                    heroInView={heroInView}
                     imageDuration={item.duration}
                     onComplete={advance}
                     onClick={() => jumpTo(i)}

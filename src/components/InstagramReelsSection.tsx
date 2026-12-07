@@ -300,7 +300,7 @@ function ReelCard({
           autoPlay
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           poster={poster || undefined}
           loop={false}
           onEnded={handleCompleteAndNext}

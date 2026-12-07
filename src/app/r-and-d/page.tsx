@@ -49,7 +49,7 @@ const HERO_VISUALS: HeroVisualItem[] = [
     title: "Fluid Dynamics & Metallurgy Lab",
     subtitle: "High-pressure hydraulic testing rig verifying zero-leak flow and pressure stability.",
     tag: "RN VALVES & FAUCETS LAB • FLUID DYNAMICS",
-    src: "/images/r-and-d/fluid-dynamics-lab.webp",
+    src: "/images/r-and-d/fluid-dynamics-lab.webp?v=2",
     bg: "#0F172A",
   },
   {
@@ -94,7 +94,7 @@ const HERO_VISUALS: HeroVisualItem[] = [
     title: "Every Detail. Tested.",
     subtitle: "Multi-station hydraulic rig verifying water pressure, zero leakage, flow performance, durability & finish quality.",
     tag: "05 / QUALITY ASSURANCE • RN LAB",
-    src: "/images/r-and-d/quality-assurance-ptmt-lab.webp",
+    src: "/images/r-and-d/quality-assurance-ptmt-lab.webp?v=3",
     bg: "#E5E7EB",
   },
   {
@@ -139,7 +139,7 @@ const HERO_VISUALS: HeroVisualItem[] = [
     title: "Innovation That Flows Into Every Home",
     subtitle: "Thoughtfully engineered bath fittings designed for everyday performance, durability & water conservation.",
     tag: "RN VALVES & FAUCETS • ARCHITECTURAL LIVING",
-    src: "/images/r-and-d/innovation-every-home-rn.webp",
+    src: "/images/r-and-d/innovation-every-home-rn.webp?v=2",
     bg: "#D6CFC7",
   },
 ];
@@ -208,355 +208,238 @@ export default function ResearchAndDevelopmentPage() {
       <main>
 
       {/* ══════════════════════════════════════════════════════════════════════
-          1. LIGHT ARCHITECTURAL R&D HERO — RESEARCH & DEVELOPMENT, ENGINEERED FOR EVERYDAY EXCELLENCE
+          1. ARCHITECTURAL STUDIO R&D HERO — RESEARCH & DEVELOPMENT, ENGINEERED FOR EVERYDAY EXCELLENCE
       ══════════════════════════════════════════════════════════════════════ */}
       <section
         data-header-theme="light"
+        className="rnd-studio-hero"
         style={{
           position: "relative",
           width: "100%",
-          paddingTop: "clamp(108px, 9.2vw, 134px)",
-          paddingBottom: "0px",
-          background: "linear-gradient(115deg, #FFFFFF 0%, #F7FBFF 48%, #EBF6FF 100%)",
-          color: "#0A1D2D",
+          marginTop: "76px",
+          backgroundColor: "#062D5B",
+          color: "#FFFFFF",
           overflow: "hidden",
         }}
       >
-        {/* Soft Diagonal Flowing Sky-Blue Ribbon Backdrop */}
+        {/* Full-Bleed R&D Engineering Studio Background Photo */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/r-and-d/rnd-hero-studio-bg.webp?v=2"
+          alt="RN Valves & Faucets R&D Studio — Concept Blueprints, 3D CAD Modeling & PTMT Faucet Prototype"
+          decoding="async"
+          fetchPriority="high"
+          className="rnd-studio-hero-bg"
+        />
+
+        {/* Deep Navy Diagonal Left Editorial Panel (preserves notebook, blueprint, CAD laptop & faucet) */}
         <svg
           aria-hidden="true"
-          viewBox="0 0 1440 720"
+          viewBox="0 0 1440 760"
           preserveAspectRatio="none"
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            pointerEvents: "none",
-            zIndex: 0,
-          }}
+          className="rnd-studio-hero-wedge"
         >
           <defs>
-            <linearGradient id="rndHeroWave1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#DCEFFF" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#BFE3FF" stopOpacity="0.25" />
-            </linearGradient>
-            <linearGradient id="rndHeroWave2" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#E6F4FF" stopOpacity="0.7" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+            <linearGradient id="rndHeroNavyWedge" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#042750" stopOpacity="0.96" />
+              <stop offset="65%" stopColor="#08356B" stopOpacity="0.94" />
+              <stop offset="100%" stopColor="#0C417F" stopOpacity="0.9" />
             </linearGradient>
           </defs>
           <path
-            d="M 540 0 C 460 220, 380 480, 260 720 L 1440 720 L 1440 0 Z"
-            fill="url(#rndHeroWave1)"
-          />
-          <path
-            d="M 0 460 C 260 390, 520 560, 860 510 C 1140 468, 1310 380, 1440 340 L 1440 720 L 0 720 Z"
-            fill="url(#rndHeroWave2)"
+            d="M 0 0 L 635 0 L 520 420 L 0 578 Z"
+            fill="url(#rndHeroNavyWedge)"
           />
         </svg>
 
+        {/* Mobile/Tablet Readable Soft Gradient Scrim (hidden on wide desktop where wedge applies) */}
+        <div aria-hidden="true" className="rnd-studio-hero-mobile-scrim" />
+
+        {/* Subtle Bottom Vignette so Floating White Pill Bar pops cleanly */}
         <div
+          aria-hidden="true"
           style={{
-            position: "relative",
-            zIndex: 2,
-            maxWidth: "1380px",
-            width: "100%",
-            margin: "0 auto",
-            padding: "0 clamp(20px, 4vw, 56px)",
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: "150px",
+            background:
+              "linear-gradient(180deg, rgba(6, 26, 51, 0) 0%, rgba(6, 26, 51, 0.28) 100%)",
+            pointerEvents: "none",
+            zIndex: 1,
           }}
-        >
-          {/* Main Asymmetric 2-Column Hero Split */}
-          <div className="rnd-light-hero-grid">
-            {/* ── LEFT COLUMN: Editorial Headline, Copy & CTA ── */}
-            <div className="rnd-light-hero-left">
-              {/* Eyebrow: R & D ────── */}
-              <div
+        />
+
+        {/* Foreground Content Container */}
+        <div className="rnd-studio-hero-inner">
+          {/* ── LEFT EDITORIAL BLOCK ── */}
+          <div className="rnd-studio-hero-copy">
+            {/* Eyebrow: R & D */}
+            <div
+              style={{
+                fontSize: "13px",
+                fontWeight: 700,
+                letterSpacing: "0.24em",
+                color: "rgba(255, 255, 255, 0.92)",
+                textTransform: "uppercase",
+                marginBottom: "16px",
+              }}
+            >
+              R &amp; D
+            </div>
+
+            {/* Bold 3-Line Headline */}
+            <h1
+              style={{
+                margin: 0,
+                fontSize: "clamp(30px, 3.25vw, 48px)",
+                fontWeight: 800,
+                lineHeight: 1.13,
+                letterSpacing: "-0.02em",
+                color: "#FFFFFF",
+              }}
+            >
+              Research &amp; Development,
+              <br />
+              engineered for everyday
+              <br />
+              <span style={{ color: "#15B8F5" }}>excellence.</span>
+            </h1>
+
+            {/* Crisp Cyan Horizontal Accent Bar */}
+            <div
+              aria-hidden="true"
+              style={{
+                width: "48px",
+                height: "3px",
+                borderRadius: "999px",
+                background: "#15B8F5",
+                margin: "20px 0 18px",
+              }}
+            />
+
+            {/* Supporting Paragraph */}
+            <p
+              style={{
+                margin: "0 0 26px 0",
+                fontSize: "clamp(13.5px, 1.02vw, 15px)",
+                lineHeight: 1.66,
+                color: "rgba(241, 245, 249, 0.92)",
+                maxWidth: "410px",
+                fontWeight: 400,
+              }}
+            >
+              A focused innovation process that blends design, durability and precision
+              engineering to deliver faucets with superior performance and long-lasting
+              reliability.
+            </p>
+
+            {/* Primary White CTA Button */}
+            <div>
+              <a
+                href="#rnd-innovation-lab"
+                className="rnd-primary-cta"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: "14px",
-                  marginBottom: "22px",
+                  gap: "12px",
+                  padding: "13px 26px",
+                  borderRadius: "10px",
+                  background: "#FFFFFF",
+                  color: "#0A2540",
+                  fontSize: "14px",
+                  fontWeight: 700,
+                  textDecoration: "none",
+                  boxShadow: "0 10px 28px rgba(4, 20, 42, 0.28)",
+                  transition: "transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease",
                 }}
               >
-                <span
-                  style={{
-                    fontSize: "13px",
-                    fontWeight: 800,
-                    letterSpacing: "0.22em",
-                    color: "#0095D9",
-                    textTransform: "uppercase",
-                  }}
-                >
-                  R &amp; D
-                </span>
-                <span
-                  aria-hidden="true"
-                  style={{
-                    width: "58px",
-                    height: "1.5px",
-                    background:
-                      "linear-gradient(90deg, rgba(0, 174, 239, 0.7) 0%, rgba(0, 174, 239, 0.1) 100%)",
-                  }}
-                />
-              </div>
-
-              {/* Bold 3-Line Headline */}
-              <h1
-                style={{
-                  margin: "0 0 22px 0",
-                  fontSize: "clamp(32px, 3.65vw, 52px)",
-                  fontWeight: 800,
-                  lineHeight: 1.12,
-                  letterSpacing: "-0.025em",
-                  color: "#0A1D2D",
-                }}
-              >
-                Research &amp; Development,
-                <br />
-                engineered for everyday
-                <br />
-                <span style={{ color: "#00AEEF" }}>excellence.</span>
-              </h1>
-
-              {/* Clean Subtext */}
-              <p
-                style={{
-                  margin: "0 0 32px 0",
-                  fontSize: "clamp(14.5px, 1.08vw, 16.5px)",
-                  lineHeight: 1.72,
-                  color: "#475569",
-                  maxWidth: "460px",
-                  fontWeight: 500,
-                }}
-              >
-                A focused innovation process that blends design, durability and precision
-                engineering to deliver faucets with superior performance and long-lasting
-                reliability.
-              </p>
-
-              {/* Primary CTA Button */}
-              <div>
-                <a
-                  href="#rnd-innovation-lab"
-                  className="rnd-primary-cta"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    padding: "13px 26px",
-                    borderRadius: "10px",
-                    background: "linear-gradient(135deg, #00AEEF 0%, #0088CC 100%)",
-                    color: "#FFFFFF",
-                    fontSize: "14.5px",
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    boxShadow: "0 10px 26px rgba(0, 174, 239, 0.28)",
-                    transition: "transform 0.22s ease, box-shadow 0.22s ease",
-                  }}
-                >
-                  <span>Explore Our Process</span>
-                  <span style={{ fontSize: "16px", lineHeight: 1 }}>→</span>
-                </a>
-              </div>
+                <span>Explore Our Process</span>
+                <span aria-hidden="true" style={{ fontSize: "16px", lineHeight: 1 }}>→</span>
+              </a>
             </div>
+          </div>
 
-            {/* ── RIGHT COLUMN: Slanted Architectural 3-Card Collage ── */}
-            <div className="rnd-collage-wrap">
-              {/* TOP WIDE SLANTED CARD: 3D CAD Monitor on Desk */}
-              <div
-                className="rnd-slant-card rnd-slant-top"
-                onClick={() => openVisualById("cad-flow-modeling")}
-                role="button"
-                tabIndex={0}
-                aria-label="Inspect 3D CAD and Flow Modeling in full view"
-                onKeyDown={(e) => handleCardKeyDown(e, "cad-flow-modeling")}
+          {/* ── BOTTOM FLOATING WHITE 3-STEP PILL BAR ── */}
+          <div className="rnd-hero-pill-wrap">
+            <div className="rnd-hero-steps-bar">
+              <button
+                type="button"
+                className="rnd-hero-step-item"
+                onClick={() => openVisualById("concept-sketches")}
               >
-                <div className="rnd-slant-inner" style={{ background: "#141821", padding: "0" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/r-and-d/cad-ptmt-assembly-dark.webp"
-                    alt="3D CAD and Flow Modeling — RN PTMT Faucet Assembly Design"
-                    className="rnd-collage-img"
-                    decoding="async"
-                    fetchPriority="high"
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      objectPosition: "center",
-                      display: "block",
-                    }}
-                  />
-                </div>
-                <span className="rnd-light-zoom-pill">3D CAD View ↗</span>
-              </div>
-
-              {/* BOTTOM ROW: 2 Side-by-Side Slanted Cards overlapping slightly upward */}
-              <div className="rnd-slant-bottom-row">
-                {/* Bottom-Left: Concept Sketches & Aura Basin Tap Blueprint */}
-                <div
-                  className="rnd-slant-card rnd-slant-bottom"
-                  onClick={() => openVisualById("concept-sketches")}
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Inspect Concept Sketches and Blueprint in full view"
-                  onKeyDown={(e) => handleCardKeyDown(e, "concept-sketches")}
-                >
-                  <div className="rnd-slant-inner" style={{ background: "#1D2226", padding: "4px 18px" }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/r-and-d/concept-sketches-prototype.webp"
-                      alt="Aura Basin Tap — Industrial Design Concept & Blueprint"
-                      className="rnd-collage-img"
-                      decoding="async"
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "contain",
-                        display: "block",
-                      }}
-                    />
-                  </div>
-                  <span className="rnd-light-zoom-pill">Blueprint ↗</span>
-                </div>
-
-                {/* Bottom-Right: Exploded PTMT Component Architecture */}
-                <div
-                  className="rnd-slant-card rnd-slant-bottom"
-                  onClick={() => openVisualById("exploded-architecture")}
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Inspect Exploded PTMT Component Architecture in full view"
-                  onKeyDown={(e) => handleCardKeyDown(e, "exploded-architecture")}
-                >
-                  <div
-                    className="rnd-slant-inner"
-                    style={{
-                      background: "linear-gradient(180deg, #E3F3FF 0%, #EEF8FF 58%, #DAF0FF 100%)",
-                      padding: "6px 18px",
-                    }}
+                <span className="rnd-step-icon-wrap" aria-hidden="true">
+                  <svg
+                    aria-hidden="true"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0088CC"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/r-and-d/exploded-ptmt-architecture.webp"
-                      alt="Exploded PTMT Faucet Component Architecture"
-                      className="rnd-collage-img"
-                      decoding="async"
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        objectFit: "contain",
-                        display: "block",
-                      }}
-                    />
-                  </div>
-                  <span className="rnd-light-zoom-pill">Exploded View ↗</span>
-                </div>
-              </div>
+                    <path d="M16 3l5 5L8 21H3v-5L16 3z" />
+                    <path d="M13 6l5 5" />
+                    <path d="M3 21h18" />
+                  </svg>
+                </span>
+                <span className="rnd-step-label">Concept &amp; Design</span>
+              </button>
+
+              <button
+                type="button"
+                className="rnd-hero-step-item rnd-hero-step-divider"
+                onClick={() => openVisualById("cad-flow-modeling")}
+              >
+                <span className="rnd-step-icon-wrap" aria-hidden="true">
+                  <svg
+                    aria-hidden="true"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0088CC"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="2" y="3" width="20" height="14" rx="2" />
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                    <path d="M12 7l3 2v3l-3 2-3-2V9l3-2z" />
+                  </svg>
+                </span>
+                <span className="rnd-step-label">Product Engineering</span>
+              </button>
+
+              <button
+                type="button"
+                className="rnd-hero-step-item rnd-hero-step-divider"
+                onClick={() => openVisualById("exploded-architecture")}
+              >
+                <span className="rnd-step-icon-wrap" aria-hidden="true">
+                  <svg
+                    aria-hidden="true"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0088CC"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="3.2" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                  </svg>
+                </span>
+                <span className="rnd-step-label">Testing &amp; Refinement</span>
+              </button>
             </div>
           </div>
-
-          {/* ── BOTTOM 3-STEP HORIZONTAL PROCESS STRIP (01 | 02 | 03) ── */}
-          <div className="rnd-hero-steps-bar">
-            <button
-              type="button"
-              className="rnd-hero-step-item"
-              onClick={() => openVisualById("concept-sketches")}
-            >
-              <span className="rnd-step-icon-wrap" aria-hidden="true">
-                <svg
-                  aria-hidden="true"
-                  width="26"
-                  height="26"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#00AEEF"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M16 3l5 5L8 21H3v-5L16 3z" />
-                  <path d="M13 6l5 5" />
-                  <path d="M3 21h18" />
-                </svg>
-              </span>
-              <span className="rnd-step-num">01</span>
-              <span className="rnd-step-label">Concept &amp; Design</span>
-            </button>
-
-            <button
-              type="button"
-              className="rnd-hero-step-item"
-              onClick={() => openVisualById("cad-flow-modeling")}
-            >
-              <span className="rnd-step-icon-wrap" aria-hidden="true">
-                <svg
-                  aria-hidden="true"
-                  width="26"
-                  height="26"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#00AEEF"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect x="2" y="3" width="20" height="14" rx="2" />
-                  <line x1="8" y1="21" x2="16" y2="21" />
-                  <line x1="12" y1="17" x2="12" y2="21" />
-                  <path d="M12 7l3 2v3l-3 2-3-2V9l3-2z" />
-                </svg>
-              </span>
-              <span className="rnd-step-num">02</span>
-              <span className="rnd-step-label">Product Engineering</span>
-            </button>
-
-            <button
-              type="button"
-              className="rnd-hero-step-item"
-              onClick={() => openVisualById("exploded-architecture")}
-            >
-              <span className="rnd-step-icon-wrap" aria-hidden="true">
-                <svg
-                  aria-hidden="true"
-                  width="26"
-                  height="26"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#00AEEF"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="3.2" />
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                </svg>
-              </span>
-              <span className="rnd-step-num">03</span>
-              <span className="rnd-step-label">Testing &amp; Refinement</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Soft Pale-Blue Wave Footer Accent at Base of Hero */}
-        <div style={{ position: "relative", width: "100%", height: "52px", marginTop: "12px", overflow: "hidden" }}>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 70"
-            preserveAspectRatio="none"
-            style={{ width: "100%", height: "100%", display: "block" }}
-          >
-            <path
-              d="M0,18 C240,62 560,68 920,42 C1180,22 1330,10 1440,6 L1440,70 L0,70 Z"
-              fill="#D9EEFF"
-              opacity="0.72"
-            />
-            <path
-              d="M0,44 C320,70 760,64 1140,40 C1280,31 1375,24 1440,22 L1440,70 L0,70 Z"
-              fill="#FFFFFF"
-            />
-          </svg>
         </div>
       </section>
 
@@ -724,12 +607,12 @@ export default function ResearchAndDevelopmentPage() {
                 border: "1px solid rgba(18, 60, 105, 0.08)",
                 background: "#0F172A",
                 cursor: "pointer",
-                aspectRatio: "16 / 10",
+                aspectRatio: "16 / 9.1",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/fluid-dynamics-lab.webp"
+                src="/images/r-and-d/fluid-dynamics-lab.webp?v=2"
                 alt="RN Valves & Faucets Fluid Dynamics & Metallurgy Testing Lab"
                 className="rnd-sec2-img"
                 loading="lazy"
@@ -1593,12 +1476,12 @@ export default function ResearchAndDevelopmentPage() {
                 border: "1px solid rgba(18, 60, 105, 0.08)",
                 background: "#E2E8F0",
                 cursor: "pointer",
-                aspectRatio: "16 / 10.6",
+                aspectRatio: "16 / 9.1",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/quality-assurance-ptmt-lab.webp"
+                src="/images/r-and-d/quality-assurance-ptmt-lab.webp?v=3"
                 alt="RN Valves & Faucets Quality Assurance Lab — Multi-Station Pressure Rig"
                 className="rnd-sec7-img"
                 loading="lazy"
@@ -2080,12 +1963,12 @@ export default function ResearchAndDevelopmentPage() {
                 border: "1px solid rgba(18, 60, 105, 0.08)",
                 background: "#D6CFC7",
                 cursor: "pointer",
-                aspectRatio: "16 / 10",
+                aspectRatio: "16 / 9.1",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/innovation-every-home-rn.webp"
+                src="/images/r-and-d/innovation-every-home-rn.webp?v=2"
                 alt="RN Valves & Faucets — Modern Luxury Architectural Bathroom with RN Fittings"
                 className="rnd-sec10-img"
                 loading="lazy"
@@ -2423,91 +2306,63 @@ export default function ResearchAndDevelopmentPage() {
         section[id^="rnd-"] {
           scroll-margin-top: 78px;
         }
-        .rnd-light-hero-grid {
-          display: grid;
-          grid-template-columns: 0.84fr 1.16fr;
-          gap: clamp(28px, 3.6vw, 52px);
-          align-items: center;
+        .rnd-studio-hero {
+          min-height: clamp(540px, 47vw, 680px);
+          display: flex;
+          flex-direction: column;
         }
-        .rnd-light-hero-left {
-          padding-top: 8px;
-          padding-bottom: 12px;
+        .rnd-studio-hero-bg {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center center;
+          image-rendering: -webkit-optimize-contrast;
+          display: block;
+          z-index: 0;
+        }
+        .rnd-studio-hero-wedge {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+          z-index: 1;
+        }
+        .rnd-studio-hero-mobile-scrim {
+          display: none;
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            180deg,
+            rgba(4, 39, 80, 0.92) 0%,
+            rgba(6, 45, 91, 0.84) 55%,
+            rgba(6, 45, 91, 0.42) 100%
+          );
+          pointer-events: none;
+          z-index: 1;
+        }
+        .rnd-studio-hero-inner {
+          position: relative;
+          z-index: 2;
+          max-width: 1380px;
+          width: 100%;
+          margin: 0 auto;
+          padding: clamp(46px, 5.2vw, 72px) clamp(20px, 4vw, 56px) clamp(24px, 2.8vw, 36px);
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: clamp(44px, 5vw, 78px);
+        }
+        .rnd-studio-hero-copy {
+          max-width: 470px;
         }
         .rnd-primary-cta:hover {
           transform: translateY(-2px);
-          box-shadow: 0 14px 32px rgba(0, 174, 239, 0.38) !important;
-        }
-        .rnd-collage-wrap {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          padding: 8px 18px 8px 14px;
-        }
-        .rnd-slant-card {
-          position: relative;
-          border-radius: 22px;
-          border: 5px solid #FFFFFF;
-          box-shadow: 0 20px 46px rgba(10, 29, 45, 0.13), 0 4px 14px rgba(0, 149, 217, 0.08);
-          overflow: hidden;
-          transform: skewX(-9deg);
-          cursor: pointer;
-          transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
-        }
-        .rnd-slant-card:hover {
-          transform: skewX(-9deg) translateY(-4px);
-          box-shadow: 0 26px 56px rgba(10, 29, 45, 0.18), 0 6px 18px rgba(0, 149, 217, 0.16);
-        }
-        .rnd-slant-top {
-          width: 94%;
-          margin-left: auto;
-          height: clamp(235px, 23vw, 310px);
-          z-index: 1;
-        }
-        .rnd-slant-bottom-row {
-          display: grid;
-          grid-template-columns: 1.06fr 0.94fr;
-          gap: 18px;
-          margin-top: -34px;
-          padding-right: 12px;
-          position: relative;
-          z-index: 3;
-        }
-        .rnd-slant-bottom {
-          height: clamp(190px, 18.5vw, 248px);
-        }
-        .rnd-slant-inner {
-          width: calc(100% + 44px);
-          height: 100%;
-          margin-left: -22px;
-          transform: skewX(9deg);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .rnd-collage-img {
-          transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .rnd-slant-card:hover .rnd-collage-img {
-          transform: scale(1.035);
-        }
-        .rnd-light-zoom-pill {
-          position: absolute;
-          top: 12px;
-          right: 16px;
-          transform: skewX(9deg) translateY(-4px);
-          padding: 5px 12px;
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.94);
-          border: 1px solid rgba(0, 149, 217, 0.25);
-          color: #0077B6;
-          box-shadow: 0 6px 16px rgba(10, 29, 45, 0.12);
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 0.03em;
-          opacity: 0;
-          transition: opacity 0.22s ease, transform 0.22s ease;
-          pointer-events: none;
-          backdrop-filter: blur(8px);
+          background: #F0F9FF !important;
+          box-shadow: 0 16px 34px rgba(4, 20, 42, 0.36) !important;
         }
         .rnd-modal-close-btn:hover {
           background: #E0F2FE !important;
@@ -2519,17 +2374,21 @@ export default function ResearchAndDevelopmentPage() {
           border-color: #00AEEF !important;
           color: #FFFFFF !important;
         }
-        .rnd-slant-card:hover .rnd-light-zoom-pill {
-          opacity: 1;
-          transform: skewX(9deg) translateY(0);
+        .rnd-hero-pill-wrap {
+          width: 100%;
+          max-width: 980px;
+          margin: 0 auto;
         }
         .rnd-hero-steps-bar {
-          margin-top: clamp(36px, 4vw, 56px);
-          padding: 20px 10px 8px;
-          border-top: 1px solid rgba(10, 29, 45, 0.07);
+          background: rgba(255, 255, 255, 0.97);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: 1px solid rgba(255, 255, 255, 0.85);
+          border-radius: 18px;
+          padding: 12px 18px;
+          box-shadow: 0 16px 40px rgba(4, 22, 48, 0.22);
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 20px;
           align-items: center;
         }
         .rnd-hero-step-item {
@@ -2539,35 +2398,38 @@ export default function ResearchAndDevelopmentPage() {
           gap: 12px;
           background: transparent;
           border: none;
-          padding: 10px 16px;
+          padding: 11px 16px;
           border-radius: 12px;
           cursor: pointer;
           transition: background 0.2s ease, transform 0.2s ease;
+          position: relative;
+        }
+        .rnd-hero-step-divider::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          top: 22%;
+          bottom: 22%;
+          width: 1px;
+          background: #E2E8F0;
         }
         .rnd-hero-step-item:hover {
-          background: rgba(0, 149, 217, 0.07);
-          transform: translateY(-2px);
+          background: rgba(0, 174, 239, 0.08);
+          transform: translateY(-1px);
         }
         .rnd-step-icon-wrap {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 40px;
-          height: 40px;
-          border-radius: 10px;
-          background: rgba(0, 149, 217, 0.08);
+          width: 34px;
+          height: 34px;
+          border-radius: 8px;
           flex-shrink: 0;
         }
-        .rnd-step-num {
-          font-size: 17px;
-          font-weight: 800;
-          color: #00AEEF;
-          letter-spacing: -0.01em;
-        }
         .rnd-step-label {
-          font-size: clamp(14.5px, 1.15vw, 17px);
-          font-weight: 800;
-          color: #0A1D2D;
+          font-size: clamp(14px, 1.1vw, 16px);
+          font-weight: 700;
+          color: #0A2540;
           letter-spacing: -0.01em;
           white-space: nowrap;
         }
@@ -2928,8 +2790,8 @@ export default function ResearchAndDevelopmentPage() {
         .rnd-benchmark-link:hover .rnd-benchmark-arrow {
           transform: translateX(3px);
         }
-        .rnd-slant-card:focus-visible,
         .rnd-hero-step-item:focus-visible,
+        .rnd-primary-cta:focus-visible,
         .rnd-sec2-photo-card:focus-visible,
         .rnd-sec3-photo-card:focus-visible,
         .rnd-sec5-col-left:focus-visible,
@@ -2994,69 +2856,37 @@ export default function ResearchAndDevelopmentPage() {
             grid-template-columns: 1fr;
             gap: 32px;
           }
-          .rnd-light-hero-grid {
-            grid-template-columns: 1fr;
-            gap: 36px;
-          }
-          .rnd-collage-wrap {
-            padding: 4px 20px;
-          }
-          .rnd-slant-card {
-            transform: skewX(-5deg);
-          }
-          .rnd-slant-card:hover {
-            transform: skewX(-5deg) translateY(-4px);
-          }
-          .rnd-slant-inner {
-            transform: skewX(5deg);
-          }
-          .rnd-light-zoom-pill {
-            transform: skewX(5deg) translateY(-4px);
-          }
-          .rnd-slant-card:hover .rnd-light-zoom-pill {
-            transform: skewX(5deg) translateY(0);
-          }
-          .rnd-slant-top {
-            width: 100%;
-            height: clamp(240px, 42vw, 340px);
-          }
-          .rnd-slant-bottom {
-            height: clamp(200px, 32vw, 270px);
-          }
         }
         @media (max-width: 960px) {
+          .rnd-studio-hero {
+            margin-top: 64px !important;
+            min-height: auto;
+          }
+          .rnd-studio-hero-wedge {
+            display: none;
+          }
+          .rnd-studio-hero-mobile-scrim {
+            display: block;
+          }
+          .rnd-studio-hero-bg {
+            object-position: 68% center;
+          }
           .rnd-hero-steps-bar {
             grid-template-columns: 1fr;
-            gap: 8px;
-            justify-items: start;
+            gap: 4px;
+            padding: 10px 12px;
+          }
+          .rnd-hero-step-item {
+            justify-content: flex-start;
+          }
+          .rnd-hero-step-divider::before {
+            display: none;
           }
           .rnd-step-label {
             white-space: normal;
           }
         }
         @media (max-width: 768px) {
-          .rnd-collage-wrap {
-            padding: 4px 0;
-          }
-          .rnd-slant-card,
-          .rnd-slant-card:hover {
-            transform: none !important;
-            border-radius: 16px;
-          }
-          .rnd-slant-inner {
-            width: 100%;
-            margin-left: 0;
-            transform: none !important;
-          }
-          .rnd-light-zoom-pill {
-            transform: none !important;
-          }
-          .rnd-slant-bottom-row {
-            grid-template-columns: 1fr;
-            margin-top: 14px;
-            padding-right: 0;
-            gap: 14px;
-          }
           .rnd-sec4-grid {
             grid-template-columns: 1fr;
             gap: 28px;
