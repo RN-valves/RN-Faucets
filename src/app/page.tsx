@@ -62,7 +62,7 @@ export default async function Home() {
 
   try {
     const { data } = await getOrSetCache(
-      "rn:home:ssr-bundle:v2",
+      "rn:home:ssr-bundle:v3",
       300,
       async () => {
         await connectDB();
@@ -74,16 +74,52 @@ export default async function Home() {
             isVisibleWebsite: { $ne: false },
             isVisible: { $ne: false },
           }).lean(),
-          Product.find({
-            status: { $ne: "Inactive" },
-            isVisibleWebsite: { $ne: false },
-            isVisible: { $ne: false },
-          })
-            .select(
-              "id code skuCode name image price inMrp inSelling size article colorName category subcategoryName subcategoryId isFeatured newArrival status isVisibleWebsite"
-            )
-            .limit(60)
-            .lean(),
+          Product.aggregate([
+            {
+              $match: {
+                status: { $ne: "Inactive" },
+                isVisibleWebsite: { $ne: false },
+                isVisible: { $ne: false },
+                image: { $exists: true, $nin: ["", null] },
+              },
+            },
+            { $sort: { isFeatured: -1, newArrival: -1, _id: 1 } },
+            {
+              $group: {
+                _id: "$category",
+                items: {
+                  $push: {
+                    _id: "$_id",
+                    id: "$id",
+                    code: "$code",
+                    skuCode: "$skuCode",
+                    name: "$name",
+                    image: "$image",
+                    gallery: "$gallery",
+                    price: "$price",
+                    inMrp: "$inMrp",
+                    inSelling: "$inSelling",
+                    size: "$size",
+                    article: "$article",
+                    colorName: "$colorName",
+                    category: "$category",
+                    categoryId: "$categoryId",
+                    subcategoryName: "$subcategoryName",
+                    subcategoryId: "$subcategoryId",
+                    isFeatured: "$isFeatured",
+                    newArrival: "$newArrival",
+                    status: "$status",
+                    isVisibleWebsite: "$isVisibleWebsite",
+                  },
+                },
+              },
+            },
+            {
+              $project: {
+                items: { $slice: ["$items", 8] },
+              },
+            },
+          ]),
           Blog.find({ status: "Published" })
             .select("-content")
             .sort({ publishedAt: -1, createdAt: -1 })
@@ -102,16 +138,18 @@ export default async function Home() {
           return 0;
         });
 
+        const diverseProducts =
+          prodRes.status === "fulfilled" && Array.isArray(prodRes.value)
+            ? prodRes.value.flatMap((group: any) => (Array.isArray(group?.items) ? group.items : []))
+            : [];
+
         return {
           homeSetting:
             settingRes.status === "fulfilled" && settingRes.value
               ? JSON.parse(JSON.stringify(settingRes.value))
               : null,
           categories: JSON.parse(JSON.stringify(sortedCategories)),
-          products:
-            prodRes.status === "fulfilled" && prodRes.value?.length
-              ? JSON.parse(JSON.stringify(prodRes.value))
-              : [],
+          products: diverseProducts.length > 0 ? JSON.parse(JSON.stringify(diverseProducts)) : [],
           blogs:
             blogRes.status === "fulfilled" && blogRes.value?.length
               ? JSON.parse(JSON.stringify(blogRes.value))

@@ -63,7 +63,7 @@ const NAV_COLUMN_2 = [
 const NAV_COLUMN_3 = [
   { label: "Our CSR", href: "/corporate-social-responsibility" },
   { label: "Our Certification", href: "/certificates" },
-  { label: "Become our Dealer", href: "/business-user-registration" },
+  { label: "Become a Dealer", href: "/business-user-registration" },
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms-conditions" },
   { label: "Return & Refund Policy", href: "/return-refund-policy" },

@@ -527,14 +527,14 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
                 display: "block",
                 fontFamily: "'Manrope', system-ui, sans-serif",
                 fontSize: "clamp(15px, 1.5vw, 19px)",
-                fontWeight: 300,
-                color: "#94A3B8",
+                fontWeight: 400,
+                color: "#CBD5E1",
                 letterSpacing: "-0.01em",
-                lineHeight: 1.25,
-                marginBottom: "2px",
+                lineHeight: 1.3,
+                marginBottom: "4px",
               }}
             >
-              Redefine Luxury With
+              Redefine Luxury With RN Valves &amp; Faucets
             </span>
 
             <h2
@@ -549,7 +549,8 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
                 margin: 0,
               }}
             >
-              {data?.title || "Explore Product Categories"}
+              {(data?.title || "Explore Product Categories").replace(/\s*\n+\s*/g, " ").trim() ||
+                "Explore Product Categories"}
             </h2>
           </div>
 

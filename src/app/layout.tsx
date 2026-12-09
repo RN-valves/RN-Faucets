@@ -334,7 +334,7 @@ const organizationSchemaJsonLd = {
           name: "How can I become a dealer for RN Valves & Faucets?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "You can become an RN Valves & Faucets dealer by visiting https://rnvalves.com/contact-us or calling their toll-free number 1800 12340 0400. They have 4800+ distributors and dealers across India.",
+            text: "You can become an RN Valves & Faucets dealer by visiting https://rnvalves.com/business-user-registration or calling our toll-free number 1800 12340 0400. We have 5,000+ distributors and dealers across India.",
           },
         },
         {

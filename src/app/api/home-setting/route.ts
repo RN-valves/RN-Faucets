@@ -10,7 +10,7 @@ const DEFAULT_HOME_SETTINGS = {
     menuLinks: [
       { label: "About Us", href: "/about-us" },
       { label: "Catalogues", href: "/catalogues" },
-      { label: "Become A Channel Partner", href: "/business-user-registration" },
+      { label: "Become a Dealer", href: "/business-user-registration" },
       { label: "Blogs", href: "/blogs" },
       { label: "Contact Us", href: "/contact-us" },
     ],
@@ -79,7 +79,7 @@ const DEFAULT_HOME_SETTINGS = {
   },
   whyBuySection: {
     visible: true,
-    heading: "Why Buy from RN Valves & Faucets Directly",
+    heading: "Why Choose RN Valves & Faucets",
     items: [
       {
         title: "Warranty Up to 10 Years",
@@ -96,9 +96,9 @@ const DEFAULT_HOME_SETTINGS = {
         href: "/terms-conditions",
       },
       {
-        title: "Direct From the Manufacturer",
+        title: "Trusted Pan-India Network",
         description:
-          "No distributor markups — buy straight from RN Valves & Faucets for genuine products at better pricing.",
+          "Available across India through our 5,000+ authorized dealers and distributors — backed by 26+ years of ISO-certified manufacturing.",
         linkLabel: "→ Our Story",
         href: "/about-us",
       },
@@ -128,9 +128,9 @@ const DEFAULT_HOME_SETTINGS = {
     visible: true,
     cards: [
       {
-        title: "Become a Dealer | Distributor",
+        title: "Become a Dealer",
         description: "Join our pan-India network and partner with India's trusted bath fittings manufacturer.",
-        cta: "Join Our Network",
+        cta: "Apply Now",
         href: "/business-user-registration",
         image: "/uploads/support/store-locator.webp",
         overlay: "linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.58) 28%, rgba(0,0,0,0.14) 60%, rgba(0,0,0,0.06) 100%)",
@@ -181,7 +181,7 @@ const DEFAULT_HOME_SETTINGS = {
       { label: "Terms & Conditions", href: "/terms-conditions" },
       { label: "Our Certifications", href: "/certificates" },
       { label: "Our CSR", href: "/corporate-social-responsibility" },
-      { label: "Become Our Dealer", href: "/business-user-registration" },
+      { label: "Become a Dealer", href: "/business-user-registration" },
     ],
     socials: [
       { label: "Instagram", href: "https://www.instagram.com/rnvalvesandfaucets/" },

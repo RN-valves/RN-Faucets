@@ -178,7 +178,7 @@ const HomeSettingSchema = new Schema<IHomeSetting>(
     },
     whyBuySection: {
       visible: { type: Boolean, default: true },
-      heading: { type: String, default: "Why Buy from RN Valves & Faucets Directly" },
+      heading: { type: String, default: "Why Choose RN Valves & Faucets" },
       items: [
         {
           title: { type: String },

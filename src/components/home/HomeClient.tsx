@@ -740,7 +740,7 @@ export default function HomeClient({
         initialCategories={initialCategories}
       />
 
-      {/* ── 5. Why Buy from RN Valves & Faucets Directly ── */}
+      {/* ── 5. Why Choose RN Valves & Faucets ── */}
       <WhyBuySection data={homeSetting?.whyBuySection} />
 
       {/* ── 6. Instagram Reels ── */}

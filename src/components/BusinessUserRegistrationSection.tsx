@@ -194,7 +194,7 @@ export default function BusinessUserRegistrationSection() {
                 letterSpacing: "-0.01em",
               }}
             >
-              Business User Registration
+              Become a Dealer
             </h1>
 
             <p
@@ -206,8 +206,8 @@ export default function BusinessUserRegistrationSection() {
               }}
             >
               Complete the form below to{" "}
-              <span style={{ color: "#b5873a", fontWeight: 600 }}>unlock</span>{" "}
-              exclusive features and benefits.
+              <span style={{ color: "#b5873a", fontWeight: 600 }}>partner</span>{" "}
+              with RN Valves &amp; Faucets as an authorized dealer or distributor.
             </p>
 
             {/* ── Company Details ── */}

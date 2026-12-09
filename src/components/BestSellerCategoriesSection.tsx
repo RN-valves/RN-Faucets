@@ -211,13 +211,111 @@ interface BestSellerCategoriesSectionProps {
   initialCategories?: any[];
 }
 
+const DEFAULT_PRODUCT_IMAGE = "/api/media/website/catalogue/products/default/image.webp";
+
+function normalizeImageKey(src?: string): string {
+  if (!src) return "";
+  return String(src)
+    .trim()
+    .replace(/\\/g, "/")
+    .replace(/^https?:\/\/(www\.)?(rnvalves\.com|rnvalves\.media)/i, "")
+    .split("?")[0]
+    .replace(/\/+/g, "/")
+    .toLowerCase();
+}
+
+function normalizeNameKey(name?: string): string {
+  return String(name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function resolveValidImage(p: any): string {
+  const candidates = [
+    p?.image,
+    ...(Array.isArray(p?.gallery) ? p.gallery : []),
+  ];
+  for (const raw of candidates) {
+    if (!raw || typeof raw !== "string") continue;
+    const cleaned = raw.trim().replace(/\\/g, "/");
+    if (!cleaned) continue;
+    const lower = cleaned.toLowerCase();
+    if (
+      lower.includes("postimg") ||
+      lower.includes("postimage") ||
+      lower.includes("/default/image.webp")
+    ) {
+      continue;
+    }
+    return cleaned;
+  }
+  return "";
+}
+
 function getOptimizedProductImageUrl(src?: string): string {
-  if (!src) return "/api/media/website/catalogue/products/default/image.webp";
-  const normalized = src.replace(/^https?:\/\/(www\.)?rnvalves\.com/i, "");
+  if (!src) return DEFAULT_PRODUCT_IMAGE;
+  const normalized = String(src)
+    .trim()
+    .replace(/\\/g, "/")
+    .replace(/^https?:\/\/(www\.)?rnvalves\.com/i, "");
   if (normalized.startsWith("/api/media/") && !normalized.includes("hd=1")) {
     return `${normalized}${normalized.includes("?") ? "&" : "?"}hd=1`;
   }
   return normalized;
+}
+
+function toProductItem(p: any, idx: number, categoryOverride?: string): ProductItem {
+  const priceNum =
+    Number(p.inSelling) > 0
+      ? Number(p.inSelling)
+      : Number(p.price) || Number(p.inMrp) || 0;
+  const formattedPrice =
+    priceNum > 0 ? `₹${priceNum.toLocaleString("en-IN")}` : "₹1,490";
+  const sku = String(p.sku || p.skuCode || p.code || p.article || `RN-${p.id || idx}`).trim();
+  const validImg = resolveValidImage(p) || DEFAULT_PRODUCT_IMAGE;
+  return {
+    id: idx,
+    name: String(p.name || "").trim(),
+    category: categoryOverride || p.categoryDisplay || p.category || "Bath Fittings",
+    price:
+      typeof p.price === "string" && p.price.trim().startsWith("₹")
+        ? p.price.trim()
+        : formattedPrice,
+    sku,
+    image: validImg,
+  };
+}
+
+function deduplicateProductItems(items: ProductItem[], maxCount = 10): ProductItem[] {
+  const seenSkus = new Set<string>();
+  const seenNames = new Set<string>();
+  const seenImages = new Set<string>();
+  const result: ProductItem[] = [];
+
+  for (const item of items) {
+    if (result.length >= maxCount) break;
+    const skuKey = String(item.sku || "").trim().toLowerCase();
+    const nameKey = normalizeNameKey(item.name);
+    const imgKey = normalizeImageKey(item.image);
+
+    if (!nameKey || !imgKey) continue;
+    if (imgKey === normalizeImageKey(DEFAULT_PRODUCT_IMAGE)) continue;
+    if (skuKey && seenSkus.has(skuKey)) continue;
+    if (seenNames.has(nameKey)) continue;
+    if (seenImages.has(imgKey)) continue;
+
+    if (skuKey) seenSkus.add(skuKey);
+    seenNames.add(nameKey);
+    seenImages.add(imgKey);
+
+    result.push({
+      ...item,
+      id: result.length,
+    });
+  }
+
+  return result;
 }
 
 function processCategoryProducts(
@@ -229,9 +327,12 @@ function processCategoryProducts(
   if (!Array.isArray(items)) return [];
   const active = items.filter(
     (p: any) =>
+      p &&
       p.status !== "Inactive" &&
       p.isVisibleWebsite !== false &&
-      p.isVisible !== false
+      p.isVisible !== false &&
+      Boolean(p.name) &&
+      Boolean(resolveValidImage(p))
   );
 
   // If a specific collection is selected by admin, filter for that collection first
@@ -256,40 +357,30 @@ function processCategoryProducts(
     });
 
     if (collectionProducts.length > 0) {
-      return collectionProducts.slice(0, 12).map((p: any, idx: number) => {
-        const priceNum = (Number(p.inSelling) > 0 ? Number(p.inSelling) : (Number(p.price) || Number(p.inMrp) || 0));
-        const formattedPrice =
-          priceNum > 0 ? `₹${priceNum.toLocaleString("en-IN")}` : "₹1,490";
-        const sku = p.skuCode || p.code || p.article || `RN-${p.id || idx}`;
-        const rawImage =
-          p.image ||
-          (Array.isArray(p.gallery) && p.gallery[0]) ||
-          "/api/media/website/catalogue/products/default/image.webp";
-        return {
-          id: idx,
-          name: p.name,
-          category: catName || p.category || "Best Seller",
-          price: formattedPrice,
-          sku: sku,
-          image: rawImage,
-        };
-      });
+      return deduplicateProductItems(
+        collectionProducts.map((p: any, idx: number) =>
+          toProductItem(p, idx, catName || p.category || "Best Seller")
+        ),
+        10
+      );
     }
   }
 
   const priority = [
     "cp faucet",
-    "faucet",
+    "single lever",
     "shower",
-    "spray",
+    "exposed shower",
+    "faucet",
     "health",
-    "mixer",
-    "diverter",
-    "polymer",
+    "jet spray",
     "ptmt",
-    "valve",
+    "polymer",
+    "cp accessor",
     "cistern",
-    "accessori",
+    "ball valve",
+    "valve",
+    "accessor",
   ];
 
   const getCategoryScore = (name: string) => {
@@ -300,82 +391,106 @@ function processCategoryProducts(
     return 99;
   };
 
-  const seenCategories = new Set<string>();
-  const uniqueCategoryProducts: any[] = [];
+  const rankCandidate = (p: any) => {
+    const hasPrice = Number(p.inSelling) > 0 || Number(p.price) > 0 || Number(p.inMrp) > 0 ? 1 : 0;
+    const featured = p.isFeatured ? 2 : 0;
+    const isNew = p.newArrival ? 1 : 0;
+    return featured + isNew + hasPrice;
+  };
 
-  if (Array.isArray(catData) && catData.length > 0) {
-    for (const cat of catData) {
-      const catName = cat.name || cat.title || "";
-      const catId = cat.id || cat._id || "";
-      const matching = active.filter(
-        (p: any) =>
-          (p.category && p.category.toLowerCase().trim() === catName.toLowerCase().trim()) ||
-          (p.categoryId && String(p.categoryId) === String(catId))
-      );
-
-      if (matching.length > 0) {
-        const randomProd = matching[Math.floor(Math.random() * matching.length)];
-        if (!uniqueCategoryProducts.some((x: any) => x.id === randomProd.id || x._id === randomProd._id)) {
-          uniqueCategoryProducts.push({
-            ...randomProd,
-            categoryDisplay: catName,
-          });
-          if (randomProd.category) seenCategories.add(randomProd.category.toLowerCase().trim());
-          seenCategories.add(catName.toLowerCase().trim());
-        }
-      }
-    }
-  }
-
-  for (const p of active) {
-    const catKey = (p.category || "Other").toLowerCase().trim();
-    if (!seenCategories.has(catKey)) {
-      const matching = active.filter(
-        (item: any) => (item.category || "Other").toLowerCase().trim() === catKey
-      );
-      const randomProd = matching[Math.floor(Math.random() * matching.length)];
-      seenCategories.add(catKey);
-      if (!uniqueCategoryProducts.some((x: any) => x.id === randomProd.id || x._id === randomProd._id)) {
-        uniqueCategoryProducts.push({
-          ...randomProd,
-          categoryDisplay: p.category || "Bath Fittings",
-        });
-      }
-    }
-  }
-
-  for (let i = uniqueCategoryProducts.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [uniqueCategoryProducts[i], uniqueCategoryProducts[j]] = [
-      uniqueCategoryProducts[j],
-      uniqueCategoryProducts[i],
-    ];
-  }
-
-  const finalProducts =
-    uniqueCategoryProducts.length >= 6
-      ? uniqueCategoryProducts
-      : active.slice(0, 12);
-
-  return finalProducts.slice(0, 12).map((p: any, idx: number) => {
-    const priceNum = (Number(p.inSelling) > 0 ? Number(p.inSelling) : (Number(p.price) || Number(p.inMrp) || 0));
-    const formattedPrice = priceNum > 0 ? `₹${priceNum.toLocaleString("en-IN")}` : "₹1,490";
-    const sku = p.skuCode || p.code || p.article || `RN-${p.id || idx}`;
-    const rawImage =
-      p.image || (Array.isArray(p.gallery) && p.gallery[0]) || "/api/media/website/catalogue/products/default/image.webp";
-    const image =
-      rawImage && !rawImage.includes("postimg") && !rawImage.includes("postimage")
-        ? rawImage
-        : "/api/media/website/catalogue/products/default/image.webp";
-    return {
-      id: idx,
-      name: p.name,
-      category: p.categoryDisplay || p.category || "Bath Fittings",
-      price: formattedPrice,
-      sku: sku,
-      image: image,
-    };
+  const sortedActive = [...active].sort((a, b) => {
+    const scoreDiff = rankCandidate(b) - rankCandidate(a);
+    if (scoreDiff !== 0) return scoreDiff;
+    return String(a.skuCode || a.code || a.id || "").localeCompare(
+      String(b.skuCode || b.code || b.id || "")
+    );
   });
+
+  const seenCategories = new Set<string>();
+  const seenImages = new Set<string>();
+  const seenNames = new Set<string>();
+  const seenSkus = new Set<string>();
+  const picked: ProductItem[] = [];
+
+  const tryPick = (p: any, categoryLabel?: string): boolean => {
+    const item = toProductItem(p, picked.length, categoryLabel);
+    const imgKey = normalizeImageKey(item.image);
+    const nameKey = normalizeNameKey(item.name);
+    const skuKey = item.sku.toLowerCase();
+    if (!imgKey || !nameKey) return false;
+    if (seenImages.has(imgKey) || seenNames.has(nameKey) || seenSkus.has(skuKey)) {
+      return false;
+    }
+    seenImages.add(imgKey);
+    seenNames.add(nameKey);
+    seenSkus.add(skuKey);
+    picked.push(item);
+    return true;
+  };
+
+  // 1. Pick one distinct product per configured category in priority order
+  const orderedCategories = Array.isArray(catData)
+    ? [...catData].sort(
+        (a, b) =>
+          getCategoryScore(a.name || a.title || "") -
+          getCategoryScore(b.name || b.title || "")
+      )
+    : [];
+
+  for (const cat of orderedCategories) {
+    if (picked.length >= 10) break;
+    const catName = cat.name || cat.title || "";
+    const catId = cat.id || cat._id || "";
+    const catKey = catName.toLowerCase().trim();
+    if (catKey && seenCategories.has(catKey)) continue;
+
+    const matching = sortedActive.filter(
+      (p: any) =>
+        (p.category && p.category.toLowerCase().trim() === catKey) ||
+        (p.categoryId && String(p.categoryId) === String(catId))
+    );
+
+    for (const candidate of matching) {
+      if (tryPick(candidate, catName || candidate.category)) {
+        if (catKey) seenCategories.add(catKey);
+        if (candidate.category) {
+          seenCategories.add(candidate.category.toLowerCase().trim());
+        }
+        break;
+      }
+    }
+  }
+
+  // 2. Pick one distinct product from any remaining active product categories
+  const remainingCategories = Array.from(
+    new Set(sortedActive.map((p: any) => (p.category || "Bath Fittings").trim()))
+  ).sort((a, b) => getCategoryScore(a) - getCategoryScore(b));
+
+  for (const catName of remainingCategories) {
+    if (picked.length >= 10) break;
+    const catKey = catName.toLowerCase().trim();
+    if (seenCategories.has(catKey)) continue;
+
+    const matching = sortedActive.filter(
+      (p: any) => (p.category || "Bath Fittings").toLowerCase().trim() === catKey
+    );
+    for (const candidate of matching) {
+      if (tryPick(candidate, catName)) {
+        seenCategories.add(catKey);
+        break;
+      }
+    }
+  }
+
+  // 3. Top up to 8 unique products (still strictly unique SKU, name, and photo)
+  if (picked.length < 8) {
+    for (const candidate of sortedActive) {
+      if (picked.length >= 8) break;
+      tryPick(candidate, candidate.category || "Bath Fittings");
+    }
+  }
+
+  return picked;
 }
 
 export default function BestSellerCategoriesSection({
@@ -412,19 +527,12 @@ export default function BestSellerCategoriesSection({
   }, [initialProducts, initialCategories, data?.collectionId, data?.collectionName]);
 
   const validPropsProducts: ProductItem[] = Array.isArray(data?.products)
-    ? data.products
-        .filter((p: any) => Boolean(p.image && p.name))
-        .map((p: any, idx: number) => ({
-          id: idx,
-          name: p.name,
-          category: p.category || (p as any).categoryDisplay || "Best Seller",
-          price:
-            typeof p.price === "number"
-              ? `₹${p.price.toLocaleString("en-IN")}`
-              : String(p.price || "₹1,490"),
-          sku: p.sku || p.skuCode || p.code || p.article || `RN-${idx}`,
-          image: p.image,
-        }))
+    ? deduplicateProductItems(
+        data.products
+          .filter((p: any) => Boolean(p.image && p.name))
+          .map((p: any, idx: number) => toProductItem(p, idx, p.category || p.categoryDisplay || "Best Seller")),
+        10
+      )
     : [];
 
   const productsList =
@@ -438,10 +546,8 @@ export default function BestSellerCategoriesSection({
       ? dbProducts
       : [];
 
-  const productsSequence = productsList.length > 0 ? [
-    ...productsList,
-    ...productsList.map((p, i) => ({ ...p, id: (p.id || i) + productsList.length })),
-  ] : [];
+  // Render each unique product strictly once (no duplicated carousel clone)
+  const productsSequence = productsList;
 
   const sectionTitle =
     data?.title &&
@@ -481,11 +587,13 @@ export default function BestSellerCategoriesSection({
 
   const slideTo = useCallback(
     (index: number) => {
-      const targetIndex = Math.max(0, index);
+      const total = productsList.length;
+      if (total === 0) return;
+      const targetIndex = ((index % total) + total) % total;
       setVirtualIndex(targetIndex);
 
       if (isMobile()) {
-        const cardEl = cardRefs.current[targetIndex % (productsList.length || 1)];
+        const cardEl = cardRefs.current[targetIndex];
         if (cardEl && rightContainerRef.current) {
           const scrollTarget = cardEl.offsetLeft - (window.innerWidth < 640 ? 16 : 24);
           rightContainerRef.current.scrollTo({
@@ -505,13 +613,6 @@ export default function BestSellerCategoriesSection({
         duration: 0.75,
         ease: "power3.out",
         overwrite: "auto",
-        onComplete: () => {
-          if (targetIndex >= productsList.length) {
-            const resetIdx = targetIndex % productsList.length;
-            setVirtualIndex(resetIdx);
-            gsap.set(sliderTrackRef.current, { x: -(resetIdx * STEP) });
-          }
-        },
       });
     },
     [isMobile, productsList.length]
@@ -522,7 +623,7 @@ export default function BestSellerCategoriesSection({
   }, [slideTo, virtualIndex]);
 
   const handlePrev = useCallback(() => {
-    slideTo(Math.max(0, virtualIndex - 1));
+    slideTo(virtualIndex - 1);
   }, [slideTo, virtualIndex]);
 
   const handleMobileScroll = () => {
@@ -562,7 +663,7 @@ export default function BestSellerCategoriesSection({
     if (dragDistanceRef.current < -threshold) {
       slideTo(virtualIndex + 1);
     } else if (dragDistanceRef.current > threshold) {
-      slideTo(Math.max(0, virtualIndex - 1));
+      slideTo(virtualIndex - 1);
     } else {
       // Snap back smoothly
       slideTo(virtualIndex);
@@ -896,12 +997,7 @@ export default function BestSellerCategoriesSection({
                 isPaused={isDragging}
                 duration={4500}
                 onComplete={handleNext}
-                onClick={() => {
-                  const currentGroup = Math.floor(
-                    virtualIndex / productsList.length
-                  );
-                  slideTo(currentGroup * productsList.length + i);
-                }}
+                onClick={() => slideTo(i)}
                 label={`Show product ${i + 1}: ${cat.name}`}
               />
             ))}

@@ -30,9 +30,9 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
 
   const defaultCards = [
     {
-      title: "Become a Dealer | Distributor",
+      title: "Become a Dealer",
       description: "Join our pan-India network and partner with India's trusted bath fittings manufacturer.",
-      cta: "Join Our Network",
+      cta: "Apply Now",
       href: "/business-user-registration",
       image: "/uploads/support/store-locator.webp",
       overlay: "linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.58) 28%, rgba(0,0,0,0.14) 60%, rgba(0,0,0,0.06) 100%)",
@@ -56,13 +56,17 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
         c.href === "/store-locator" ||
         c.cta?.toLowerCase().includes("store");
 
-      const rawTitle = isStoreLocator ? "Become a Dealer | Distributor" : String(c.title || "");
-      const title = rawTitle.replace(/Become\s+a\s+Dealer\s*\/\s*Distributor/i, "Become a Dealer | Distributor");
-      const description = isStoreLocator
+      const isDealerCard =
+        isStoreLocator ||
+        /dealer|distributor|channel\s*partner/i.test(String(c.title || "")) ||
+        c.href === "/business-user-registration";
+
+      const title = isDealerCard ? "Become a Dealer" : String(c.title || "");
+      const description = isDealerCard
         ? "Join our pan-India network and partner with India's trusted bath fittings manufacturer."
         : c.description;
-      const cta = isStoreLocator ? "Join Our Network" : c.cta;
-      const href = isStoreLocator
+      const cta = isDealerCard ? "Apply Now" : c.cta;
+      const href = isDealerCard
         ? "/business-user-registration"
         : c.href && c.href !== "#" && c.href !== "/store-locator"
         ? c.href

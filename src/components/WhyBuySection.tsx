@@ -31,9 +31,9 @@ const TRUST_ITEMS: TrustItem[] = [
     href: "/terms-conditions",
   },
   {
-    title: "Direct From the Manufacturer",
+    title: "Trusted Pan-India Network",
     description:
-      "No distributor markups — buy straight from RN Valves & Faucets for genuine products at better pricing.",
+      "Available across India through our 5,000+ authorized dealers and distributors — backed by 26+ years of ISO-certified manufacturing.",
     linkLabel: "→ Our Story",
     href: "/about-us",
   },
@@ -65,7 +65,11 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
   const columnsRef = useRef<HTMLDivElement>(null);
   const isVisible = data?.visible !== false;
 
-  const headingText = data?.heading || "Why Buy from RN Valves & Faucets Directly";
+  const rawHeading = String(data?.heading || "").trim();
+  const headingText =
+    !rawHeading || /directly/i.test(rawHeading)
+      ? "Why Choose RN Valves & Faucets"
+      : rawHeading;
   const rawItems =
     data?.items && Array.isArray(data.items) && data.items.length > 0
       ? data.items
@@ -73,8 +77,24 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
   if (!isVisible || rawItems.length === 0) return null;
 
   const itemsList = rawItems.map((item: any) => {
+    const titleStr = String(item.title || "");
+    const descStr = String(item.description || "");
+    const isDirectMarkupItem =
+      /distributor\s*markup|sell\s*direct|buy\s*straight|direct\s*from\s*the\s*manufacturer/i.test(
+        `${titleStr} ${descStr}`
+      );
+    if (isDirectMarkupItem) {
+      return {
+        title: "Trusted Pan-India Network",
+        description:
+          "Available across India through our 5,000+ authorized dealers and distributors — backed by 26+ years of ISO-certified manufacturing.",
+        linkLabel: "→ Our Story",
+        href: "/about-us",
+      };
+    }
+
     const isWarrantyItem =
-      String(item.title || "").toLowerCase().includes("warranty") ||
+      titleStr.toLowerCase().includes("warranty") ||
       String(item.linkLabel || "").toLowerCase().includes("warranty");
     return {
       ...item,
@@ -143,7 +163,7 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
         boxSizing: "border-box",
         overflow: "hidden",
       }}
-      aria-label="Why Buy from RN Valves & Faucets Directly"
+      aria-label="Why Choose RN Valves & Faucets"
     >
       <style>{`
         .why-buy-link {

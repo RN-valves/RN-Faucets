@@ -61,7 +61,7 @@ const POLICY_LINKS: PolicyItem[] = [
     icon: HeartHandshake,
   },
   {
-    name: "Become Our Dealer",
+    name: "Become a Dealer",
     href: "/business-user-registration",
     subtitle: "Register as an authorized partner",
     icon: Briefcase,

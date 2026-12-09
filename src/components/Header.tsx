@@ -14,14 +14,14 @@ import { getAdminAuth, logoutAdmin } from "@/utils/adminStore";
 const USER_MENU_LINKS = [
   "About Us",
   "Our Products",
-  "Become A Channel Partner",
+  "Become a Dealer",
   "Blogs",
   "Contact Us",
 ] as const;
 
 const USER_MENU_ROUTES: Partial<Record<(typeof USER_MENU_LINKS)[number], string>> = {
   "About Us": "/about-us",
-  "Become A Channel Partner": "/business-user-registration",
+  "Become a Dealer": "/business-user-registration",
   "Blogs": "/blogs",
   "Contact Us": "/contact-us",
 };
@@ -1165,7 +1165,7 @@ export default function Header({ data }: HeaderProps) {
                     [
                       { label: "User Login", action: "login" as const },
                       { label: "Join as Personal User", action: "personal" as const },
-                      { label: "Join as Business User", action: "business" as const },
+                      { label: "Become a Dealer", action: "business" as const },
                     ] as const
                   ).map(({ label, action }, index, items) => (
                     <button

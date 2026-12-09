@@ -19,7 +19,7 @@ export const DEFAULT_HEADER_CONFIG = {
   menuLinks: [
     { label: "About Us", href: "/about-us" },
     { label: "Catalogues", href: "/catalogues" },
-    { label: "Become A Channel Partner", href: "/business-user-registration" },
+    { label: "Become a Dealer", href: "/business-user-registration" },
     { label: "Blogs", href: "/blogs" },
     { label: "Contact Us", href: "/contact-us" },
   ],
