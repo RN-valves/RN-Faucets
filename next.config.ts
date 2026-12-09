@@ -131,6 +131,11 @@ const nextConfig: NextConfig = {
         destination: "/terms-conditions",
         statusCode: 301,
       },
+      {
+        source: "/blogs/brass-stainless-steel-or-ptmt-choosing-bathroom-taps-online",
+        destination: "/blogs",
+        statusCode: 301,
+      },
     ];
   },
   async headers() {

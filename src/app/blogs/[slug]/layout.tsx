@@ -25,6 +25,10 @@ export async function generateMetadata({
         title: "Blog Article | RN Valves & Faucets",
         description:
           "Explore bathroom design trends, plumbing tips, and bathware guides from RN Valves & Faucets.",
+        robots: {
+          index: false,
+          follow: false,
+        },
       };
     }
 
