@@ -144,14 +144,14 @@ const nextConfig: NextConfig = {
         source: "/videos/:path*",
         headers: [
           { key: "Accept-Ranges", value: "bytes" },
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable, no-transform" },
         ],
       },
       {
         source: "/Insta-Reels/:path*",
         headers: [
           { key: "Accept-Ranges", value: "bytes" },
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable, no-transform" },
         ],
       },
       {
@@ -193,7 +193,7 @@ const nextConfig: NextConfig = {
       {
         source: "/api/media/:path*",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable, no-transform" },
         ],
       },
       {

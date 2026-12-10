@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { GetObjectCommand } from "@aws-sdk/client-s3";
+import { GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
 import { r2Client, R2_BUCKET } from "@/lib/r2";
 import { sanitizeStorageKey } from "@/lib/security";
 import sharp from "sharp";
@@ -142,7 +142,16 @@ export async function GET(
     headers.set("Content-Type", contentType);
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Accept-Ranges", "bytes");
-    headers.set("Vary", "Range, Accept-Encoding");
+
+    const isVideoStream = contentType.startsWith("video/");
+    if (isVideoStream) {
+      // Prevent reverse-proxy/CDN compression from stripping Content-Length or weakening ETag (which breaks 206 Range streaming)
+      headers.set("Vary", "Range");
+      headers.set("Cache-Control", "public, max-age=31536000, immutable, no-transform");
+    } else {
+      headers.set("Vary", "Accept-Encoding");
+      headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
+    }
 
     if (contentType === "image/svg+xml") {
       headers.set(
@@ -150,8 +159,6 @@ export async function GET(
         "default-src 'none'; style-src 'unsafe-inline'; sandbox"
       );
     }
-
-    headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800");
 
     const isRasterImage =
       contentType === "image/png" ||
@@ -166,9 +173,11 @@ export async function GET(
       (requestedWidth > 0 || hasExplicitQuality);
 
     if (!shouldOptimizeWithSharp && response.ETag) {
-      headers.set("ETag", response.ETag);
+      // Strong ETag (no W/ prefix) is required by RFC 7233 & Cloudflare to allow HTTP 206 byte-range video streaming
+      const strongEtag = response.ETag.replace(/^W\//i, "");
+      headers.set("ETag", strongEtag);
       const ifNoneMatch = req.headers.get("if-none-match");
-      if (ifNoneMatch && (ifNoneMatch === response.ETag || ifNoneMatch === `"${response.ETag}"` || ifNoneMatch === response.ETag.replace(/"/g, ""))) {
+      if (ifNoneMatch && (ifNoneMatch === strongEtag || ifNoneMatch === `"${strongEtag}"` || ifNoneMatch.replace(/^W\//i, "").replace(/"/g, "") === strongEtag.replace(/"/g, ""))) {
         return new Response(null, {
           status: 304,
           headers,
@@ -258,5 +267,55 @@ export async function GET(
     }
     console.error("GET /api/media error:", error);
     return new NextResponse("Media Asset Not Found", { status: 404 });
+  }
+}
+
+export async function HEAD(
+  _req: Request,
+  { params }: { params: Promise<{ key: string[] }> }
+) {
+  try {
+    const { key: keyParts } = await params;
+    const key = sanitizeStorageKey(keyParts.join("/"));
+    if (!key) {
+      return new NextResponse(null, { status: 400 });
+    }
+
+    const head = await r2Client.send(
+      new HeadObjectCommand({
+        Bucket: R2_BUCKET,
+        Key: key,
+      })
+    );
+
+    const lowerKey = key.toLowerCase();
+    let contentType = head.ContentType || "application/octet-stream";
+    if (lowerKey.endsWith(".mp4") || lowerKey.endsWith(".m4v")) contentType = "video/mp4";
+    else if (lowerKey.endsWith(".webm")) contentType = "video/webm";
+    else if (lowerKey.endsWith(".webp")) contentType = "image/webp";
+
+    const headers = new Headers();
+    headers.set("Content-Type", contentType);
+    headers.set("Accept-Ranges", "bytes");
+    headers.set("X-Content-Type-Options", "nosniff");
+    if (head.ContentLength !== undefined) {
+      headers.set("Content-Length", String(head.ContentLength));
+    }
+    if (head.ETag) {
+      headers.set("ETag", head.ETag.replace(/^W\//i, ""));
+    }
+    if (head.LastModified) {
+      headers.set("Last-Modified", head.LastModified.toUTCString());
+    }
+    headers.set(
+      "Cache-Control",
+      contentType.startsWith("video/")
+        ? "public, max-age=31536000, immutable, no-transform"
+        : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+    );
+
+    return new Response(null, { status: 200, headers });
+  } catch {
+    return new NextResponse(null, { status: 404 });
   }
 }

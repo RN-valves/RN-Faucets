@@ -109,8 +109,8 @@ function ProgressRing({
               attachedVid.muted = true;
               attachedVid.play().catch(() => {});
             }
-            // At 7s still completely frozen (e.g. Low Power Mode / broken stream): advance smoothly
-            if (stalledTicks >= 14) {
+            // At 9s still completely frozen (e.g. Low Power Mode / broken stream): advance smoothly
+            if (stalledTicks >= 18) {
               if (active) onComplete();
             }
           } else {
@@ -267,6 +267,7 @@ export default function HomeClient({
   const [homeSetting, setHomeSetting] = useState<any>(initialHomeSetting || null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [visible, setVisible] = useState(true);
+  const [videoPlaying, setVideoPlaying] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const advancingRef = useRef(false);
@@ -381,7 +382,12 @@ export default function HomeClient({
     );
   };
 
-  /* ── Single Safari/MacBook-safe playback controller (no overlapping play() storms) ── */
+  /* ── Reset video visibility on slide switch so crisp poster img always shows while buffering ── */
+  useEffect(() => {
+    setVideoPlaying(false);
+  }, [activeIdx]);
+
+  /* ── Single Safari/MacBook-safe playback controller (no metadata/canplay deadlock) ── */
   useEffect(() => {
     if (!hasMounted || isBot || heroSequence.length === 0) return;
     const item = heroSequence[activeIdx] || heroSequence[0];
@@ -394,7 +400,10 @@ export default function HomeClient({
 
     const safePlay = () => {
       if (cancelled || !vid || !heroInView) return;
-      if (!vid.paused && !vid.ended) return;
+      if (!vid.paused && !vid.ended) {
+        if (vid.readyState >= 2) setVideoPlaying(true);
+        return;
+      }
       vid.muted = true;
       vid.defaultMuted = true;
       vid.playsInline = true;
@@ -404,16 +413,21 @@ export default function HomeClient({
 
       const p = vid.play();
       if (p !== undefined) {
-        p.catch(() => {
+        p.then(() => {
+          if (!cancelled && vid.readyState >= 2) {
+            setVideoPlaying(true);
+          }
+        }).catch(() => {
           // Ignore Safari AbortError / Low Power Mode autoplay block; watchdog will recover cleanly
         });
       }
     };
 
     if (isVideoSlide(item) && heroInView) {
-      if (vid.readyState >= 2) {
-        safePlay();
-      } else {
+      // Trigger play() immediately so browser buffers frames instead of deadlocking at HAVE_METADATA
+      safePlay();
+      if (vid.readyState < 2) {
+        vid.addEventListener("loadeddata", safePlay, { once: true });
         vid.addEventListener("canplay", safePlay, { once: true });
       }
     } else if (!vid.paused) {
@@ -422,6 +436,7 @@ export default function HomeClient({
 
     return () => {
       cancelled = true;
+      vid.removeEventListener("loadeddata", safePlay);
       vid.removeEventListener("canplay", safePlay);
     };
   }, [activeIdx, heroInView, heroSequence, hasMounted, isBot]);
@@ -562,7 +577,7 @@ export default function HomeClient({
                 />
               )}
 
-              {/* Video layer on top that smoothly starts when ready */}
+              {/* Video layer on top — stays transparent until actually playing so poster NEVER gets covered by a black box */}
               {isVid && hasMounted && !isBot && (
                 <video
                   ref={(el) => {
@@ -573,13 +588,16 @@ export default function HomeClient({
                     }
                   }}
                   src={getOptimizedVideoSrc(item.src)}
-                  poster={posterUrl || undefined}
                   autoPlay
                   muted
                   playsInline
-                  preload="metadata"
+                  preload="auto"
                   disablePictureInPicture
                   disableRemotePlayback
+                  onPlaying={() => setVideoPlaying(true)}
+                  onLoadedData={(e) => {
+                    if (!e.currentTarget.paused) setVideoPlaying(true);
+                  }}
                   onEnded={advance}
                   onError={advance}
                   style={{
@@ -590,6 +608,9 @@ export default function HomeClient({
                     objectFit: "cover",
                     objectPosition: "center center",
                     zIndex: 2,
+                    opacity: videoPlaying ? 1 : 0,
+                    transition: "opacity 0.35s ease",
+                    background: "transparent",
                     pointerEvents: "none",
                   }}
                 />

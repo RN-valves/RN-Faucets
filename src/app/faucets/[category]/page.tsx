@@ -5,8 +5,44 @@ import Subcategory from "@/models/Subcategory";
 import Product from "@/models/Product";
 import CategoryClient from "@/components/catalogue/CategoryClient";
 import { getPublicCategoriesCached, getPublicSubcategoriesCached } from "@/lib/catalogueData";
+import { getOrSetCache } from "@/lib/redis";
 
 export const revalidate = 300; // ISR: Pre-render and cache for 5 minutes
+
+const PRODUCT_SELECT_FIELDS =
+  "id code skuCode name image price inMrp inSelling size article colorName category categoryId categoryName categorySlug subcategory subcategoryId subcategoryName subcategorySlug collectionName series slug displayOrder createdAt";
+
+async function resolveCategoryMetaFromCache(category: string) {
+  const [catsCached, subsCached] = await Promise.all([
+    getPublicCategoriesCached(),
+    getPublicSubcategoriesCached(),
+  ]);
+  const categories = Array.isArray(catsCached?.data) ? catsCached.data : [];
+  const subcategories = Array.isArray(subsCached?.data) ? subsCached.data : [];
+  const norm = (category || "").trim().toLowerCase();
+
+  const activeSub =
+    norm && norm !== "all"
+      ? subcategories.find(
+          (s: any) =>
+            String(s.slug || "").toLowerCase() === norm ||
+            String(s.id || "").toLowerCase() === norm ||
+            String(s._id || "").toLowerCase() === norm
+        ) || null
+      : null;
+
+  const activeCat =
+    !activeSub && norm && norm !== "all"
+      ? categories.find(
+          (c: any) =>
+            String(c.slug || "").toLowerCase() === norm ||
+            String(c.id || "").toLowerCase() === norm ||
+            String(c._id || "").toLowerCase() === norm
+        ) || null
+      : null;
+
+  return { categories, subcategories, activeSub, activeCat };
+}
 
 export async function generateMetadata({
   params,
@@ -15,30 +51,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { category } = await params;
   let name = category.charAt(0).toUpperCase() + category.slice(1).replace(/-/g, " ");
-  let description = "Explore our premium faucets, bathroom fittings, and sanitaryware collection at RN Valves & Faucets.";
+  let description =
+    "Explore our premium faucets, bathroom fittings, and sanitaryware collection at RN Valves & Faucets.";
   let imageUrl = "/apple-touch-icon.png?v=4";
 
   try {
-    await connectDB();
-    const sub = await Subcategory.findOne({
-      $or: [{ slug: category }, { id: category }],
-      status: { $ne: "Inactive" },
-    }).lean();
-
-    if (sub) {
-      name = sub.name || name;
-      description = sub.description || description;
-      imageUrl = sub.banner || sub.image || imageUrl;
-    } else {
-      const cat = await Category.findOne({
-        $or: [{ slug: category }, { id: category }],
-        status: { $ne: "Inactive" },
-      }).lean();
-      if (cat) {
-        name = cat.name || name;
-        description = cat.description || description;
-        imageUrl = cat.banner || cat.image || imageUrl;
-      }
+    const { activeSub, activeCat } = await resolveCategoryMetaFromCache(category);
+    if (activeSub) {
+      name = activeSub.name || name;
+      description = activeSub.description || description;
+      imageUrl = activeSub.banner || activeSub.image || imageUrl;
+    } else if (activeCat) {
+      name = activeCat.name || name;
+      description = activeCat.description || description;
+      imageUrl = activeCat.banner || activeCat.image || imageUrl;
     }
   } catch (err) {
     console.error("Failed to generate category metadata:", err);
@@ -74,142 +100,177 @@ export default async function CategoryPage({
   let initialSubcategories: any[] = [];
 
   try {
-    await connectDB();
+    const cacheKey = `rn:catalogue:category-page:v1:${(category || "all").trim().toLowerCase()}`;
+    const { data } = await getOrSetCache(
+      cacheKey,
+      300,
+      async () => {
+        const { categories, subcategories, activeSub, activeCat } =
+          await resolveCategoryMetaFromCache(category);
 
-    // 1. Fetch active subcategory or category
-    let activeSub: any = null;
-    let activeCat: any = null;
+        const resolvedCategoryData = activeSub || activeCat || null;
 
-    if (category && category !== "all") {
-      activeSub = await Subcategory.findOne({
-        $or: [{ slug: category }, { id: category }],
-        status: { $not: /^inactive$/i },
-        isVisibleWebsite: { $ne: false },
-      }).lean();
+        await connectDB();
 
-      if (activeSub) {
-        initialCategoryData = JSON.parse(JSON.stringify(activeSub));
-      } else {
-        activeCat = await Category.findOne({
-          $or: [{ slug: category }, { id: category }],
-          status: { $not: /^inactive$/i },
+        const baseFilter: any = {
+          status: { $nin: ["Inactive", "InActive", "inactive"] },
           isVisibleWebsite: { $ne: false },
-        }).lean();
-        if (activeCat) {
-          initialCategoryData = JSON.parse(JSON.stringify(activeCat));
-        }
-      }
-    }
+          isVisible: { $ne: false },
+        };
 
-    // 2. Fetch products for this category / subcategory
-    let productQuery: any = {
-      status: { $nin: ["Inactive", "InActive", "inactive"] },
-      isVisibleWebsite: { $ne: false },
-      isVisible: { $ne: false },
-    };
+        let prodDocs: any[] = [];
 
-    if (category && category !== "all") {
-      if (activeSub) {
-        const subNameEscaped = (activeSub.name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const subSlugEscaped = (activeSub.slug || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        productQuery.$or = [
-          { subcategory: activeSub.name },
-          { subcategory: activeSub.slug },
-          { subcategoryName: activeSub.name },
-          { subcategoryName: { $regex: `^${subNameEscaped}$`, $options: "i" } },
-          { subcategoryName: { $regex: `^${subSlugEscaped.replace(/-/g, " ")}$`, $options: "i" } },
-          { subcategoryId: String(activeSub.id || activeSub._id) },
-          { subcategorySlug: activeSub.slug },
-          { collectionName: { $regex: `^${subNameEscaped}$`, $options: "i" } },
-          { series: { $regex: `^${subNameEscaped}$`, $options: "i" } },
-        ];
-      } else if (activeCat) {
-        const catNameEscaped = (activeCat.name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const catSlugEscaped = (activeCat.slug || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        productQuery.$or = [
-          { category: activeCat.name },
-          { category: { $regex: `^${catNameEscaped}$`, $options: "i" } },
-          { category: { $regex: `^${catSlugEscaped.replace(/-/g, " ")}$`, $options: "i" } },
-          { categorySlug: activeCat.slug },
-          { categoryId: String(activeCat.id || activeCat._id) },
-          { categoryName: activeCat.name },
-        ];
-      } else {
-        // Check if this slug belongs to an explicitly Inactive or Hidden subcategory/category
-        const [inactiveSub, inactiveCat] = await Promise.all([
-          Subcategory.findOne({ $or: [{ slug: category }, { id: category }] }).select("_id").lean(),
-          Category.findOne({ $or: [{ slug: category }, { id: category }] }).select("_id").lean(),
-        ]);
+        if (!category || category === "all") {
+          prodDocs = await Product.find(baseFilter)
+            .select(PRODUCT_SELECT_FIELDS)
+            .sort({ displayOrder: 1, createdAt: -1 })
+            .limit(600)
+            .lean();
+        } else if (activeSub) {
+          // Fast indexed query first (uses subcategoryId / subcategoryName indexes)
+          const indexedOr: any[] = [];
+          if (activeSub.id) indexedOr.push({ subcategoryId: String(activeSub.id) });
+          if (activeSub._id) indexedOr.push({ subcategoryId: String(activeSub._id) });
+          if (activeSub.name) indexedOr.push({ subcategoryName: activeSub.name });
 
-        if (inactiveSub || inactiveCat) {
-          productQuery._id = { $exists: false }; // Force 0 products for deactivated subcategory/category
-        } else {
-          // Fallback for unknown slug: strictly match against the slug instead of returning all 7,398 products
-          const rawEscaped = category.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          const normEscaped = category.replace(/-/g, " ").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          productQuery.$or = [
-            { subcategorySlug: category },
-            { categorySlug: category },
-            { subcategoryId: category },
-            { categoryId: category },
-            { subcategoryName: { $regex: `^${normEscaped}$`, $options: "i" } },
-            { category: { $regex: `^${normEscaped}$`, $options: "i" } },
-            { subcategoryName: { $regex: `^${rawEscaped}$`, $options: "i" } },
-          ];
-        }
-      }
-    }
-
-    const [prodDocs, catsCached, subsCached] = await Promise.all([
-      Product.find(productQuery)
-        .select(
-          "id code skuCode name image price inMrp inSelling size article colorName category categoryId categoryName categorySlug subcategory subcategoryId subcategoryName subcategorySlug collectionName series slug displayOrder createdAt"
-        )
-        .sort({ displayOrder: 1, createdAt: -1 })
-        .limit(600)
-        .lean(),
-      getPublicCategoriesCached(),
-      getPublicSubcategoriesCached(),
-    ]);
-
-    if (Array.isArray(prodDocs)) {
-      initialProducts = prodDocs.map((doc: any) => ({
-        ...doc,
-        _id: doc._id ? String(doc._id) : undefined,
-        createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : undefined,
-      }));
-    }
-    if (Array.isArray(catsCached?.data)) {
-      initialCategories = catsCached.data;
-    }
-    if (Array.isArray(subsCached?.data)) {
-      const parentCatId = activeSub?.categoryId || activeCat?.id || "";
-      const parentCatName = (
-        activeSub?.categoryName ||
-        activeCat?.name ||
-        initialProducts[0]?.category ||
-        ""
-      )
-        .toString()
-        .toLowerCase()
-        .trim();
-
-      if (parentCatId || parentCatName) {
-        const filteredSubs = subsCached.data.filter((s: any) => {
-          if (parentCatId && String(s.categoryId) === String(parentCatId)) return true;
-          if (
-            parentCatName &&
-            s.categoryName &&
-            String(s.categoryName).toLowerCase().trim() === parentCatName
-          ) {
-            return true;
+          if (indexedOr.length > 0) {
+            prodDocs = await Product.find({ ...baseFilter, $or: indexedOr })
+              .select(PRODUCT_SELECT_FIELDS)
+              .sort({ displayOrder: 1, createdAt: -1 })
+              .limit(600)
+              .lean();
           }
-          return false;
-        });
-        initialSubcategories = filteredSubs.length > 0 ? filteredSubs : subsCached.data;
-      } else {
-        initialSubcategories = subsCached.data;
-      }
+
+          if (prodDocs.length === 0) {
+            const subNameEscaped = (activeSub.name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const subSlugEscaped = (activeSub.slug || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            prodDocs = await Product.find({
+              ...baseFilter,
+              $or: [
+                { subcategory: activeSub.name },
+                { subcategory: activeSub.slug },
+                { subcategoryName: { $regex: `^${subNameEscaped}$`, $options: "i" } },
+                { subcategoryName: { $regex: `^${subSlugEscaped.replace(/-/g, " ")}$`, $options: "i" } },
+                { subcategorySlug: activeSub.slug },
+                { collectionName: { $regex: `^${subNameEscaped}$`, $options: "i" } },
+                { series: { $regex: `^${subNameEscaped}$`, $options: "i" } },
+              ],
+            })
+              .select(PRODUCT_SELECT_FIELDS)
+              .sort({ displayOrder: 1, createdAt: -1 })
+              .limit(600)
+              .lean();
+          }
+        } else if (activeCat) {
+          // Fast indexed query first (uses { category: 1, isVisibleWebsite: 1, status: 1 } compound index!)
+          prodDocs = await Product.find({
+            ...baseFilter,
+            category: activeCat.name,
+          })
+            .select(PRODUCT_SELECT_FIELDS)
+            .sort({ displayOrder: 1, createdAt: -1 })
+            .limit(600)
+            .lean();
+
+          if (prodDocs.length === 0) {
+            const catNameEscaped = (activeCat.name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const catSlugEscaped = (activeCat.slug || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            prodDocs = await Product.find({
+              ...baseFilter,
+              $or: [
+                { category: { $regex: `^${catNameEscaped}$`, $options: "i" } },
+                { category: { $regex: `^${catSlugEscaped.replace(/-/g, " ")}$`, $options: "i" } },
+                { categorySlug: activeCat.slug },
+                { categoryId: String(activeCat.id || activeCat._id) },
+                { categoryName: activeCat.name },
+              ],
+            })
+              .select(PRODUCT_SELECT_FIELDS)
+              .sort({ displayOrder: 1, createdAt: -1 })
+              .limit(600)
+              .lean();
+          }
+        } else {
+          // Check if this slug belongs to an explicitly Inactive or Hidden subcategory/category
+          const [inactiveSub, inactiveCat] = await Promise.all([
+            Subcategory.findOne({ $or: [{ slug: category }, { id: category }] }).select("_id").lean(),
+            Category.findOne({ $or: [{ slug: category }, { id: category }] }).select("_id").lean(),
+          ]);
+
+          if (!inactiveSub && !inactiveCat) {
+            const rawEscaped = category.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const normEscaped = category.replace(/-/g, " ").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            prodDocs = await Product.find({
+              ...baseFilter,
+              $or: [
+                { subcategorySlug: category },
+                { categorySlug: category },
+                { subcategoryId: category },
+                { categoryId: category },
+                { subcategoryName: { $regex: `^${normEscaped}$`, $options: "i" } },
+                { category: { $regex: `^${normEscaped}$`, $options: "i" } },
+                { subcategoryName: { $regex: `^${rawEscaped}$`, $options: "i" } },
+              ],
+            })
+              .select(PRODUCT_SELECT_FIELDS)
+              .sort({ displayOrder: 1, createdAt: -1 })
+              .limit(600)
+              .lean();
+          }
+        }
+
+        const serializedProducts = Array.isArray(prodDocs)
+          ? prodDocs.map((doc: any) => ({
+              ...doc,
+              _id: doc._id ? String(doc._id) : undefined,
+              createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : undefined,
+            }))
+          : [];
+
+        const parentCatId = activeSub?.categoryId || activeCat?.id || "";
+        const parentCatName = (
+          activeSub?.categoryName ||
+          activeCat?.name ||
+          serializedProducts[0]?.category ||
+          ""
+        )
+          .toString()
+          .toLowerCase()
+          .trim();
+
+        let resolvedSubcategories = subcategories;
+        if (parentCatId || parentCatName) {
+          const filteredSubs = subcategories.filter((s: any) => {
+            if (parentCatId && String(s.categoryId) === String(parentCatId)) return true;
+            if (
+              parentCatName &&
+              s.categoryName &&
+              String(s.categoryName).toLowerCase().trim() === parentCatName
+            ) {
+              return true;
+            }
+            return false;
+          });
+          resolvedSubcategories = filteredSubs.length > 0 ? filteredSubs : subcategories;
+        }
+
+        return {
+          initialCategoryData: resolvedCategoryData
+            ? JSON.parse(JSON.stringify(resolvedCategoryData))
+            : null,
+          initialProducts: serializedProducts,
+          initialCategories: categories,
+          initialSubcategories: resolvedSubcategories,
+        };
+      },
+      120
+    );
+
+    if (data) {
+      initialCategoryData = data.initialCategoryData;
+      initialProducts = data.initialProducts;
+      initialCategories = data.initialCategories;
+      initialSubcategories = data.initialSubcategories;
     }
   } catch (err) {
     console.error("SSR CategoryPage error:", err);
