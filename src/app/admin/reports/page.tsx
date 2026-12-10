@@ -1,37 +1,25 @@
 "use client";
 
-import { useEffect, useState, useTransition, Suspense } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import AdminHeader from "@/components/admin/AdminHeader";
 import { useAdminTheme } from "@/app/admin/layout";
-import AdminButton from "@/components/admin/ui/AdminButton";
-import AdminTabs from "@/components/admin/ui/AdminTabs";
-import AdminCard from "@/components/admin/ui/AdminCard";
-import AdminStatusBadge from "@/components/admin/ui/AdminStatusBadge";
-import AdminDataTable, { Column } from "@/components/admin/ui/AdminDataTable";
 import AdminShimmer from "@/components/admin/ui/AdminShimmer";
 import {
   FileSpreadsheet,
-  RefreshCw,
-  History,
-  TrendingUp,
-  Package,
-  Search,
-  Calendar,
+  FileText,
   Filter,
   RotateCcw,
-  Check,
+  Search,
   ChevronLeft,
   ChevronRight,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  X,
+  Check,
+  ChevronDown,
   Eye,
-  DollarSign,
-  Phone,
-  MapPin,
-  ExternalLink,
-  Layers,
-  Clock,
-  User,
-  ShieldCheck,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 
@@ -50,7 +38,7 @@ interface OrderReportItem {
   customerName: string;
   customerPhone: string;
   customerEmail?: string;
-  shippingAddress: {
+  shippingAddress?: {
     firstName?: string;
     phone?: string;
     email?: string;
@@ -74,9 +62,9 @@ interface OrderReportItem {
   discountCode?: string;
   discountAmount?: number;
   shippingAmount?: number;
-  paymentMethod: string;
-  paymentStatus: string;
-  status: string;
+  paymentMethod?: string;
+  paymentStatus?: string;
+  status?: string;
   courierPartner?: string;
   trackingNumber?: string;
   trackingUrl?: string;
@@ -85,111 +73,15 @@ interface OrderReportItem {
     trackingNumber?: string;
     trackingUrl?: string;
   };
+  deliveredAt?: string;
+  updatedAt?: string;
   orderDate?: string;
   createdAt: string;
 }
 
-interface ProductReportItem {
-  _id?: string;
-  id: string;
-  category: string;
-  categoryId?: string;
-  subcategory?: string;
-  subcategoryId?: string;
-  subcategoryName?: string;
-  contentId?: string;
-  content_id?: string;
-  brand?: string;
-  material?: string;
-  colorName?: string;
-  color_name?: string;
-  name: string;
-  article?: string;
-  skuCode?: string;
-  sku_code?: string;
-  code?: string;
-  size?: string;
-  hsn?: string;
-  image?: string;
-  title?: string;
-  keywords?: string;
-  description?: string;
-  searchKeywords?: string;
-  search_keywords?: string;
-  isVisibleWebsite?: boolean | number;
-  is_visible_website?: boolean | number;
-  isVisibleApi?: boolean | number;
-  is_visible_api?: boolean | number;
-  newArrival?: boolean | number;
-  new_arrival?: boolean | number;
-  isFeatured?: boolean | number;
-  is_featured?: boolean | number;
-  saleType?: string;
-  sale_type?: string;
-  inMrp?: number;
-  in_mrp?: number;
-  inSelling?: number;
-  in_selling?: number;
-  inV1Mrp?: number;
-  in_v1_mrp?: number;
-  othMrp?: number;
-  oth_mrp?: number;
-  othSelling?: number;
-  oth_selling?: number;
-  othV1Mrp?: number;
-  oth_v1_mrp?: number;
-  colorGroupId?: string;
-  color_group_id?: string;
-  productComboId?: string;
-  product_combo_id?: string;
-  productSizeId?: string;
-  product_size_id?: string;
-  ctnPcs?: number;
-  ctn_pcs?: number;
-  midCtnPcs?: number;
-  mid_ctn_pcs?: number;
-  innerPcs?: number;
-  inner_pcs?: number;
-  stockPcs?: number;
-  stock_pcs?: number;
-  stock?: number;
-  onlyProductWtGm?: number;
-  only_product_wt_gm?: number;
-  productLength?: number;
-  product_length?: number;
-  productBreadth?: number;
-  product_breadth?: number;
-  productHeight?: number;
-  product_height?: number;
-  productLbhWeightGm?: number;
-  product_lbh_weight_gm?: number;
-  midCtnLbhWeightKg?: number;
-  mid_ctn_lbh_weight_kg?: number;
-  residentialWarranty?: number;
-  residential_warranty?: number;
-  commercialWarranty?: number;
-  commercial_warranty?: number;
-  amazonLink?: string;
-  amazon_link?: string;
-  flipkartLink?: string;
-  flipkart_link?: string;
-  shortDescription?: string;
-  short_description?: string;
-  videoUrl?: string;
-  video_url?: string;
-  isFullTurn?: boolean | number;
-  is_full_turn?: boolean | number;
-  fullTurnCode?: string;
-  full_turn_code?: string;
-  masterCtnLbhWeightKg?: number;
-  master_ctn_lbh_weight_kg?: number;
-  status: string;
-  price?: number;
-}
-
 interface RemarkLogItem {
   _id?: string;
-  id: string;
+  id?: string;
   legacyId?: number;
   customerName: string;
   customerMobile: string;
@@ -200,9 +92,303 @@ interface RemarkLogItem {
   createdAt: string;
 }
 
+function formatLaravelOrderDate(dateStr?: string): string {
+  if (!dateStr) return "-";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value || "";
+  return `${get("day")}-${get("month")}-${get("year")} ${get("hour")}:${get("minute")} ${get("dayPeriod").toUpperCase()}`;
+}
+
+function formatPowerGridDate(dateStr?: string): string {
+  if (!dateStr) return "-";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value || "";
+  return `${get("day")} ${get("month")} ${get("year")}, ${get("hour")}:${get("minute")}:${get("second")}`;
+}
+
+// ── Reusable Select2-Style Multi-Select Component (Matching Laravel classic Select2) ──
+function MultiSelectBox({
+  label,
+  options,
+  selected,
+  onChange,
+  placeholder = "Select options...",
+  includeAllOption = false,
+  isDark,
+}: {
+  label?: string;
+  options: { value: string; label: string }[];
+  selected: string[];
+  onChange: (vals: string[]) => void;
+  placeholder?: string;
+  includeAllOption?: boolean;
+  isDark: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [filterText, setFilterText] = useState("");
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
+
+  const border = isDark ? "#30363D" : "#CED4DA";
+  const bg = isDark ? "#161B22" : "#FFFFFF";
+  const textMain = isDark ? "#F0F6FC" : "#212529";
+  const textMuted = isDark ? "#8B949E" : "#6C757D";
+  const chipBg = isDark ? "#21262D" : "#E9ECEF";
+  const hoverBg = isDark ? "#21262D" : "#F1F5F9";
+
+  const toggleVal = (val: string) => {
+    if (val === "all") {
+      onChange(selected.includes("all") ? [] : ["all"]);
+      return;
+    }
+    const withoutAll = selected.filter((v) => v !== "all");
+    if (withoutAll.includes(val)) {
+      onChange(withoutAll.filter((v) => v !== val));
+    } else {
+      onChange([...withoutAll, val]);
+    }
+  };
+
+  const filteredOpts = options.filter((o) =>
+    o.label.toLowerCase().includes(filterText.trim().toLowerCase())
+  );
+
+  const labelFor = (val: string) => {
+    if (val === "all") return "All";
+    return options.find((o) => o.value === val)?.label || val;
+  };
+
+  return (
+    <div ref={containerRef} style={{ position: "relative", width: "100%" }}>
+      {label && (
+        <label
+          style={{
+            display: "block",
+            fontSize: "12.5px",
+            fontWeight: 600,
+            color: textMain,
+            marginBottom: "6px",
+          }}
+        >
+          {label}
+        </label>
+      )}
+      <div
+        onClick={() => setOpen((p) => !p)}
+        style={{
+          minHeight: "38px",
+          padding: "4px 28px 4px 8px",
+          borderRadius: "4px",
+          border: `1px solid ${open ? "#0EA5E9" : border}`,
+          background: bg,
+          color: textMain,
+          cursor: "pointer",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: "4px",
+          position: "relative",
+          boxSizing: "border-box",
+        }}
+      >
+        {selected.length === 0 ? (
+          <span style={{ fontSize: "13px", color: textMuted, padding: "2px 4px" }}>
+            {placeholder}
+          </span>
+        ) : (
+          selected.map((val) => (
+            <span
+              key={val}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+                background: chipBg,
+                border: `1px solid ${border}`,
+                borderRadius: "3px",
+                padding: "1px 6px",
+                fontSize: "12px",
+                fontWeight: 600,
+                color: textMain,
+              }}
+            >
+              <span>{labelFor(val)}</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChange(selected.filter((v) => v !== val));
+                }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  color: textMuted,
+                  display: "inline-flex",
+                  alignItems: "center",
+                }}
+                aria-label={`Remove ${labelFor(val)}`}
+              >
+                <X size={11} />
+              </button>
+            </span>
+          ))
+        )}
+        <ChevronDown
+          size={14}
+          style={{
+            position: "absolute",
+            right: "8px",
+            top: "50%",
+            transform: open ? "translateY(-50%) rotate(180deg)" : "translateY(-50%)",
+            color: textMuted,
+            transition: "transform 0.15s ease",
+          }}
+        />
+      </div>
+
+      {open && (
+        <div
+          style={{
+            position: "absolute",
+            top: "calc(100% + 4px)",
+            left: 0,
+            right: 0,
+            zIndex: 50,
+            background: bg,
+            border: `1px solid ${border}`,
+            borderRadius: "4px",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.14)",
+            maxHeight: "240px",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+          }}
+        >
+          <div style={{ padding: "6px", borderBottom: `1px solid ${border}` }}>
+            <input
+              type="text"
+              value={filterText}
+              onChange={(e) => setFilterText(e.target.value)}
+              placeholder="Search..."
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: "100%",
+                height: "30px",
+                padding: "0 8px",
+                fontSize: "12.5px",
+                borderRadius: "3px",
+                border: `1px solid ${border}`,
+                background: isDark ? "#0D1117" : "#F8FAFC",
+                color: textMain,
+                outline: "none",
+                boxSizing: "border-box",
+              }}
+            />
+          </div>
+          <div style={{ overflowY: "auto", maxHeight: "196px" }}>
+            {includeAllOption && (
+              <div
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleVal("all");
+                }}
+                style={{
+                  padding: "7px 10px",
+                  fontSize: "12.5px",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  background: selected.includes("all") ? hoverBg : "transparent",
+                  fontWeight: selected.includes("all") ? 700 : 500,
+                  color: textMain,
+                  borderBottom: `1px solid ${border}`,
+                }}
+              >
+                <span>All</span>
+                {selected.includes("all") && <Check size={13} color="#0EA5E9" />}
+              </div>
+            )}
+            {filteredOpts.length === 0 ? (
+              <div style={{ padding: "10px", fontSize: "12px", color: textMuted, textAlign: "center" }}>
+                No options found
+              </div>
+            ) : (
+              filteredOpts.map((opt) => {
+                const isSel = selected.includes(opt.value);
+                return (
+                  <div
+                    key={opt.value}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleVal(opt.value);
+                    }}
+                    style={{
+                      padding: "7px 10px",
+                      fontSize: "12.5px",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      background: isSel ? hoverBg : "transparent",
+                      fontWeight: isSel ? 700 : 400,
+                      color: textMain,
+                    }}
+                  >
+                    <span>{opt.label}</span>
+                    {isSel && <Check size={13} color="#0EA5E9" />}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminReportsPageWrapper() {
   return (
-    <Suspense fallback={<div style={{ padding: "40px" }}><AdminShimmer height={300} /></div>}>
+    <Suspense
+      fallback={
+        <div style={{ padding: "40px" }}>
+          <AdminShimmer height={300} />
+        </div>
+      }
+    >
       <AdminReportsContent />
     </Suspense>
   );
@@ -214,16 +400,18 @@ function AdminReportsContent() {
   const { theme, toggleTheme } = useAdminTheme();
   const isDark = theme === "dark";
 
-  // Active Tab: remarks | orders | products (supports aliases)
-  const tabParam = searchParams.get("tab")?.toLowerCase() || searchParams.get("type")?.toLowerCase() || "orders";
-  const activeTab: "orders" | "products" | "remarks" =
+  // Active Tab: remarks | orders | products
+  const tabParam =
+    searchParams.get("tab")?.toLowerCase() ||
+    searchParams.get("type")?.toLowerCase() ||
+    "remarks";
+  const activeTab: "remarks" | "orders" | "products" =
     tabParam === "sales" || tabParam === "orders"
       ? "orders"
       : tabParam === "inventory" || tabParam === "products"
       ? "products"
       : "remarks";
 
-  // Global metrics summary
   const [globalSummary, setGlobalSummary] = useState<GlobalSummary>({
     totalOrders: 0,
     totalProducts: 0,
@@ -234,18 +422,38 @@ function AdminReportsContent() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [perPage, setPerPage] = useState(25);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
 
-  // Common Search & Date filter state
+  // Common Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
-  // Tab 1 (Orders) specific state
+  // ── Remark Logs (Laravel PowerGrid) State ──
+  const [remarkLogs, setRemarkLogs] = useState<RemarkLogItem[]>([]);
+  const [selectedAdmin, setSelectedAdmin] = useState("All");
+  const [selectedRemark, setSelectedRemark] = useState("All");
+  const [distinctRemarks, setDistinctRemarks] = useState<string[]>([]);
+  const [distinctAdmins, setDistinctAdmins] = useState<string[]>([]);
+  const [checkedIds, setCheckedIds] = useState<string[]>([]);
+
+  // Per-Column PowerGrid Inline Filters
+  const [colId, setColId] = useState("");
+  const [colDate, setColDate] = useState("");
+  const [colCustomerName, setColCustomerName] = useState("");
+  const [colCustomerMobile, setColCustomerMobile] = useState("");
+  const [colCallerName, setColCallerName] = useState("");
+  const [colContent, setColContent] = useState("");
+
+  // Sorting State (PowerGrid)
+  const [sortBy, setSortBy] = useState<string>("createdAt");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+
+  // ── Order Report (Laravel order_report.blade.php) State ──
   const [orders, setOrders] = useState<OrderReportItem[]>([]);
-  const [orderStatus, setOrderStatus] = useState("All");
-  const [paymentStatus, setPaymentStatus] = useState("All");
+  const [selectedOrderStatuses, setSelectedOrderStatuses] = useState<string[]>([]);
   const [distinctStatuses, setDistinctStatuses] = useState<string[]>([]);
   const [ordersSummary, setOrdersSummary] = useState({
     totalFilteredOrders: 0,
@@ -255,89 +463,85 @@ function AdminReportsContent() {
   });
   const [selectedOrderModal, setSelectedOrderModal] = useState<OrderReportItem | null>(null);
 
-  // Tab 2 (Products) specific state
-  const [products, setProducts] = useState<ProductReportItem[]>([]);
+  // ── Product Report (Laravel product_report.blade.php) State ──
   const [categories, setCategories] = useState<{ id: string; name: string; slug: string }[]>([]);
-  const [subcategories, setSubcategories] = useState<{ id: string; categoryId: string; name: string }[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedSubcategory, setSelectedSubcategory] = useState("all");
-  const [productStatus, setProductStatus] = useState("All");
+  const [subcategories, setSubcategories] = useState<
+    { id: string; categoryId: string; categoryName?: string; name: string }[]
+  >([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(["all"]);
+  const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
   const [productStock, setProductStock] = useState("all");
+  const [productStatus, setProductStatus] = useState("All");
 
-  // Tab 3 (Remark Logs) specific state
-  const [remarkLogs, setRemarkLogs] = useState<RemarkLogItem[]>([]);
-  const [selectedRemark, setSelectedRemark] = useState("All");
-  const [selectedAdmin, setSelectedAdmin] = useState("All");
-  const [distinctRemarks, setDistinctRemarks] = useState<string[]>([]);
-  const [distinctAdmins, setDistinctAdmins] = useState<string[]>([]);
+  // Theme colors (Classic Laravel Bootstrap / PowerGrid feel, dark-mode safe)
+  const cardBg = isDark ? "#0D1117" : "#FFFFFF";
+  const border = isDark ? "#21262D" : "#DEE2E6";
+  const tableBorder = isDark ? "#2D333B" : "#DEE2E6";
+  const theadBg = isDark ? "#161B22" : "#F8F9FA";
+  const filterRowBg = isDark ? "#0D1117" : "#F1F5F9";
+  const stripeBg = isDark ? "rgba(255,255,255,0.025)" : "#F9FAFB";
+  const textMain = isDark ? "#F0F6FC" : "#212529";
+  const textMuted = isDark ? "#8B949E" : "#6C757D";
+  const inputBg = isDark ? "#161B22" : "#FFFFFF";
+  const inputBorder = isDark ? "#30363D" : "#CED4DA";
 
-  // Tab Change Handler
-  const handleTabChange = (newTab: string) => {
-    const target =
-      newTab === "sales" || newTab === "orders"
-        ? "orders"
-        : newTab === "inventory" || newTab === "products"
-        ? "products"
-        : "remarks";
+  const handleTabChange = (target: "remarks" | "orders" | "products") => {
     setCurrentPage(1);
-    setSearchQuery("");
-    setFromDate("");
-    setToDate("");
+    setCheckedIds([]);
     router.replace(`/admin/reports?tab=${target}`);
   };
 
-  // Quick Date Range Presets
-  const applyDatePreset = (preset: "today" | "7days" | "month" | "30days" | "clear") => {
-    if (preset === "clear") {
-      setFromDate("");
-      setToDate("");
-      return;
-    }
-    const today = new Date();
-    const endStr = today.toISOString().split("T")[0];
-    let start = new Date();
-
-    if (preset === "today") {
-      start = today;
-    } else if (preset === "7days") {
-      start.setDate(today.getDate() - 7);
-    } else if (preset === "month") {
-      start = new Date(today.getFullYear(), today.getMonth(), 1);
-    } else if (preset === "30days") {
-      start.setDate(today.getDate() - 30);
+  // Build query params for current tab
+  const buildParams = (page: number, isExport = false) => {
+    const params = new URLSearchParams();
+    params.set("type", activeTab);
+    if (isExport) {
+      params.set("export", "true");
+    } else {
+      params.set("page", String(page));
+      params.set("limit", String(perPage));
     }
 
-    setFromDate(start.toISOString().split("T")[0]);
-    setToDate(endStr);
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (fromDate) params.set("fromDate", fromDate);
+    if (toDate) params.set("toDate", toDate);
+
+    if (activeTab === "remarks") {
+      if (selectedAdmin !== "All") params.set("adminUser", selectedAdmin);
+      if (selectedRemark !== "All") params.set("remark", selectedRemark);
+      if (colId.trim()) params.set("colId", colId.trim());
+      if (colDate.trim()) params.set("colDate", colDate.trim());
+      if (colCustomerName.trim()) params.set("colCustomerName", colCustomerName.trim());
+      if (colCustomerMobile.trim()) params.set("colCustomerMobile", colCustomerMobile.trim());
+      if (colCallerName.trim()) params.set("colCallerName", colCallerName.trim());
+      if (colContent.trim()) params.set("colContent", colContent.trim());
+      params.set("sortBy", sortBy);
+      params.set("sortDir", sortDir);
+    } else if (activeTab === "orders") {
+      if (selectedOrderStatuses.length > 0) {
+        params.set("status", selectedOrderStatuses.join(","));
+      }
+    } else if (activeTab === "products") {
+      const hasAll = selectedCategories.includes("all") || selectedCategories.length === 0;
+      if (!hasAll) {
+        params.set("categoryId", selectedCategories.join(","));
+      }
+      if (selectedSubcategories.length > 0) {
+        params.set("subcategoryId", selectedSubcategories.join(","));
+      }
+      if (productStock !== "all") params.set("stock", productStock);
+      if (productStatus !== "All") params.set("status", productStatus);
+    }
+
+    return params;
   };
 
-  // Fetch Report Data
-  async function fetchReports(page: number = currentPage) {
+  const fetchReports = async (page: number = currentPage) => {
     setLoading(true);
     try {
-      const params = new URLSearchParams();
-      params.set("type", activeTab);
-      params.set("page", String(page));
-      params.set("limit", "50");
-
-      if (searchQuery.trim()) params.set("q", searchQuery.trim());
-      if (fromDate) params.set("fromDate", fromDate);
-      if (toDate) params.set("toDate", toDate);
-
-      if (activeTab === "orders") {
-        if (orderStatus !== "All") params.set("status", orderStatus);
-        if (paymentStatus !== "All") params.set("paymentStatus", paymentStatus);
-      } else if (activeTab === "products") {
-        if (selectedCategory !== "all") params.set("categoryId", selectedCategory);
-        if (selectedSubcategory !== "all") params.set("subcategoryId", selectedSubcategory);
-        if (productStatus !== "All") params.set("status", productStatus);
-        if (productStock !== "all") params.set("stock", productStock);
-      } else if (activeTab === "remarks") {
-        if (selectedRemark !== "All") params.set("remark", selectedRemark);
-        if (selectedAdmin !== "All") params.set("adminUser", selectedAdmin);
-      }
-
-      const savedToken = typeof window !== "undefined" ? localStorage.getItem("rn_admin_token") : null;
+      const params = buildParams(page, false);
+      const savedToken =
+        typeof window !== "undefined" ? localStorage.getItem("rn_admin_token") : null;
       const headers: Record<string, string> = {};
       if (savedToken) headers["Authorization"] = `Bearer ${savedToken}`;
 
@@ -345,26 +549,27 @@ function AdminReportsContent() {
         credentials: "include",
         headers,
       });
+
       if (res.ok) {
         const data = await res.json();
         if (data.globalSummary) setGlobalSummary(data.globalSummary);
         if (data.pagination) {
-          setTotalPages(data.pagination.totalPages || 1);
+          setTotalPages(Math.max(1, data.pagination.totalPages || 1));
           setTotalCount(data.pagination.totalCount || 0);
         }
 
-        if (activeTab === "orders") {
+        if (activeTab === "remarks") {
+          setRemarkLogs(data.logs || []);
+          setCheckedIds([]);
+          if (data.filterOptions?.remarks) setDistinctRemarks(data.filterOptions.remarks);
+          if (data.filterOptions?.admins) setDistinctAdmins(data.filterOptions.admins);
+        } else if (activeTab === "orders") {
           setOrders(data.orders || []);
           if (data.summary) setOrdersSummary(data.summary);
           if (data.filterOptions?.statuses) setDistinctStatuses(data.filterOptions.statuses);
         } else if (activeTab === "products") {
-          setProducts(data.products || []);
           if (data.categories) setCategories(data.categories);
           if (data.subcategories) setSubcategories(data.subcategories);
-        } else if (activeTab === "remarks") {
-          setRemarkLogs(data.logs || []);
-          if (data.filterOptions?.remarks) setDistinctRemarks(data.filterOptions.remarks);
-          if (data.filterOptions?.admins) setDistinctAdmins(data.filterOptions.admins);
         }
       }
     } catch (err) {
@@ -372,58 +577,128 @@ function AdminReportsContent() {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
-  // Trigger fetch on tab change or page change
+  // Trigger fetch on tab, page, perPage, or sort change
   useEffect(() => {
     fetchReports(currentPage);
-  }, [activeTab, currentPage]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, currentPage, perPage, sortBy, sortDir]);
 
-  // Reset Filters
+  // Debounced auto-filter for PowerGrid inline column filters & search (Remarks tab)
+  const inlineFilterInitRef = useRef(true);
+  useEffect(() => {
+    if (activeTab !== "remarks") return;
+    if (inlineFilterInitRef.current) {
+      inlineFilterInitRef.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      setCurrentPage(1);
+      fetchReports(1);
+    }, 350);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, colId, colDate, colCustomerName, colCustomerMobile, colCallerName, colContent, selectedRemark]);
+
+  const handleSort = (field: string) => {
+    if (sortBy === field) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortBy(field);
+      setSortDir("asc");
+    }
+    setCurrentPage(1);
+  };
+
+  const renderSortIcon = (field: string) => {
+    if (sortBy !== field) return <ArrowUpDown size={12} style={{ opacity: 0.4 }} />;
+    return sortDir === "asc" ? (
+      <ArrowUp size={12} style={{ color: "#0EA5E9" }} />
+    ) : (
+      <ArrowDown size={12} style={{ color: "#0EA5E9" }} />
+    );
+  };
+
   const handleResetFilters = () => {
     setSearchQuery("");
     setFromDate("");
     setToDate("");
-    setOrderStatus("All");
-    setPaymentStatus("All");
-    setSelectedCategory("all");
-    setSelectedSubcategory("all");
-    setProductStatus("All");
-    setProductStock("all");
-    setSelectedRemark("All");
     setSelectedAdmin("All");
+    setSelectedRemark("All");
+    setColId("");
+    setColDate("");
+    setColCustomerName("");
+    setColCustomerMobile("");
+    setColCallerName("");
+    setColContent("");
+    setSelectedOrderStatuses([]);
+    setSelectedCategories(["all"]);
+    setSelectedSubcategories([]);
+    setProductStock("all");
+    setProductStatus("All");
+    setSortBy("createdAt");
+    setSortDir("desc");
     setCurrentPage(1);
-    setTimeout(() => {
-      fetchReports(1);
-    }, 50);
+    setTimeout(() => fetchReports(1), 60);
   };
 
-  // ── Excel Export Generator ──
-  const handleExportExcel = async () => {
+  // Row selection helpers for Remark Logs PowerGrid
+  const getRemarkRowKey = (l: RemarkLogItem, idx: number) =>
+    String(l._id || l.legacyId || l.id || idx);
+
+  const allChecked =
+    remarkLogs.length > 0 &&
+    remarkLogs.every((l, i) => checkedIds.includes(getRemarkRowKey(l, i)));
+
+  const toggleAllRows = () => {
+    if (allChecked) {
+      setCheckedIds([]);
+    } else {
+      setCheckedIds(remarkLogs.map((l, i) => getRemarkRowKey(l, i)));
+    }
+  };
+
+  const toggleSingleRow = (key: string) => {
+    setCheckedIds((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  // ── Export Handler (XLS & CSV matching Laravel PowerGrid, OrderReportExport & ProductExport) ──
+  const handleExport = async (format: "xlsx" | "csv" = "xlsx") => {
     setExporting(true);
     try {
-      const params = new URLSearchParams();
-      params.set("type", activeTab);
-      params.set("export", "true");
+      const workbook = XLSX.utils.book_new();
+      const datePrefix = new Date().toISOString().split("T")[0];
 
-      if (searchQuery.trim()) params.set("q", searchQuery.trim());
-      if (fromDate) params.set("fromDate", fromDate);
-      if (toDate) params.set("toDate", toDate);
-
-      if (activeTab === "orders") {
-        if (orderStatus !== "All") params.set("status", orderStatus);
-        if (paymentStatus !== "All") params.set("paymentStatus", paymentStatus);
-      } else if (activeTab === "products") {
-        if (selectedCategory !== "all") params.set("categoryId", selectedCategory);
-        if (selectedSubcategory !== "all") params.set("subcategoryId", selectedSubcategory);
-        if (productStatus !== "All") params.set("status", productStatus);
-        if (productStock !== "all") params.set("stock", productStock);
-      } else if (activeTab === "remarks") {
-        if (selectedRemark !== "All") params.set("remark", selectedRemark);
-        if (selectedAdmin !== "All") params.set("adminUser", selectedAdmin);
+      // If Remark Logs rows are checked via checkboxes, export selected rows immediately
+      if (activeTab === "remarks" && checkedIds.length > 0) {
+        const selectedLogs = remarkLogs.filter((l, i) =>
+          checkedIds.includes(getRemarkRowKey(l, i))
+        );
+        const rows = selectedLogs.map((l) => ({
+          Id: l.legacyId || l.id || "",
+          "Created at (YYYY-MM-DD)": formatPowerGridDate(l.createdAt),
+          "Customer Name": l.customerName || "",
+          "Customer Mobile": l.customerMobile || "",
+          "Caller Name": l.adminUserName || "",
+          Remark: l.remark || "",
+          Content: l.message || "",
+        }));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(workbook, ws, "Remark Logs");
+        XLSX.writeFile(
+          workbook,
+          `remark-log-export-selected-${datePrefix}.${format}`,
+          { bookType: format }
+        );
+        return;
       }
 
-      const savedToken = typeof window !== "undefined" ? localStorage.getItem("rn_admin_token") : null;
+      const params = buildParams(1, true);
+      const savedToken =
+        typeof window !== "undefined" ? localStorage.getItem("rn_admin_token") : null;
       const headers: Record<string, string> = {};
       if (savedToken) headers["Authorization"] = `Bearer ${savedToken}`;
 
@@ -434,147 +709,137 @@ function AdminReportsContent() {
       if (!res.ok) throw new Error("Export data fetch failed");
       const data = await res.json();
 
-      const workbook = XLSX.utils.book_new();
-      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-
-      if (activeTab === "orders") {
-        // Order Items breakdown matching Laravel's OrderReportExport
-        const rows: any[] = [];
+      if (activeTab === "remarks") {
+        const rawLogs: RemarkLogItem[] = data.logs || [];
+        const rows = rawLogs.map((l) => ({
+          Id: l.legacyId || l.id || "",
+          "Created at (YYYY-MM-DD)": formatPowerGridDate(l.createdAt),
+          "Customer Name": l.customerName || "",
+          "Customer Mobile": l.customerMobile || "",
+          "Caller Name": l.adminUserName || "",
+          Remark: l.remark || "",
+          Content: l.message || "",
+        }));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(workbook, ws, "Remark Logs");
+        XLSX.writeFile(workbook, `remark-log-export-${datePrefix}.${format}`, {
+          bookType: format,
+        });
+      } else if (activeTab === "orders") {
         const rawOrders: OrderReportItem[] = data.orders || [];
-
+        const rows: any[] = [];
         for (const order of rawOrders) {
-          const baseOrderInfo = {
-            "Invoice No": order.id,
-            "Created Date": order.createdAt
-              ? new Date(order.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
-              : "-",
-            "Customer Name": order.customerName,
-            "Mobile": order.customerPhone,
-            "Email": order.customerEmail || "",
-            "State": order.shippingAddress?.state || "",
-            "City": order.shippingAddress?.city || "",
-            "Pincode": order.shippingAddress?.pinCode || "",
-            "Order Amount": order.totalAmount,
+          const base = {
+            ID: order.id,
+            "Created Date": formatLaravelOrderDate(order.createdAt),
+            "Delivered Date": order.deliveredAt
+              ? formatLaravelOrderDate(order.deliveredAt)
+              : order.status?.toLowerCase() === "delivered" && order.updatedAt
+              ? formatLaravelOrderDate(order.updatedAt)
+              : "",
+            Name: order.customerName || "",
+            Mobile: order.customerPhone || "",
+            State: order.shippingAddress?.state || "",
+            City: order.shippingAddress?.city || "",
+            "Total Amount": order.totalAmount || 0,
             "Is Payment": order.paymentStatus === "Paid" ? "Yes" : "No",
-            "Payment Status": order.paymentStatus,
             "Discount Code": order.discountCode || "",
-            "Discount Amount": order.discountAmount || 0,
-            "Order Status": order.status,
-            "Payment Term": order.paymentMethod,
+            Discount: order.discountAmount || 0,
+            Status: order.status || "",
+            "Payment Term": order.paymentMethod || "",
             "Courier Name": order.courierPartner || order.transportDetails?.transportName || "",
             "Tracking Number": order.trackingNumber || order.transportDetails?.trackingNumber || "",
-            "Tracking URL": order.trackingUrl || "",
           };
-
           if (order.items && order.items.length > 0) {
             for (const item of order.items) {
               rows.push({
-                ...baseOrderInfo,
+                ...base,
                 "Product Name": item.name,
                 "SKU Code": item.code || item.productCode || "",
-                "Color": item.color || "",
-                "Size": item.size || "",
-                "Quantity": item.quantity,
+                Quantity: item.quantity,
                 "Product Price": item.price,
-                "Total Item Amount": item.totalAmount || item.price * item.quantity,
               });
             }
           } else {
-            rows.push({
-              ...baseOrderInfo,
-              "Product Name": "-",
-              "SKU Code": "-",
-              "Color": "-",
-              "Size": "-",
-              "Quantity": 1,
-              "Product Price": order.totalAmount,
-              "Total Item Amount": order.totalAmount,
-            });
+            rows.push(base);
           }
         }
-
-        const worksheet = XLSX.utils.json_to_sheet(rows);
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Order Sales Report");
-        XLSX.writeFile(workbook, `RN_Order_Sales_Report_${timestamp}.xlsx`);
+        const ws = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(workbook, ws, "Order Report");
+        XLSX.writeFile(workbook, `${datePrefix}-order-report.${format}`, {
+          bookType: format,
+        });
       } else if (activeTab === "products") {
-        // Product master matching Laravel's exact 51-column ProductExport.php
-        const rawProducts: ProductReportItem[] = data.products || [];
+        const rawProducts: any[] = data.products || [];
         const rows = rawProducts.map((p: any) => ({
-          "id": p.id,
-          "category": p.category || "",
-          "subcategory": p.subcategoryName || p.subcategory || "",
-          "content_id": p.contentId || p.content_id || "",
-          "brand": p.brand || "RN Valves",
-          "material": p.material || "",
-          "color_name": p.colorName || p.color_name || "",
-          "name": p.name,
-          "article": p.article || "",
-          "sku_code": p.skuCode || p.sku_code || p.code || "",
-          "size": p.size || "",
-          "hsn": p.hsn || "",
-          "image": p.image || "",
-          "title": p.title || p.name || "",
-          "keywords": p.keywords || "",
-          "description": p.description || "",
-          "search_keywords": p.searchKeywords || p.search_keywords || "",
-          "is_visible_website": p.isVisibleWebsite !== undefined ? (p.isVisibleWebsite ? 1 : 0) : p.is_visible_website ?? 1,
-          "is_visible_api": p.isVisibleApi !== undefined ? (p.isVisibleApi ? 1 : 0) : p.is_visible_api ?? 1,
-          "new_arrival": p.newArrival ? 1 : (p.new_arrival ? 1 : 0),
-          "is_featured": p.isFeatured ? 1 : (p.is_featured ? 1 : 0),
-          "sale_type": p.saleType || p.sale_type || "",
-          "in_mrp": p.inMrp ?? p.in_mrp ?? p.price ?? 0,
-          "in_selling": p.inSelling ?? p.in_selling ?? p.price ?? 0,
-          "in_v1_mrp": p.inV1Mrp ?? p.in_v1_mrp ?? (p.inMrp ? p.inMrp * 2 : 0),
-          "oth_mrp": p.othMrp ?? p.oth_mrp ?? p.inMrp ?? 0,
-          "oth_selling": p.othSelling ?? p.oth_selling ?? p.inSelling ?? 0,
-          "oth_v1_mrp": p.othV1Mrp ?? p.oth_v1_mrp ?? p.inV1Mrp ?? 0,
-          "color_group_id": p.colorGroupId || p.color_group_id || "",
-          "product_combo_id": p.productComboId || p.product_combo_id || "",
-          "product_size_id": p.productSizeId || p.product_size_id || "",
-          "ctn_pcs": p.ctnPcs ?? p.ctn_pcs ?? 0,
-          "mid_ctn_pcs": p.midCtnPcs ?? p.mid_ctn_pcs ?? 0,
-          "inner_pcs": p.innerPcs ?? p.inner_pcs ?? 0,
-          "stock_pcs": p.stockPcs ?? p.stock_pcs ?? p.stock ?? 0,
-          "only_product_wt_gm": p.onlyProductWtGm ?? p.only_product_wt_gm ?? 0,
-          "product_length": p.productLength ?? p.product_length ?? 0,
-          "product_breadth": p.productBreadth ?? p.product_breadth ?? 0,
-          "product_height": p.productHeight ?? p.product_height ?? 0,
-          "product_lbh_weight_gm": p.productLbhWeightGm ?? p.product_lbh_weight_gm ?? 0,
-          "mid_ctn_lbh_weight_kg": p.midCtnLbhWeightKg ?? p.mid_ctn_lbh_weight_kg ?? 0,
-          "residential_warranty": p.residentialWarranty ?? p.residential_warranty ?? 0,
-          "commercial_warranty": p.commercialWarranty ?? p.commercial_warranty ?? 0,
-          "amazon_link": p.amazonLink || p.amazon_link || "",
-          "flipkart_link": p.flipkartLink || p.flipkart_link || "",
-          "short_description": p.shortDescription || p.short_description || p.description || "",
-          "video_url": p.videoUrl || p.video_url || "",
-          "is_full_turn": p.isFullTurn ? 1 : (p.is_full_turn ? 1 : 0),
-          "full_turn_code": p.fullTurnCode || p.full_turn_code || "",
-          "master_ctn_lbh_weight_kg": p.masterCtnLbhWeightKg ?? p.master_ctn_lbh_weight_kg ?? 0,
-          "status": p.status || "In Stock",
+          id: p.id,
+          category: p.category || "",
+          subcategory: p.subcategoryName || p.subcategory || "",
+          content_id: p.contentId || p.content_id || "",
+          brand: p.brand || "RN Valves",
+          material: p.material || "",
+          color_name: p.colorName || p.color_name || "",
+          name: p.name,
+          article: p.article || "",
+          sku_code: p.skuCode || p.sku_code || p.code || "",
+          size: p.size || "",
+          hsn: p.hsn || "",
+          image: p.image || "",
+          title: p.title || p.name || "",
+          keywords: p.keywords || "",
+          description: p.description || "",
+          search_keywords: p.searchKeywords || p.search_keywords || "",
+          is_visible_website:
+            p.isVisibleWebsite !== undefined
+              ? p.isVisibleWebsite
+                ? 1
+                : 0
+              : p.is_visible_website ?? 1,
+          is_visible_api:
+            p.isVisibleApi !== undefined
+              ? p.isVisibleApi
+                ? 1
+                : 0
+              : p.is_visible_api ?? 1,
+          new_arrival: p.newArrival ? 1 : p.new_arrival ? 1 : 0,
+          is_featured: p.isFeatured ? 1 : p.is_featured ? 1 : 0,
+          sale_type: p.saleType || p.sale_type || "",
+          in_mrp: p.inMrp ?? p.in_mrp ?? p.price ?? 0,
+          in_selling: p.inSelling ?? p.in_selling ?? p.price ?? 0,
+          in_v1_mrp: p.inV1Mrp ?? p.in_v1_mrp ?? (p.inMrp ? p.inMrp * 2 : 0),
+          oth_mrp: p.othMrp ?? p.oth_mrp ?? p.inMrp ?? 0,
+          oth_selling: p.othSelling ?? p.oth_selling ?? p.inSelling ?? 0,
+          oth_v1_mrp: p.othV1Mrp ?? p.oth_v1_mrp ?? p.inV1Mrp ?? 0,
+          color_group_id: p.colorGroupId || p.color_group_id || "",
+          product_combo_id: p.productComboId || p.product_combo_id || "",
+          product_size_id: p.productSizeId || p.product_size_id || "",
+          ctn_pcs: p.ctnPcs ?? p.ctn_pcs ?? 0,
+          mid_ctn_pcs: p.midCtnPcs ?? p.mid_ctn_pcs ?? 0,
+          inner_pcs: p.innerPcs ?? p.inner_pcs ?? 0,
+          stock_pcs: p.stockPcs ?? p.stock_pcs ?? p.stock ?? 0,
+          only_product_wt_gm: p.onlyProductWtGm ?? p.only_product_wt_gm ?? 0,
+          product_length: p.productLength ?? p.product_length ?? 0,
+          product_breadth: p.productBreadth ?? p.product_breadth ?? 0,
+          product_height: p.productHeight ?? p.product_height ?? 0,
+          product_lbh_weight_gm: p.productLbhWeightGm ?? p.product_lbh_weight_gm ?? 0,
+          mid_ctn_lbh_weight_kg: p.midCtnLbhWeightKg ?? p.mid_ctn_lbh_weight_kg ?? 0,
+          residential_warranty: p.residentialWarranty ?? p.residential_warranty ?? 0,
+          commercial_warranty: p.commercialWarranty ?? p.commercial_warranty ?? 0,
+          amazon_link: p.amazonLink || p.amazon_link || "",
+          flipkart_link: p.flipkartLink || p.flipkart_link || "",
+          short_description: p.shortDescription || p.short_description || p.description || "",
+          video_url: p.videoUrl || p.video_url || "",
+          is_full_turn: p.isFullTurn ? 1 : p.is_full_turn ? 1 : 0,
+          full_turn_code: p.fullTurnCode || p.full_turn_code || "",
+          master_ctn_lbh_weight_kg:
+            p.masterCtnLbhWeightKg ?? p.master_ctn_lbh_weight_kg ?? 0,
+          status: p.status || "In Stock",
         }));
-
-        const worksheet = XLSX.utils.json_to_sheet(rows);
-        XLSX.utils.book_append_sheet(workbook, worksheet, "products");
-        XLSX.writeFile(workbook, `${new Date().toISOString().split("T")[0]}_products.xlsx`);
-      } else if (activeTab === "remarks") {
-        // Remark logs export
-        const rawLogs: RemarkLogItem[] = data.logs || [];
-        const rows = rawLogs.map((l) => ({
-          "Log ID": l.legacyId || l.id,
-          "Created Date": l.createdAt
-            ? new Date(l.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
-            : "-",
-          "Customer Name": l.customerName,
-          "Customer Mobile": l.customerMobile,
-          "Caller / Admin": l.adminUserName,
-          "Remark Status": l.remark,
-          "Message / Notes": l.message,
-          "Type": l.logableType || "General",
-        }));
-
-        const worksheet = XLSX.utils.json_to_sheet(rows);
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Remark Audit Logs");
-        XLSX.writeFile(workbook, `RN_Remark_Logs_Report_${timestamp}.xlsx`);
+        const ws = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(workbook, ws, "products");
+        XLSX.writeFile(workbook, `${datePrefix}-products.${format}`, {
+          bookType: format,
+        });
       }
     } catch (err) {
       console.error("Export error:", err);
@@ -584,938 +849,1189 @@ function AdminReportsContent() {
     }
   };
 
-  // Styling Constants
-  const cardBg = isDark ? "#0D1117" : "#FFFFFF";
-  const border = isDark ? "#21262D" : "#E2E8F0";
-  const textMain = isDark ? "#F0F6FC" : "#0F172A";
-  const textMuted = isDark ? "#8B949E" : "#64748B";
-  const inputBg = isDark ? "#161B22" : "#F8FAFC";
-  const inputBorder = isDark ? "#30363D" : "#CBD5E1";
+  // Subcategories filtered by selected categories (matching Laravel ajaxSubcategory)
+  const filteredSubcategories = subcategories.filter((s) => {
+    if (selectedCategories.includes("all") || selectedCategories.length === 0) {
+      return true;
+    }
+    return selectedCategories.some((catKey) => {
+      if (String(s.categoryId) === String(catKey)) return true;
+      const catObj = categories.find(
+        (c) => String(c.id) === String(catKey) || c.slug === catKey || c.name === catKey
+      );
+      if (catObj && (String(s.categoryId) === String(catObj.id) || s.categoryName === catObj.name)) {
+        return true;
+      }
+      return false;
+    });
+  });
 
-  // ── Columns Definitions ──
-  const orderColumns: Column<OrderReportItem>[] = [
-    {
-      header: "Invoice / Order ID",
-      accessor: (o) => (
-        <div>
-          <button
-            type="button"
-            onClick={() => setSelectedOrderModal(o)}
-            style={{
-              fontWeight: 800,
-              color: "#0077B6",
-              cursor: "pointer",
-              background: "none",
-              border: "none",
-              padding: 0,
-              fontSize: "13px",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-            }}
-          >
-            <span>{o.id}</span>
-            <Eye size={12} />
-          </button>
-          <div style={{ fontSize: "11px", color: textMuted, marginTop: "2px", fontFamily: "monospace" }}>
-            {o.createdAt
-              ? new Date(o.createdAt).toLocaleDateString("en-IN", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
-              : o.orderDate || "-"}
-          </div>
-        </div>
-      ),
-    },
-    {
-      header: "Customer Details",
-      accessor: (o) => (
-        <div>
-          <div style={{ fontWeight: 700, color: textMain }}>{o.customerName || "Customer"}</div>
-          <div style={{ fontSize: "11.5px", color: textMuted, display: "flex", alignItems: "center", gap: "4px" }}>
-            <Phone size={10} />
-            <span>{o.customerPhone}</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      header: "Location",
-      accessor: (o) => {
-        const city = o.shippingAddress?.city || "";
-        const state = o.shippingAddress?.state || "";
-        const pin = o.shippingAddress?.pinCode || "";
-        return (
-          <div style={{ fontSize: "12px", color: textMain }}>
-            <div>{city ? `${city}, ${state}` : state || "-"}</div>
-            {pin && <div style={{ fontSize: "11px", color: textMuted }}>PIN: {pin}</div>}
-          </div>
-        );
-      },
-    },
-    {
-      header: "Total Amount",
-      accessor: (o) => (
-        <div>
-          <div style={{ fontWeight: 800, color: "#0077B6", fontSize: "14px" }}>
-            ₹{o.totalAmount.toLocaleString("en-IN")}
-          </div>
-          <div style={{ fontSize: "11px", color: textMuted }}>
-            {o.paymentMethod || "Online Payment"}
-          </div>
-        </div>
-      ),
-    },
-    {
-      header: "Payment Status",
-      accessor: (o) => {
-        const isPaid = o.paymentStatus === "Paid";
-        return (
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-              padding: "3px 8px",
-              borderRadius: "6px",
-              fontSize: "11.5px",
-              fontWeight: 700,
-              background: isPaid ? "rgba(16, 185, 129, 0.15)" : "rgba(245, 158, 11, 0.15)",
-              color: isPaid ? "#059669" : "#D97706",
-            }}
-          >
-            {isPaid ? <Check size={11} strokeWidth={3} /> : <Clock size={11} />}
-            {o.paymentStatus || "Pending"}
-          </span>
-        );
-      },
-    },
-    {
-      header: "Order Status",
-      accessor: (o) => {
-        const s = (o.status || "Pending").toLowerCase();
-        let variant: "success" | "danger" | "warning" | "info" = "info";
-        if (s.includes("deliver") || s.includes("complet")) variant = "success";
-        else if (s.includes("cancel") || s.includes("rto")) variant = "danger";
-        else if (s.includes("transit") || s.includes("shipp") || s.includes("progress")) variant = "info";
-        else variant = "warning";
-        return <AdminStatusBadge status={o.status || "Pending"} variant={variant} isDark={isDark} />;
-      },
-    },
-    {
-      header: "Logistics",
-      accessor: (o) => {
-        const courier = o.courierPartner || o.transportDetails?.transportName;
-        const tracking = o.trackingNumber || o.transportDetails?.trackingNumber;
-        if (!courier && !tracking) return <span style={{ color: textMuted, fontSize: "12px" }}>-</span>;
-        return (
-          <div style={{ fontSize: "12px" }}>
-            <div style={{ fontWeight: 600 }}>{courier || "Transport"}</div>
-            {tracking && (
-              <div style={{ fontSize: "11px", color: textMuted, fontFamily: "monospace" }}>
-                TRK: {tracking}
-              </div>
-            )}
-          </div>
-        );
-      },
-    },
-  ];
+  const pageTitle =
+    activeTab === "remarks"
+      ? "Remark Log Report"
+      : activeTab === "orders"
+      ? "Order Report"
+      : "Product Report";
 
-  const productColumns: Column<ProductReportItem>[] = [
-    {
-      header: "Product",
-      accessor: (p) => (
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          {p.image ? (
-            <img
-              src={p.image}
-              alt={p.name}
-              style={{ width: "42px", height: "42px", objectFit: "contain", borderRadius: "6px", background: "#f8fafc" }}
-            />
-          ) : (
-            <div
-              style={{
-                width: "42px",
-                height: "42px",
-                borderRadius: "6px",
-                background: isDark ? "#21262D" : "#E2E8F0",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: textMuted,
-              }}
-            >
-              <Package size={18} />
-            </div>
-          )}
-          <div>
-            <div style={{ fontWeight: 700, fontSize: "13px", color: textMain }}>{p.name}</div>
-            <div style={{ fontSize: "11px", color: textMuted }}>
-              {p.brand || "RN Valves"} {p.material ? `• ${p.material}` : ""}
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      header: "Art / SKU",
-      accessor: (p) => (
-        <div>
-          {p.article && (
-            <div style={{ fontWeight: 700, fontSize: "12px", color: "#0077B6", fontFamily: "monospace" }}>
-              Art: {p.article}
-            </div>
-          )}
-          <div style={{ fontSize: "11px", color: textMuted, fontFamily: "monospace" }}>
-            SKU: {p.skuCode || p.code || p.id}
-          </div>
-        </div>
-      ),
-    },
-    {
-      header: "Category & Subcategory",
-      accessor: (p) => (
-        <div>
-          <div style={{ fontWeight: 600, fontSize: "12px", color: textMain }}>{p.category}</div>
-          <div style={{ fontSize: "11px", color: textMuted }}>{p.subcategoryName || "-"}</div>
-        </div>
-      ),
-    },
-    {
-      header: "Pricing (₹)",
-      accessor: (p) => {
-        const selling = p.inSelling || p.price || 0;
-        const mrp = p.inMrp || 0;
-        return (
-          <div>
-            <div style={{ fontWeight: 800, color: "#059669", fontSize: "13.5px" }}>
-              ₹{selling.toLocaleString("en-IN")}
-            </div>
-            {mrp > selling && (
-              <div style={{ fontSize: "11px", color: "#DC2626", textDecoration: "line-through" }}>
-                ₹{mrp.toLocaleString("en-IN")}
-              </div>
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      header: "Stock",
-      accessor: (p) => {
-        const qty = p.stockPcs ?? p.stock ?? 0;
-        const inStock = qty > 0;
-        return (
-          <span
-            style={{
-              padding: "2px 8px",
-              borderRadius: "4px",
-              fontSize: "11.5px",
-              fontWeight: 700,
-              background: inStock ? "rgba(16, 185, 129, 0.12)" : "rgba(239, 68, 68, 0.12)",
-              color: inStock ? "#059669" : "#DC2626",
-            }}
-          >
-            {inStock ? `${qty} in stock` : "Out of stock"}
-          </span>
-        );
-      },
-    },
-    {
-      header: "Status",
-      accessor: (p) => {
-        const isActive = p.status === "Active" || p.status === "In Stock";
-        return (
-          <AdminStatusBadge
-            status={p.status || "Active"}
-            variant={isActive ? "success" : "danger"}
-            isDark={isDark}
-          />
-        );
-      },
-    },
-  ];
+  const fieldInputStyle: React.CSSProperties = {
+    width: "100%",
+    height: "38px",
+    padding: "0 10px",
+    borderRadius: "4px",
+    border: `1px solid ${inputBorder}`,
+    background: inputBg,
+    color: textMain,
+    fontSize: "13px",
+    boxSizing: "border-box",
+    outline: "none",
+  };
 
-  const remarkColumns: Column<RemarkLogItem>[] = [
-    {
-      header: "Date & Time",
-      accessor: (l) => (
-        <div>
-          <span style={{ fontSize: "12px", fontWeight: 600, color: textMain }}>
-            {l.createdAt
-              ? new Date(l.createdAt).toLocaleDateString("en-IN", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                })
-              : "-"}
-          </span>
-          <div style={{ fontSize: "11px", color: textMuted, fontFamily: "monospace" }}>
-            {l.createdAt
-              ? new Date(l.createdAt).toLocaleTimeString("en-IN", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
-              : ""}
-          </div>
-        </div>
-      ),
-    },
-    {
-      header: "Customer",
-      accessor: (l) => (
-        <div>
-          <div style={{ fontWeight: 700, color: textMain }}>{l.customerName || "Customer"}</div>
-          <div style={{ fontSize: "11.5px", color: textMuted, display: "flex", alignItems: "center", gap: "4px" }}>
-            <Phone size={10} />
-            <span>{l.customerMobile || "-"}</span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      header: "Caller / Admin",
-      accessor: (l) => (
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "4px",
-            fontSize: "12px",
-            fontWeight: 600,
-            padding: "2px 8px",
-            borderRadius: "6px",
-            background: isDark ? "rgba(56, 139, 253, 0.15)" : "#E0F2FE",
-            color: "#0077B6",
-          }}
-        >
-          <User size={11} />
-          {l.adminUserName || "Admin"}
-        </span>
-      ),
-    },
-    {
-      header: "Remark Status",
-      accessor: (l) => {
-        const r = (l.remark || "").toLowerCase();
-        let variant: "success" | "danger" | "warning" | "info" = "info";
-        if (r.includes("order") || r.includes("interest") || r.includes("complet")) variant = "success";
-        else if (r.includes("not") || r.includes("cancel") || r.includes("reject")) variant = "danger";
-        else if (r.includes("pending") || r.includes("follow")) variant = "warning";
-        return <AdminStatusBadge status={l.remark || "Pending"} variant={variant} isDark={isDark} />;
-      },
-    },
-    {
-      header: "Content / Conversation Notes",
-      accessor: (l) => (
-        <div style={{ fontSize: "12px", color: textMain, maxWidth: "380px", lineHeight: "1.4" }}>
-          &quot;{l.message || l.remark || "-"}&quot;
-        </div>
-      ),
-    },
-  ];
+  const inlineFilterInputStyle: React.CSSProperties = {
+    width: "100%",
+    height: "30px",
+    padding: "0 8px",
+    borderRadius: "4px",
+    border: `1px solid ${inputBorder}`,
+    background: inputBg,
+    color: textMain,
+    fontSize: "12px",
+    boxSizing: "border-box",
+    outline: "none",
+  };
+
+  const thStyle: React.CSSProperties = {
+    padding: "10px 10px",
+    fontSize: "12.5px",
+    fontWeight: 700,
+    color: textMain,
+    border: `1px solid ${tableBorder}`,
+    background: theadBg,
+    textAlign: "left",
+    whiteSpace: "nowrap",
+    verticalAlign: "middle",
+  };
+
+  const tdStyle: React.CSSProperties = {
+    padding: "9px 10px",
+    fontSize: "12.5px",
+    color: textMain,
+    border: `1px solid ${tableBorder}`,
+    verticalAlign: "middle",
+  };
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", width: "100%" }}>
       <AdminHeader
-        title="Admin Report Center"
-        subtitle="Filter, analyze and export comprehensive business reports for Orders, Catalog Products, and Remark Logs."
+        title={pageTitle}
+        subtitle={`Reports / ${pageTitle}`}
         onRefresh={() => fetchReports(currentPage)}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
 
-      <main style={{ padding: "28px", maxWidth: "1440px", margin: "0 auto", width: "100%", boxSizing: "border-box" }}>
-        {/* Metric Summary Cards */}
+      <main
+        style={{
+          padding: "20px 24px",
+          maxWidth: "1520px",
+          margin: "0 auto",
+          width: "100%",
+          boxSizing: "border-box",
+        }}
+      >
+        {/* Clean Laravel Report Switcher Bar */}
         <div
           style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: "16px",
-            marginBottom: "24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "10px",
+            marginBottom: "16px",
           }}
         >
-          <AdminCard isDark={isDark}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div>
-                <span style={{ fontSize: "11.5px", fontWeight: 700, color: "#0077B6", textTransform: "uppercase" }}>
-                  Total Sales Orders
-                </span>
-                <div style={{ fontSize: "26px", fontWeight: 800, marginTop: "4px", color: "#0077B6" }}>
-                  {globalSummary.totalOrders.toLocaleString()}
-                </div>
-              </div>
-              <div
-                style={{
-                  width: "42px",
-                  height: "42px",
-                  borderRadius: "10px",
-                  background: isDark ? "rgba(56, 139, 253, 0.15)" : "#E0F2FE",
-                  color: "#0077B6",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <TrendingUp size={22} />
-              </div>
-            </div>
-          </AdminCard>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+            {[
+              { id: "remarks", label: `Remark Log Report (${globalSummary.totalRemarks.toLocaleString()})` },
+              { id: "orders", label: `Order Report (${globalSummary.totalOrders.toLocaleString()})` },
+              { id: "products", label: `Product Report (${globalSummary.totalProducts.toLocaleString()})` },
+            ].map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleTabChange(tab.id as any)}
+                  style={{
+                    padding: "8px 14px",
+                    borderRadius: "5px",
+                    fontSize: "13px",
+                    fontWeight: isActive ? 700 : 600,
+                    cursor: "pointer",
+                    border: `1px solid ${isActive ? "#0EA5E9" : border}`,
+                    background: isActive ? "#0EA5E9" : cardBg,
+                    color: isActive ? "#FFFFFF" : textMain,
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
 
-          <AdminCard isDark={isDark}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div>
-                <span style={{ fontSize: "11.5px", fontWeight: 700, color: "#059669", textTransform: "uppercase" }}>
-                  Total Order Value
-                </span>
-                <div style={{ fontSize: "26px", fontWeight: 800, marginTop: "4px", color: "#059669" }}>
-                  ₹{Math.round(globalSummary.totalRevenue).toLocaleString("en-IN")}
-                </div>
-              </div>
-              <div
-                style={{
-                  width: "42px",
-                  height: "42px",
-                  borderRadius: "10px",
-                  background: isDark ? "rgba(16, 185, 129, 0.15)" : "#D1FAE5",
-                  color: "#059669",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <DollarSign size={22} />
-              </div>
-            </div>
-          </AdminCard>
-
-          <AdminCard isDark={isDark}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div>
-                <span style={{ fontSize: "11.5px", fontWeight: 700, color: "#7C3AED", textTransform: "uppercase" }}>
-                  Catalog Products
-                </span>
-                <div style={{ fontSize: "26px", fontWeight: 800, marginTop: "4px", color: "#7C3AED" }}>
-                  {globalSummary.totalProducts.toLocaleString()}
-                </div>
-              </div>
-              <div
-                style={{
-                  width: "42px",
-                  height: "42px",
-                  borderRadius: "10px",
-                  background: isDark ? "rgba(124, 58, 237, 0.15)" : "#EDE9FE",
-                  color: "#7C3AED",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Package size={22} />
-              </div>
-            </div>
-          </AdminCard>
-
-          <AdminCard isDark={isDark}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div>
-                <span style={{ fontSize: "11.5px", fontWeight: 700, opacity: 0.7, textTransform: "uppercase" }}>
-                  Remark Log Entries
-                </span>
-                <div style={{ fontSize: "26px", fontWeight: 800, marginTop: "4px" }}>
-                  {globalSummary.totalRemarks.toLocaleString()}
-                </div>
-              </div>
-              <div
-                style={{
-                  width: "42px",
-                  height: "42px",
-                  borderRadius: "10px",
-                  background: isDark ? "#21262D" : "#F1F5F9",
-                  color: textMain,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <History size={22} />
-              </div>
-            </div>
-          </AdminCard>
+          <div style={{ fontSize: "12px", color: textMuted }}>
+            Home &rsaquo; Reports &rsaquo; <strong style={{ color: textMain }}>{pageTitle}</strong>
+          </div>
         </div>
 
-        {/* Tab Selection & Export Button */}
-        <AdminTabs
-          isDark={isDark}
-          activeTab={activeTab}
-          onChange={handleTabChange}
-          tabs={[
-            { id: "orders", label: `Order Sales Report (${globalSummary.totalOrders})`, icon: <TrendingUp size={15} /> },
-            { id: "products", label: `Product Catalog Report (${globalSummary.totalProducts})`, icon: <Package size={15} /> },
-            { id: "remarks", label: `Remark Logs Report (${globalSummary.totalRemarks})`, icon: <History size={15} /> },
-          ]}
-          rightAction={
-            <AdminButton
-              variant="secondary"
-              size="md"
-              icon={<FileSpreadsheet size={15} />}
-              isDark={isDark}
-              onClick={handleExportExcel}
-              disabled={exporting}
-            >
-              {exporting
-                ? "Generating Excel..."
-                : activeTab === "orders"
-                ? "Export Orders XLS"
-                : activeTab === "products"
-                ? "Export Products XLS"
-                : "Export Remarks XLS"}
-            </AdminButton>
-          }
-        />
-
-        {/* Comprehensive Filter Control Panel (For Orders & Remarks) */}
-        {activeTab !== "products" && (
+        {/* ═══════════════════════════════════════════════════════════════════════
+            1. LARAVEL REMARK LOG REPORT (remark_log.blade.php + Livewire PowerGrid)
+        ═══════════════════════════════════════════════════════════════════════ */}
+        {activeTab === "remarks" && (
           <div
             style={{
               background: cardBg,
               border: `1px solid ${border}`,
-              borderRadius: "12px",
-              padding: "16px 20px",
-              marginBottom: "20px",
-              boxShadow: isDark ? "none" : "0 1px 3px rgba(0,0,0,0.05)",
+              borderRadius: "6px",
+              padding: "20px",
+              boxShadow: isDark ? "none" : "0 1px 4px rgba(0,0,0,0.05)",
             }}
           >
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center", justifyContent: "space-between" }}>
-              {/* Search Input */}
-              <div style={{ flex: "1 1 260px", position: "relative" }}>
-                <input
-                  type="text"
-                  placeholder={
-                    activeTab === "orders"
-                      ? "Search Order ID, Customer, Phone, City, Tracking..."
-                      : "Search Customer, Phone, Caller, Notes..."
-                  }
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && fetchReports(1)}
-                  style={{
-                    width: "100%",
-                    height: "38px",
-                    padding: "0 12px 0 34px",
-                    borderRadius: "8px",
-                    border: `1px solid ${inputBorder}`,
-                    background: inputBg,
-                    color: textMain,
-                    fontSize: "13px",
-                    boxSizing: "border-box",
-                    outline: "none",
-                  }}
-                />
-                <Search size={15} style={{ position: "absolute", left: "10px", top: "11px", color: textMuted }} />
-              </div>
-
-              {/* Date Pickers (For Orders & Remarks) */}
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                  <span style={{ fontSize: "11.5px", fontWeight: 600, color: textMuted }}>From:</span>
-                  <input
-                    type="date"
-                    value={fromDate}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    style={{
-                      height: "38px",
-                      padding: "0 8px",
-                      borderRadius: "8px",
-                      border: `1px solid ${inputBorder}`,
-                      background: inputBg,
-                      color: textMain,
-                      fontSize: "12px",
-                      outline: "none",
-                    }}
-                  />
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                  <span style={{ fontSize: "11.5px", fontWeight: 600, color: textMuted }}>To:</span>
-                  <input
-                    type="date"
-                    value={toDate}
-                    onChange={(e) => setToDate(e.target.value)}
-                    style={{
-                      height: "38px",
-                      padding: "0 8px",
-                      borderRadius: "8px",
-                      border: `1px solid ${inputBorder}`,
-                      background: inputBg,
-                      color: textMain,
-                      fontSize: "12px",
-                      outline: "none",
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Tab 1: Orders Dropdown Filters */}
-              {activeTab === "orders" && (
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                  <select
-                    value={orderStatus}
-                    onChange={(e) => setOrderStatus(e.target.value)}
-                    style={{
-                      height: "38px",
-                      padding: "0 10px",
-                      borderRadius: "8px",
-                      border: `1px solid ${inputBorder}`,
-                      background: inputBg,
-                      color: textMain,
-                      fontSize: "12.5px",
-                      fontWeight: 600,
-                      outline: "none",
-                    }}
-                  >
-                    <option value="All">All Order Statuses</option>
-                    {distinctStatuses.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={paymentStatus}
-                    onChange={(e) => setPaymentStatus(e.target.value)}
-                    style={{
-                      height: "38px",
-                      padding: "0 10px",
-                      borderRadius: "8px",
-                      border: `1px solid ${inputBorder}`,
-                      background: inputBg,
-                      color: textMain,
-                      fontSize: "12.5px",
-                      fontWeight: 600,
-                      outline: "none",
-                    }}
-                  >
-                    <option value="All">All Payments</option>
-                    <option value="Paid">Paid</option>
-                    <option value="Pending">Pending</option>
-                  </select>
-                </div>
-              )}
-
-              {/* Tab 3: Remark Logs Dropdown Filters */}
-              {activeTab === "remarks" && (
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                  <select
-                    value={selectedRemark}
-                    onChange={(e) => setSelectedRemark(e.target.value)}
-                    style={{
-                      height: "38px",
-                      padding: "0 10px",
-                      borderRadius: "8px",
-                      border: `1px solid ${inputBorder}`,
-                      background: inputBg,
-                      color: textMain,
-                      fontSize: "12.5px",
-                      fontWeight: 600,
-                      outline: "none",
-                    }}
-                  >
-                    <option value="All">All Remarks</option>
-                    {distinctRemarks.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={selectedAdmin}
-                    onChange={(e) => setSelectedAdmin(e.target.value)}
-                    style={{
-                      height: "38px",
-                      padding: "0 10px",
-                      borderRadius: "8px",
-                      border: `1px solid ${inputBorder}`,
-                      background: inputBg,
-                      color: textMain,
-                      fontSize: "12.5px",
-                      fontWeight: 600,
-                      outline: "none",
-                    }}
-                  >
-                    <option value="All">All Callers / Admins</option>
-                    {distinctAdmins.map((a) => (
-                      <option key={a} value={a}>
-                        {a}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              {/* Filter Action Buttons */}
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <AdminButton
-                  variant="primary"
-                  size="md"
-                  icon={<Filter size={14} />}
-                  isDark={isDark}
-                  onClick={() => fetchReports(1)}
-                >
-                  Apply Filter
-                </AdminButton>
-
-                <AdminButton
-                  variant="secondary"
-                  size="md"
-                  icon={<RotateCcw size={14} />}
-                  isDark={isDark}
-                  onClick={handleResetFilters}
-                  title="Reset Filters"
-                >
-                  Reset
-                </AdminButton>
-              </div>
-            </div>
-
-            {/* Quick Date Presets Row */}
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "12px", flexWrap: "wrap" }}>
-              <span style={{ fontSize: "11px", fontWeight: 700, color: textMuted, textTransform: "uppercase" }}>
-                Quick Presets:
-              </span>
-              {[
-                { id: "today", label: "Today" },
-                { id: "7days", label: "Last 7 Days" },
-                { id: "month", label: "This Month" },
-                { id: "30days", label: "Last 30 Days" },
-                { id: "clear", label: "Clear Dates" },
-              ].map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => applyDatePreset(p.id as any)}
-                  style={{
-                    padding: "3px 8px",
-                    fontSize: "11px",
-                    fontWeight: 600,
-                    borderRadius: "4px",
-                    background: isDark ? "#21262D" : "#F1F5F9",
-                    color: textMain,
-                    border: `1px solid ${border}`,
-                    cursor: "pointer",
-                  }}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Tab 1: Orders Filtered Summary Banner */}
-        {activeTab === "orders" && (
-          <div
-            style={{
-              background: isDark ? "rgba(0, 119, 182, 0.1)" : "#F0F9FF",
-              border: "1px solid rgba(0, 119, 182, 0.25)",
-              borderRadius: "10px",
-              padding: "14px 20px",
-              marginBottom: "16px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "12px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "24px", flexWrap: "wrap" }}>
-              <div>
-                <span style={{ fontSize: "11.5px", fontWeight: 700, color: textMuted, textTransform: "uppercase" }}>
-                  Filtered Orders
-                </span>
-                <div style={{ fontSize: "18px", fontWeight: 800, color: textMain }}>
-                  {ordersSummary.totalFilteredOrders.toLocaleString()} Orders
-                </div>
-              </div>
-              <div style={{ borderLeft: `1px solid ${border}`, paddingLeft: "20px" }}>
-                <span style={{ fontSize: "11.5px", fontWeight: 700, color: textMuted, textTransform: "uppercase" }}>
-                  Total Filtered Amount
-                </span>
-                <div style={{ fontSize: "18px", fontWeight: 800, color: "#0077B6" }}>
-                  ₹{ordersSummary.totalFilteredAmount.toLocaleString("en-IN")}
-                </div>
-              </div>
-              <div style={{ borderLeft: `1px solid ${border}`, paddingLeft: "20px" }}>
-                <span style={{ fontSize: "11.5px", fontWeight: 700, color: textMuted, textTransform: "uppercase" }}>
-                  Paid Orders
-                </span>
-                <div style={{ fontSize: "18px", fontWeight: 800, color: "#059669" }}>
-                  {ordersSummary.paidCount} (₹{ordersSummary.paidAmount.toLocaleString("en-IN")})
-                </div>
-              </div>
-            </div>
-
-            <AdminButton
-              variant="secondary"
-              size="sm"
-              icon={<FileSpreadsheet size={13} />}
-              isDark={isDark}
-              onClick={handleExportExcel}
-              disabled={exporting}
+            {/* Card Title */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "16px",
+                paddingBottom: "10px",
+                borderBottom: `1px solid ${border}`,
+              }}
             >
-              Export Filtered XLS
-            </AdminButton>
-          </div>
-        )}
-
-        {/* Tab 2: Products Dedicated Pure Laravel Style Export Box (Option A) */}
-        {activeTab === "products" && (
-          <div
-            style={{
-              background: cardBg,
-              border: `1px solid ${border}`,
-              borderRadius: "14px",
-              padding: "28px",
-              boxShadow: isDark ? "none" : "0 2px 8px rgba(0,0,0,0.04)",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px", marginBottom: "24px", paddingBottom: "20px", borderBottom: `1px solid ${border}` }}>
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <h3 style={{ margin: 0, fontSize: "20px", fontWeight: 800, color: textMain }}>
-                    Product Data Export
-                  </h3>
-                  <span
-                    style={{
-                      fontSize: "11.5px",
-                      fontWeight: 700,
-                      padding: "3px 10px",
-                      borderRadius: "20px",
-                      background: isDark ? "rgba(16, 185, 129, 0.15)" : "#D1FAE5",
-                      color: "#059669",
-                    }}
-                  >
-                    {globalSummary.totalProducts.toLocaleString()} Total Products
-                  </span>
-                </div>
-                <p style={{ margin: "6px 0 0 0", fontSize: "13px", color: textMuted }}>
-                  Select Category and Subcategory filters to download comprehensive 51-column Excel report matching the RN Laravel Product Schema.
-                </p>
-              </div>
-
-              <AdminButton
-                variant="primary"
-                size="lg"
-                icon={<FileSpreadsheet size={16} />}
-                isDark={isDark}
-                onClick={handleExportExcel}
-                disabled={exporting}
-                style={{ backgroundColor: "#059669", borderColor: "#059669", color: "#FFFFFF", fontWeight: 700 }}
+              <h5 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: textMain }}>
+                Remark Log Report
+              </h5>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "5px 10px",
+                  borderRadius: "4px",
+                  border: `1px solid ${border}`,
+                  background: isDark ? "#161B22" : "#F8F9FA",
+                  color: textMain,
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
               >
-                {exporting ? "Generating 51-Column Excel..." : "Export Products XLS"}
-              </AdminButton>
+                <RotateCcw size={12} />
+                Reset
+              </button>
             </div>
 
-            {/* Selection Form */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px", marginBottom: "28px" }}>
+            {/* Laravel 4-Column Top Filter Form (user_id | from_date | end_date | Filter) */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setCurrentPage(1);
+                fetchReports(1);
+              }}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                gap: "12px",
+                marginBottom: "18px",
+                alignItems: "end",
+              }}
+            >
               <div>
-                <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: textMain, marginBottom: "8px" }}>
-                  Select Category
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: textMuted, marginBottom: "4px" }}>
+                  Employee / Caller
                 </label>
                 <select
-                  value={selectedCategory}
-                  onChange={(e) => {
-                    setSelectedCategory(e.target.value);
-                    setSelectedSubcategory("all");
-                  }}
-                  style={{
-                    width: "100%",
-                    height: "44px",
-                    padding: "0 14px",
-                    borderRadius: "8px",
-                    border: `1px solid ${inputBorder}`,
-                    background: inputBg,
-                    color: textMain,
-                    fontSize: "13.5px",
-                    fontWeight: 600,
-                    outline: "none",
-                  }}
+                  value={selectedAdmin}
+                  onChange={(e) => setSelectedAdmin(e.target.value)}
+                  style={fieldInputStyle}
                 >
-                  <option value="all">All Categories ({categories.length})</option>
-                  {categories.map((c) => (
-                    <option key={c.id || c.slug} value={c.id}>
-                      {c.name}
+                  <option value="All">All Employees / Callers</option>
+                  {distinctAdmins.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: textMain, marginBottom: "8px" }}>
-                  Select SubCategory
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: textMuted, marginBottom: "4px" }}>
+                  From Date
                 </label>
-                <select
-                  value={selectedSubcategory}
-                  onChange={(e) => setSelectedSubcategory(e.target.value)}
-                  style={{
-                    width: "100%",
-                    height: "44px",
-                    padding: "0 14px",
-                    borderRadius: "8px",
-                    border: `1px solid ${inputBorder}`,
-                    background: inputBg,
-                    color: textMain,
-                    fontSize: "13.5px",
-                    fontWeight: 600,
-                    outline: "none",
-                  }}
-                >
-                  <option value="all">All Subcategories</option>
-                  {subcategories
-                    .filter((s) => {
-                      if (selectedCategory === "all") return true;
-                      const selCatObj = categories.find(
-                        (c) => c.id === selectedCategory || c.slug === selectedCategory || c.name === selectedCategory
-                      );
-                      if (s.categoryId === selectedCategory) return true;
-                      if (selCatObj && (s.categoryId === selCatObj.id || (s as any).categoryName === selCatObj.name)) {
-                        return true;
-                      }
-                      return false;
-                    })
-                    .map((s) => (
-                      <option key={s.id || s.name} value={s.id || s.name}>
-                        {s.name}
-                      </option>
-                    ))}
-                </select>
+                <input
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  placeholder="From Date"
+                  style={fieldInputStyle}
+                />
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: textMain, marginBottom: "8px" }}>
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: textMuted, marginBottom: "4px" }}>
+                  End Date
+                </label>
+                <input
+                  type="date"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                  placeholder="End Date"
+                  style={fieldInputStyle}
+                />
+              </div>
+
+              <div>
+                <button
+                  type="submit"
+                  style={{
+                    width: "100%",
+                    height: "38px",
+                    borderRadius: "4px",
+                    border: "none",
+                    background: "#0DCAF0",
+                    color: "#0A1D2D",
+                    fontSize: "13.5px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "6px",
+                  }}
+                >
+                  <Filter size={14} />
+                  <span>Filter</span>
+                </button>
+              </div>
+            </form>
+
+            {/* Livewire PowerGrid Toolbar (Export XLS / CSV + Search Input) */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "10px",
+                padding: "10px 12px",
+                background: theadBg,
+                border: `1px solid ${tableBorder}`,
+                borderBottom: "none",
+                borderRadius: "4px 4px 0 0",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={() => handleExport("xlsx")}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    padding: "6px 12px",
+                    borderRadius: "4px",
+                    border: "1px solid #198754",
+                    background: "#198754",
+                    color: "#FFFFFF",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    cursor: exporting ? "wait" : "pointer",
+                  }}
+                >
+                  <FileSpreadsheet size={13} />
+                  <span>
+                    {exporting
+                      ? "Exporting..."
+                      : checkedIds.length > 0
+                      ? `Export XLS (${checkedIds.length} Selected)`
+                      : "Export XLS"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={() => handleExport("csv")}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    padding: "6px 12px",
+                    borderRadius: "4px",
+                    border: `1px solid ${inputBorder}`,
+                    background: inputBg,
+                    color: textMain,
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    cursor: exporting ? "wait" : "pointer",
+                  }}
+                >
+                  <FileText size={13} />
+                  <span>{checkedIds.length > 0 ? `Export CSV (${checkedIds.length})` : "Export CSV"}</span>
+                </button>
+
+                {checkedIds.length > 0 && (
+                  <span style={{ fontSize: "12px", fontWeight: 600, color: "#0EA5E9" }}>
+                    {checkedIds.length} row(s) selected
+                  </span>
+                )}
+              </div>
+
+              {/* PowerGrid Right Global Search */}
+              <div style={{ position: "relative", minWidth: "240px", flex: "0 1 300px" }}>
+                <Search
+                  size={14}
+                  style={{
+                    position: "absolute",
+                    left: "9px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    color: textMuted,
+                  }}
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      setCurrentPage(1);
+                      fetchReports(1);
+                    }
+                  }}
+                  placeholder="Search..."
+                  style={{
+                    width: "100%",
+                    height: "34px",
+                    padding: "0 10px 0 30px",
+                    borderRadius: "4px",
+                    border: `1px solid ${inputBorder}`,
+                    background: inputBg,
+                    color: textMain,
+                    fontSize: "12.5px",
+                    boxSizing: "border-box",
+                    outline: "none",
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Livewire PowerGrid Striped Bordered Table with Per-Column Inline Filters */}
+            <div style={{ width: "100%", overflowX: "auto" }}>
+              <table
+                style={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  minWidth: "980px",
+                }}
+              >
+                <thead>
+                  {/* Row 1: Column Headers with Sorting */}
+                  <tr>
+                    <th style={{ ...thStyle, width: "38px", textAlign: "center" }}>
+                      <input
+                        type="checkbox"
+                        checked={allChecked}
+                        onChange={toggleAllRows}
+                        aria-label="Select all remark rows"
+                        style={{ cursor: "pointer" }}
+                      />
+                    </th>
+                    <th
+                      onClick={() => handleSort("id")}
+                      style={{ ...thStyle, width: "78px", cursor: "pointer" }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                        Id {renderSortIcon("id")}
+                      </span>
+                    </th>
+                    <th
+                      onClick={() => handleSort("createdAt")}
+                      style={{ ...thStyle, width: "185px", cursor: "pointer" }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                        Created at (YYYY-MM-DD) {renderSortIcon("createdAt")}
+                      </span>
+                    </th>
+                    <th
+                      onClick={() => handleSort("customerName")}
+                      style={{ ...thStyle, cursor: "pointer" }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                        Customer Name {renderSortIcon("customerName")}
+                      </span>
+                    </th>
+                    <th
+                      onClick={() => handleSort("customerMobile")}
+                      style={{ ...thStyle, cursor: "pointer" }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                        Customer Mobile {renderSortIcon("customerMobile")}
+                      </span>
+                    </th>
+                    <th
+                      onClick={() => handleSort("adminUserName")}
+                      style={{ ...thStyle, cursor: "pointer" }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                        Caller Name {renderSortIcon("adminUserName")}
+                      </span>
+                    </th>
+                    <th
+                      onClick={() => handleSort("remark")}
+                      style={{ ...thStyle, width: "150px", cursor: "pointer" }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                        Remark {renderSortIcon("remark")}
+                      </span>
+                    </th>
+                    <th
+                      onClick={() => handleSort("message")}
+                      style={{ ...thStyle, cursor: "pointer" }}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                        Content {renderSortIcon("message")}
+                      </span>
+                    </th>
+                  </tr>
+
+                  {/* Row 2: Livewire PowerGrid Per-Column Inline Filter Inputs */}
+                  <tr style={{ background: filterRowBg }}>
+                    <th style={{ padding: "6px", border: `1px solid ${tableBorder}` }} />
+                    <th style={{ padding: "6px", border: `1px solid ${tableBorder}` }}>
+                      <input
+                        type="text"
+                        value={colId}
+                        onChange={(e) => setColId(e.target.value)}
+                        placeholder="Id"
+                        style={inlineFilterInputStyle}
+                      />
+                    </th>
+                    <th style={{ padding: "6px", border: `1px solid ${tableBorder}` }}>
+                      <input
+                        type="text"
+                        value={colDate}
+                        onChange={(e) => setColDate(e.target.value)}
+                        placeholder="YYYY-MM-DD (Created At)"
+                        style={inlineFilterInputStyle}
+                      />
+                    </th>
+                    <th style={{ padding: "6px", border: `1px solid ${tableBorder}` }}>
+                      <input
+                        type="text"
+                        value={colCustomerName}
+                        onChange={(e) => setColCustomerName(e.target.value)}
+                        placeholder="Customer Name"
+                        style={inlineFilterInputStyle}
+                      />
+                    </th>
+                    <th style={{ padding: "6px", border: `1px solid ${tableBorder}` }}>
+                      <input
+                        type="text"
+                        value={colCustomerMobile}
+                        onChange={(e) => setColCustomerMobile(e.target.value)}
+                        placeholder="Customer Mobile"
+                        style={inlineFilterInputStyle}
+                      />
+                    </th>
+                    <th style={{ padding: "6px", border: `1px solid ${tableBorder}` }}>
+                      <input
+                        type="text"
+                        value={colCallerName}
+                        onChange={(e) => setColCallerName(e.target.value)}
+                        placeholder="Caller Name"
+                        style={inlineFilterInputStyle}
+                      />
+                    </th>
+                    <th style={{ padding: "6px", border: `1px solid ${tableBorder}` }}>
+                      <select
+                        value={selectedRemark}
+                        onChange={(e) => setSelectedRemark(e.target.value)}
+                        style={inlineFilterInputStyle}
+                      >
+                        <option value="All">All</option>
+                        {distinctRemarks.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                    </th>
+                    <th style={{ padding: "6px", border: `1px solid ${tableBorder}` }}>
+                      <input
+                        type="text"
+                        value={colContent}
+                        onChange={(e) => setColContent(e.target.value)}
+                        placeholder="Content"
+                        style={inlineFilterInputStyle}
+                      />
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {loading ? (
+                    <tr>
+                      <td colSpan={8} style={{ ...tdStyle, textAlign: "center", padding: "32px" }}>
+                        Loading remark logs...
+                      </td>
+                    </tr>
+                  ) : remarkLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} style={{ ...tdStyle, textAlign: "center", padding: "32px", color: textMuted }}>
+                        No records found
+                      </td>
+                    </tr>
+                  ) : (
+                    remarkLogs.map((log, idx) => {
+                      const rowKey = getRemarkRowKey(log, idx);
+                      const isChecked = checkedIds.includes(rowKey);
+                      return (
+                        <tr
+                          key={rowKey}
+                          style={{
+                            background: isChecked
+                              ? isDark
+                                ? "rgba(14, 165, 233, 0.14)"
+                                : "#E0F2FE"
+                              : idx % 2 === 1
+                              ? stripeBg
+                              : cardBg,
+                          }}
+                        >
+                          <td style={{ ...tdStyle, textAlign: "center" }}>
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleSingleRow(rowKey)}
+                              aria-label={`Select log ${log.legacyId || log.id || idx}`}
+                              style={{ cursor: "pointer" }}
+                            />
+                          </td>
+                          <td style={{ ...tdStyle, fontWeight: 600, fontFamily: "monospace" }}>
+                            {log.legacyId || log.id || idx + 1}
+                          </td>
+                          <td style={{ ...tdStyle, whiteSpace: "nowrap", fontSize: "12px" }}>
+                            {formatPowerGridDate(log.createdAt)}
+                          </td>
+                          <td style={{ ...tdStyle, fontWeight: 600 }}>
+                            {log.customerName || "-"}
+                          </td>
+                          <td style={{ ...tdStyle, fontFamily: "monospace", whiteSpace: "nowrap" }}>
+                            {log.customerMobile || "-"}
+                          </td>
+                          <td style={tdStyle}>{log.adminUserName || "-"}</td>
+                          <td style={{ ...tdStyle, fontWeight: 600 }}>
+                            {log.remark || "Pending"}
+                          </td>
+                          <td style={{ ...tdStyle, maxWidth: "340px", lineHeight: 1.45 }}>
+                            {log.message || "-"}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* PowerGrid Footer (Per Page + Record Count + Pagination) */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "12px",
+                padding: "12px 14px",
+                border: `1px solid ${tableBorder}`,
+                borderTop: "none",
+                borderRadius: "0 0 4px 4px",
+                background: theadBg,
+                fontSize: "12.5px",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                  <select
+                    value={perPage}
+                    onChange={(e) => {
+                      setPerPage(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
+                    style={{
+                      height: "30px",
+                      padding: "0 8px",
+                      borderRadius: "4px",
+                      border: `1px solid ${inputBorder}`,
+                      background: inputBg,
+                      color: textMain,
+                      fontSize: "12.5px",
+                    }}
+                  >
+                    {[10, 25, 50, 100].map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                  <span style={{ color: textMuted }}>Per page</span>
+                </div>
+
+                <span style={{ color: textMuted }}>
+                  Showing{" "}
+                  <strong style={{ color: textMain }}>
+                    {totalCount === 0 ? 0 : (currentPage - 1) * perPage + 1}
+                  </strong>{" "}
+                  to{" "}
+                  <strong style={{ color: textMain }}>
+                    {Math.min(currentPage * perPage, totalCount)}
+                  </strong>{" "}
+                  of <strong style={{ color: textMain }}>{totalCount.toLocaleString()}</strong>{" "}
+                  results
+                </span>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <button
+                  type="button"
+                  disabled={currentPage <= 1 || loading}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  style={{
+                    padding: "5px 10px",
+                    borderRadius: "4px",
+                    border: `1px solid ${inputBorder}`,
+                    background: inputBg,
+                    color: textMain,
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: currentPage <= 1 ? "not-allowed" : "pointer",
+                    opacity: currentPage <= 1 ? 0.5 : 1,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "3px",
+                  }}
+                >
+                  <ChevronLeft size={13} />
+                  Previous
+                </button>
+                <span style={{ padding: "0 8px", fontWeight: 700, color: textMain }}>
+                  Page {currentPage} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages || loading}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  style={{
+                    padding: "5px 10px",
+                    borderRadius: "4px",
+                    border: `1px solid ${inputBorder}`,
+                    background: inputBg,
+                    color: textMain,
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: currentPage >= totalPages ? "not-allowed" : "pointer",
+                    opacity: currentPage >= totalPages ? 0.5 : 1,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "3px",
+                  }}
+                >
+                  Next
+                  <ChevronRight size={13} />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════════════════
+            2. LARAVEL ORDER REPORT (order_report.blade.php)
+        ═══════════════════════════════════════════════════════════════════════ */}
+        {activeTab === "orders" && (
+          <div
+            style={{
+              background: cardBg,
+              border: `1px solid ${border}`,
+              borderRadius: "6px",
+              padding: "20px",
+              boxShadow: isDark ? "none" : "0 1px 4px rgba(0,0,0,0.05)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "16px",
+                paddingBottom: "10px",
+                borderBottom: `1px solid ${border}`,
+              }}
+            >
+              <h5 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: textMain }}>
+                Order Report
+              </h5>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "5px",
+                  padding: "5px 10px",
+                  borderRadius: "4px",
+                  border: `1px solid ${border}`,
+                  background: isDark ? "#161B22" : "#F8F9FA",
+                  color: textMain,
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <RotateCcw size={12} />
+                Reset
+              </button>
+            </div>
+
+            {/* Laravel 4-Column Order Filter Row (Select Status multiple | Start Date | End Date | Filter) */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setCurrentPage(1);
+                fetchReports(1);
+              }}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+                gap: "12px",
+                marginBottom: "18px",
+                alignItems: "end",
+              }}
+            >
+              <div>
+                <MultiSelectBox
+                  label="Select Status"
+                  placeholder="All Statuses..."
+                  options={distinctStatuses.map((s) => ({ value: s, label: s }))}
+                  selected={selectedOrderStatuses}
+                  onChange={setSelectedOrderStatuses}
+                  isDark={isDark}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "12.5px", fontWeight: 600, color: textMain, marginBottom: "6px" }}>
+                  Start Date
+                </label>
+                <input
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  style={fieldInputStyle}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: "12.5px", fontWeight: 600, color: textMain, marginBottom: "6px" }}>
+                  End Date
+                </label>
+                <input
+                  type="date"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                  style={fieldInputStyle}
+                />
+              </div>
+
+              <div>
+                <button
+                  type="submit"
+                  style={{
+                    height: "38px",
+                    padding: "0 22px",
+                    borderRadius: "4px",
+                    border: "none",
+                    background: "#0DCAF0",
+                    color: "#0A1D2D",
+                    fontSize: "13.5px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "6px",
+                    width: "100%",
+                  }}
+                >
+                  <Filter size={14} />
+                  <span>Filter</span>
+                </button>
+              </div>
+            </form>
+
+            {/* Exact 13-Column Laravel Striped Bordered Order Report Table */}
+            <div style={{ width: "100%", overflowX: "auto" }}>
+              <table
+                style={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  minWidth: "1120px",
+                }}
+              >
+                <thead>
+                  {/* Laravel Total + Export XLS Header Row inside Table */}
+                  <tr style={{ background: isDark ? "#161B22" : "#EEF6FC" }}>
+                    <th colSpan={7} style={{ ...thStyle, textAlign: "right", fontSize: "15px" }}>
+                      Total ({ordersSummary.totalFilteredOrders.toLocaleString()} Orders)
+                    </th>
+                    <th colSpan={6} style={{ ...thStyle, textAlign: "right" }}>
+                      <div
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "12px",
+                          fontSize: "16px",
+                          fontWeight: 800,
+                        }}
+                      >
+                        <span>₹{Math.round(ordersSummary.totalFilteredAmount).toLocaleString("en-IN")}</span>
+                        <button
+                          type="button"
+                          disabled={exporting}
+                          onClick={() => handleExport("xlsx")}
+                          style={{
+                            padding: "5px 12px",
+                            borderRadius: "4px",
+                            border: "none",
+                            background: "#198754",
+                            color: "#FFFFFF",
+                            fontSize: "12px",
+                            fontWeight: 700,
+                            cursor: exporting ? "wait" : "pointer",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "5px",
+                          }}
+                        >
+                          <FileSpreadsheet size={13} />
+                          {exporting ? "Exporting..." : "Export XLS"}
+                        </button>
+                      </div>
+                    </th>
+                  </tr>
+                  <tr>
+                    <th style={thStyle}>ID</th>
+                    <th style={thStyle}>Created Date</th>
+                    <th style={thStyle}>Delivered Date</th>
+                    <th style={thStyle}>Name</th>
+                    <th style={thStyle}>Mobile</th>
+                    <th style={thStyle}>State</th>
+                    <th style={thStyle}>City</th>
+                    <th style={thStyle}>Total Amount</th>
+                    <th style={thStyle}>Is Payment</th>
+                    <th style={thStyle}>Discount Code</th>
+                    <th style={thStyle}>Discount</th>
+                    <th style={thStyle}>Status</th>
+                    <th style={thStyle}>Payment Term</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loading ? (
+                    <tr>
+                      <td colSpan={13} style={{ ...tdStyle, textAlign: "center", padding: "32px" }}>
+                        Loading orders...
+                      </td>
+                    </tr>
+                  ) : orders.length === 0 ? (
+                    <tr>
+                      <td colSpan={13} style={{ ...tdStyle, textAlign: "center", padding: "32px", color: textMuted }}>
+                        No orders found
+                      </td>
+                    </tr>
+                  ) : (
+                    orders.map((order, idx) => (
+                      <tr
+                        key={order._id || order.id}
+                        style={{ background: idx % 2 === 1 ? stripeBg : cardBg }}
+                      >
+                        <td style={{ ...tdStyle, whiteSpace: "nowrap" }}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOrderModal(order)}
+                            style={{
+                              background: "none",
+                              border: "none",
+                              padding: 0,
+                              cursor: "pointer",
+                              color: "#0077B6",
+                              fontWeight: 700,
+                              fontSize: "12.5px",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "4px",
+                            }}
+                          >
+                            <span>{order.id}</span>
+                            <Eye size={12} />
+                          </button>
+                        </td>
+                        <td style={{ ...tdStyle, whiteSpace: "nowrap", fontSize: "12px" }}>
+                          {formatLaravelOrderDate(order.createdAt)}
+                        </td>
+                        <td style={{ ...tdStyle, whiteSpace: "nowrap", fontSize: "12px" }}>
+                          {order.deliveredAt
+                            ? formatLaravelOrderDate(order.deliveredAt)
+                            : order.status?.toLowerCase() === "delivered" && order.updatedAt
+                            ? formatLaravelOrderDate(order.updatedAt)
+                            : "-"}
+                        </td>
+                        <td style={{ ...tdStyle, fontWeight: 600 }}>{order.customerName || "-"}</td>
+                        <td style={{ ...tdStyle, fontFamily: "monospace", whiteSpace: "nowrap" }}>
+                          {order.customerPhone || "-"}
+                        </td>
+                        <td style={tdStyle}>{order.shippingAddress?.state || "-"}</td>
+                        <td style={tdStyle}>{order.shippingAddress?.city || "-"}</td>
+                        <td style={{ ...tdStyle, fontWeight: 700, whiteSpace: "nowrap" }}>
+                          ₹{(order.totalAmount || 0).toLocaleString("en-IN")}
+                        </td>
+                        <td style={{ ...tdStyle, fontWeight: 600 }}>
+                          {order.paymentStatus === "Paid" ? "Yes" : "No"}
+                        </td>
+                        <td style={tdStyle}>{order.discountCode || "-"}</td>
+                        <td style={{ ...tdStyle, whiteSpace: "nowrap" }}>
+                          ₹{(order.discountAmount || 0).toLocaleString("en-IN")}
+                        </td>
+                        <td style={{ ...tdStyle, fontWeight: 600 }}>{order.status || "-"}</td>
+                        <td style={tdStyle}>{order.paymentMethod || "-"}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination Footer */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: "12px",
+                padding: "12px 14px",
+                border: `1px solid ${tableBorder}`,
+                borderTop: "none",
+                borderRadius: "0 0 4px 4px",
+                background: theadBg,
+                fontSize: "12.5px",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                <select
+                  value={perPage}
+                  onChange={(e) => {
+                    setPerPage(Number(e.target.value));
+                    setCurrentPage(1);
+                  }}
+                  style={{
+                    height: "30px",
+                    padding: "0 8px",
+                    borderRadius: "4px",
+                    border: `1px solid ${inputBorder}`,
+                    background: inputBg,
+                    color: textMain,
+                    fontSize: "12.5px",
+                  }}
+                >
+                  {[25, 50, 100].map((n) => (
+                    <option key={n} value={n}>
+                      {n} per page
+                    </option>
+                  ))}
+                </select>
+                <span style={{ color: textMuted }}>
+                  Showing{" "}
+                  <strong style={{ color: textMain }}>
+                    {totalCount === 0 ? 0 : (currentPage - 1) * perPage + 1}
+                  </strong>{" "}
+                  to{" "}
+                  <strong style={{ color: textMain }}>
+                    {Math.min(currentPage * perPage, totalCount)}
+                  </strong>{" "}
+                  of <strong style={{ color: textMain }}>{totalCount.toLocaleString()}</strong>{" "}
+                  orders
+                </span>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <button
+                  type="button"
+                  disabled={currentPage <= 1 || loading}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  style={{
+                    padding: "5px 10px",
+                    borderRadius: "4px",
+                    border: `1px solid ${inputBorder}`,
+                    background: inputBg,
+                    color: textMain,
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: currentPage <= 1 ? "not-allowed" : "pointer",
+                    opacity: currentPage <= 1 ? 0.5 : 1,
+                  }}
+                >
+                  Previous
+                </button>
+                <span style={{ padding: "0 8px", fontWeight: 700, color: textMain }}>
+                  Page {currentPage} / {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages || loading}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  style={{
+                    padding: "5px 10px",
+                    borderRadius: "4px",
+                    border: `1px solid ${inputBorder}`,
+                    background: inputBg,
+                    color: textMain,
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: currentPage >= totalPages ? "not-allowed" : "pointer",
+                    opacity: currentPage >= totalPages ? 0.5 : 1,
+                  }}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════════════════
+            3. LARAVEL PRODUCT REPORT (product_report.blade.php)
+        ═══════════════════════════════════════════════════════════════════════ */}
+        {activeTab === "products" && (
+          <div
+            style={{
+              background: cardBg,
+              border: `1px solid ${border}`,
+              borderRadius: "6px",
+              padding: "24px",
+              boxShadow: isDark ? "none" : "0 1px 4px rgba(0,0,0,0.05)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "18px",
+                paddingBottom: "10px",
+                borderBottom: `1px solid ${border}`,
+              }}
+            >
+              <h5 style={{ margin: 0, fontSize: "17px", fontWeight: 700, color: textMain }}>
+                Product Data
+              </h5>
+              <span style={{ fontSize: "12px", fontWeight: 600, color: textMuted }}>
+                Total Catalog Products: {globalSummary.totalProducts.toLocaleString()}
+              </span>
+            </div>
+
+            {/* Exact 3-Column Laravel Export Form (Select Category multiple | Select SubCategory multiple | Export) */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                gap: "16px",
+                alignItems: "end",
+                marginBottom: "20px",
+              }}
+            >
+              <MultiSelectBox
+                label="Select Category"
+                placeholder="Select Category..."
+                includeAllOption
+                options={categories.map((c) => ({ value: c.id || c.slug, label: c.name }))}
+                selected={selectedCategories}
+                onChange={(vals) => {
+                  setSelectedCategories(vals);
+                  setSelectedSubcategories([]);
+                }}
+                isDark={isDark}
+              />
+
+              <MultiSelectBox
+                label="Select SubCategory"
+                placeholder="Select SubCategory..."
+                options={filteredSubcategories.map((s) => ({
+                  value: s.id || s.name,
+                  label: s.name,
+                }))}
+                selected={selectedSubcategories}
+                onChange={setSelectedSubcategories}
+                isDark={isDark}
+              />
+
+              <div>
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={() => handleExport("xlsx")}
+                  style={{
+                    height: "38px",
+                    padding: "0 24px",
+                    borderRadius: "4px",
+                    border: "none",
+                    background: "#198754",
+                    color: "#FFFFFF",
+                    fontSize: "13.5px",
+                    fontWeight: 700,
+                    cursor: exporting ? "wait" : "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "7px",
+                  }}
+                >
+                  <FileSpreadsheet size={15} />
+                  <span>{exporting ? "Exporting..." : "Export"}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Optional Stock / Status refinement */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: "16px",
+                paddingTop: "16px",
+                borderTop: `1px dashed ${border}`,
+              }}
+            >
+              <div>
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: textMuted, marginBottom: "5px" }}>
                   Stock Status (Optional)
                 </label>
                 <select
                   value={productStock}
                   onChange={(e) => setProductStock(e.target.value)}
-                  style={{
-                    width: "100%",
-                    height: "44px",
-                    padding: "0 14px",
-                    borderRadius: "8px",
-                    border: `1px solid ${inputBorder}`,
-                    background: inputBg,
-                    color: textMain,
-                    fontSize: "13.5px",
-                    fontWeight: 600,
-                    outline: "none",
-                  }}
+                  style={fieldInputStyle}
                 >
                   <option value="all">All Stock Status</option>
                   <option value="in_stock">In Stock (&gt; 0)</option>
@@ -1525,24 +2041,13 @@ function AdminReportsContent() {
               </div>
 
               <div>
-                <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: textMain, marginBottom: "8px" }}>
+                <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: textMuted, marginBottom: "5px" }}>
                   Catalog Status (Optional)
                 </label>
                 <select
                   value={productStatus}
                   onChange={(e) => setProductStatus(e.target.value)}
-                  style={{
-                    width: "100%",
-                    height: "44px",
-                    padding: "0 14px",
-                    borderRadius: "8px",
-                    border: `1px solid ${inputBorder}`,
-                    background: inputBg,
-                    color: textMain,
-                    fontSize: "13.5px",
-                    fontWeight: 600,
-                    outline: "none",
-                  }}
+                  style={fieldInputStyle}
                 >
                   <option value="All">All Statuses</option>
                   <option value="Active">Active</option>
@@ -1550,135 +2055,19 @@ function AdminReportsContent() {
                 </select>
               </div>
             </div>
-
-            {/* Quick Export Summary Box */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                gap: "14px",
-                background: isDark ? "#161B22" : "#F8FAFC",
-                border: `1px solid ${border}`,
-                borderRadius: "10px",
-                padding: "18px",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-                <Layers size={18} style={{ color: "#0077B6", marginTop: "2px", flexShrink: 0 }} />
-                <div>
-                  <div style={{ fontSize: "13px", fontWeight: 700, color: textMain }}>51 Standard Columns</div>
-                  <div style={{ fontSize: "12px", color: textMuted }}>Complete RN Laravel schema mapping</div>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-                <DollarSign size={18} style={{ color: "#059669", marginTop: "2px", flexShrink: 0 }} />
-                <div>
-                  <div style={{ fontSize: "13px", fontWeight: 700, color: textMain }}>Multi-Tier Pricing</div>
-                  <div style={{ fontSize: "12px", color: textMuted }}>India MRP, Selling, Tier 1, Export rates</div>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-                <Package size={18} style={{ color: "#7C3AED", marginTop: "2px", flexShrink: 0 }} />
-                <div>
-                  <div style={{ fontSize: "13px", fontWeight: 700, color: textMain }}>Cartons & Logistics</div>
-                  <div style={{ fontSize: "12px", color: textMuted }}>Inner pcs, Mid/Master Carton, LBH wt</div>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-                <ShieldCheck size={18} style={{ color: "#D97706", marginTop: "2px", flexShrink: 0 }} />
-                <div>
-                  <div style={{ fontSize: "13px", fontWeight: 700, color: textMain }}>Warranty & Marketplaces</div>
-                  <div style={{ fontSize: "12px", color: textMuted }}>Warranty years, Amazon & Flipkart links</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Data Tables (For Orders & Remarks) */}
-        {activeTab === "orders" ? (
-          <AdminDataTable
-            isDark={isDark}
-            loading={loading}
-            columns={orderColumns}
-            data={orders}
-            keyExtractor={(o) => o.id}
-          />
-        ) : activeTab === "remarks" ? (
-          <AdminDataTable
-            isDark={isDark}
-            loading={loading}
-            columns={remarkColumns}
-            data={remarkLogs}
-            keyExtractor={(l, idx) => l._id || l.id || idx}
-          />
-        ) : null}
-
-        {/* Pagination Bar (For Orders & Remarks) */}
-        {activeTab !== "products" && (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginTop: "20px",
-              padding: "12px 16px",
-              background: cardBg,
-              border: `1px solid ${border}`,
-              borderRadius: "10px",
-              fontSize: "13px",
-              flexWrap: "wrap",
-              gap: "10px",
-            }}
-          >
-            <div style={{ color: textMuted }}>
-              Showing <b>{totalCount === 0 ? 0 : (currentPage - 1) * 50 + 1}</b> to{" "}
-              <b>{Math.min(currentPage * 50, totalCount)}</b> of <b>{totalCount}</b> records
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <AdminButton
-                variant="secondary"
-                size="sm"
-                icon={<ChevronLeft size={14} />}
-                isDark={isDark}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage <= 1 || loading}
-              >
-                Previous
-              </AdminButton>
-
-              <span style={{ fontWeight: 700, padding: "0 8px" }}>
-                Page {currentPage} of {totalPages}
-              </span>
-
-              <AdminButton
-                variant="secondary"
-                size="sm"
-                isDark={isDark}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={currentPage >= totalPages || loading}
-              >
-                Next
-                <ChevronRight size={14} style={{ marginLeft: "4px" }} />
-              </AdminButton>
-            </div>
           </div>
         )}
       </main>
 
-      {/* Order Detail Modal */}
+      {/* Order Detail Quick Preview Modal */}
       {selectedOrderModal && (
         <div
           style={{
             position: "fixed",
             inset: 0,
             zIndex: 9999,
-            background: "rgba(0, 0, 0, 0.65)",
-            backdropFilter: "blur(4px)",
+            background: "rgba(0, 0, 0, 0.6)",
+            backdropFilter: "blur(3px)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1690,33 +2079,33 @@ function AdminReportsContent() {
             style={{
               background: cardBg,
               border: `1px solid ${border}`,
-              borderRadius: "14px",
-              maxWidth: "700px",
+              borderRadius: "8px",
+              maxWidth: "680px",
               width: "100%",
-              maxHeight: "90vh",
+              maxHeight: "88vh",
               overflowY: "auto",
-              padding: "24px",
+              padding: "22px",
               boxSizing: "border-box",
               color: textMain,
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "18px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", paddingBottom: "10px", borderBottom: `1px solid ${border}` }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: "20px", fontWeight: 800, color: "#0077B6" }}>
+                <h4 style={{ margin: 0, fontSize: "18px", fontWeight: 800, color: "#0077B6" }}>
                   {selectedOrderModal.id}
-                </h3>
-                <div style={{ fontSize: "12px", color: textMuted, marginTop: "4px" }}>
-                  Placed on: {new Date(selectedOrderModal.createdAt).toLocaleString("en-IN")}
+                </h4>
+                <div style={{ fontSize: "12px", color: textMuted }}>
+                  {formatLaravelOrderDate(selectedOrderModal.createdAt)}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedOrderModal(null)}
                 style={{
-                  background: isDark ? "#21262D" : "#E2E8F0",
+                  background: isDark ? "#21262D" : "#E9ECEF",
                   border: "none",
-                  borderRadius: "8px",
+                  borderRadius: "4px",
                   padding: "6px 12px",
                   cursor: "pointer",
                   color: textMain,
@@ -1727,23 +2116,16 @@ function AdminReportsContent() {
               </button>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px" }}>
-              <div style={{ padding: "14px", background: inputBg, borderRadius: "8px", border: `1px solid ${border}` }}>
-                <div style={{ fontSize: "11px", fontWeight: 700, color: textMuted, textTransform: "uppercase" }}>
-                  Customer Information
-                </div>
-                <div style={{ fontWeight: 700, marginTop: "6px" }}>{selectedOrderModal.customerName}</div>
-                <div style={{ fontSize: "12px", color: textMuted }}>{selectedOrderModal.customerPhone}</div>
-                {selectedOrderModal.customerEmail && (
-                  <div style={{ fontSize: "12px", color: textMuted }}>{selectedOrderModal.customerEmail}</div>
-                )}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "16px", fontSize: "13px" }}>
+              <div style={{ padding: "12px", border: `1px solid ${border}`, borderRadius: "4px" }}>
+                <div style={{ fontSize: "11px", fontWeight: 700, color: textMuted, textTransform: "uppercase" }}>Customer</div>
+                <div style={{ fontWeight: 700, marginTop: "4px" }}>{selectedOrderModal.customerName}</div>
+                <div style={{ color: textMuted }}>{selectedOrderModal.customerPhone}</div>
+                {selectedOrderModal.customerEmail && <div style={{ color: textMuted }}>{selectedOrderModal.customerEmail}</div>}
               </div>
-
-              <div style={{ padding: "14px", background: inputBg, borderRadius: "8px", border: `1px solid ${border}` }}>
-                <div style={{ fontSize: "11px", fontWeight: 700, color: textMuted, textTransform: "uppercase" }}>
-                  Delivery Address
-                </div>
-                <div style={{ fontSize: "12px", marginTop: "6px", lineHeight: "1.4" }}>
+              <div style={{ padding: "12px", border: `1px solid ${border}`, borderRadius: "4px" }}>
+                <div style={{ fontSize: "11px", fontWeight: 700, color: textMuted, textTransform: "uppercase" }}>Address</div>
+                <div style={{ marginTop: "4px" }}>
                   {selectedOrderModal.shippingAddress?.address || "-"}
                   <br />
                   {selectedOrderModal.shippingAddress?.city}, {selectedOrderModal.shippingAddress?.state} -{" "}
@@ -1752,67 +2134,44 @@ function AdminReportsContent() {
               </div>
             </div>
 
-            <div style={{ marginBottom: "20px" }}>
-              <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "8px" }}>Ordered Items</div>
-              <div style={{ border: `1px solid ${border}`, borderRadius: "8px", overflow: "hidden" }}>
-                {(selectedOrderModal.items || []).map((it, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      padding: "10px 14px",
-                      borderBottom: idx === (selectedOrderModal.items?.length || 0) - 1 ? "none" : `1px solid ${border}`,
-                      fontSize: "12.5px",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      {it.image && (
-                        <img
-                          src={it.image}
-                          alt={it.name}
-                          style={{ width: "36px", height: "36px", objectFit: "contain", borderRadius: "4px" }}
-                        />
-                      )}
-                      <div>
-                        <div style={{ fontWeight: 700 }}>{it.name}</div>
+            <div style={{ marginBottom: "14px" }}>
+              <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "6px" }}>Ordered Items</div>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr>
+                    <th style={thStyle}>Item</th>
+                    <th style={thStyle}>Qty</th>
+                    <th style={thStyle}>Price</th>
+                    <th style={thStyle}>Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(selectedOrderModal.items || []).map((it, idx) => (
+                    <tr key={idx}>
+                      <td style={tdStyle}>
+                        <div style={{ fontWeight: 600 }}>{it.name}</div>
                         <div style={{ fontSize: "11px", color: textMuted }}>
-                          {it.code || it.productCode || ""} {it.color ? `• ${it.color}` : ""} {it.size ? `• ${it.size}` : ""}
+                          {it.code || it.productCode || ""}
                         </div>
-                      </div>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontWeight: 700 }}>
-                        ₹{it.price} × {it.quantity}
-                      </div>
-                      <div style={{ fontWeight: 800, color: "#0077B6" }}>
+                      </td>
+                      <td style={tdStyle}>{it.quantity}</td>
+                      <td style={tdStyle}>₹{it.price}</td>
+                      <td style={{ ...tdStyle, fontWeight: 700 }}>
                         ₹{(it.totalAmount || it.price * it.quantity).toLocaleString("en-IN")}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "14px 16px",
-                borderRadius: "8px",
-                background: isDark ? "rgba(56, 139, 253, 0.1)" : "#E0F2FE",
-                color: textMain,
-              }}
-            >
-              <div>
-                <span style={{ fontSize: "12px", color: textMuted }}>Payment: </span>
-                <b>{selectedOrderModal.paymentMethod}</b> ({selectedOrderModal.paymentStatus})
-              </div>
-              <div style={{ fontSize: "18px", fontWeight: 800, color: "#0077B6" }}>
-                Total: ₹{selectedOrderModal.totalAmount.toLocaleString("en-IN")}
-              </div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "10px", borderTop: `1px solid ${border}` }}>
+              <span style={{ fontSize: "13px" }}>
+                Payment: <strong>{selectedOrderModal.paymentMethod}</strong> ({selectedOrderModal.paymentStatus})
+              </span>
+              <span style={{ fontSize: "17px", fontWeight: 800, color: "#0077B6" }}>
+                Total: ₹{(selectedOrderModal.totalAmount || 0).toLocaleString("en-IN")}
+              </span>
             </div>
           </div>
         </div>

@@ -1,7 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp, Circle } from "lucide-react";
 import { SidebarNavItem } from "@/config/adminNavigation";
 
@@ -16,7 +17,7 @@ interface SidebarDropdownItemProps {
   onCloseMobile?: () => void;
 }
 
-export default function SidebarDropdownItem({
+function SidebarDropdownItemInner({
   item,
   pathname,
   isCollapsed,
@@ -27,14 +28,21 @@ export default function SidebarDropdownItem({
   onCloseMobile,
 }: SidebarDropdownItemProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const currentSearch = searchParams ? searchParams.toString() : "";
 
-  // Helper to check if any child is active
+  // Helper to check if any child is active (reactive to query params like ?tab=remarks)
   const isChildActive = (href: string) => {
     if (href.includes("?")) {
       const [path, query] = href.split("?");
-      return pathname === path && typeof window !== "undefined" && window.location.search.includes(query);
+      if (pathname !== path) return false;
+      const targetParams = new URLSearchParams(query);
+      for (const [k, v] of targetParams.entries()) {
+        if (searchParams?.get(k) !== v) return false;
+      }
+      return true;
     }
-    return pathname === href;
+    return pathname === href && !currentSearch;
   };
 
   const hasActiveChild = item.children?.some((child) => isChildActive(child.href)) || false;
@@ -215,5 +223,13 @@ export default function SidebarDropdownItem({
         </div>
       )}
     </div>
+  );
+}
+
+export default function SidebarDropdownItem(props: SidebarDropdownItemProps) {
+  return (
+    <Suspense fallback={null}>
+      <SidebarDropdownItemInner {...props} />
+    </Suspense>
   );
 }

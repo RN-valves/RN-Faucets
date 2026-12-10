@@ -212,96 +212,130 @@ export async function GET(request: Request) {
     // 2. PRODUCT CATALOG REPORT (Matching Laravel: productReport & ProductExport)
     // ─────────────────────────────────────────────────────────────
     if (type === "products" || type === "inventory") {
-      const productQuery: any = {};
+      const productAnd: any[] = [];
       const categoryIdParam = searchParams.get("categoryId") || searchParams.get("category_id") || "all";
       const subcategoryIdParam = searchParams.get("subcategoryId") || searchParams.get("subcategory_id") || "all";
       const statusParam = searchParams.get("status") || "All";
       const stockParam = searchParams.get("stock") || "all";
 
-      // Category Filter (support id, name, or slug)
-      if (categoryIdParam && categoryIdParam.toLowerCase() !== "all") {
-        const catDoc = await db.collection("categories").findOne({
-          $or: [
-            { id: categoryIdParam },
-            { slug: categoryIdParam },
-            { name: categoryIdParam },
-          ],
-        });
-        if (catDoc) {
-          productQuery.$or = [
-            { category: catDoc.name },
-            { category: catDoc.id },
-            { category: catDoc.slug },
-            { categoryId: catDoc.id },
-          ];
+      const selectedCatTokens = categoryIdParam
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s && s.toLowerCase() !== "all");
+
+      // Multi-Category Filter (supports single or comma-separated ids/names/slugs)
+      if (selectedCatTokens.length > 0) {
+        const catDocs = await db
+          .collection("categories")
+          .find({
+            $or: [
+              { id: { $in: selectedCatTokens } },
+              { slug: { $in: selectedCatTokens } },
+              { name: { $in: selectedCatTokens } },
+            ],
+          })
+          .toArray();
+
+        if (catDocs.length > 0) {
+          const catNames = catDocs.map((c: any) => c.name).filter(Boolean);
+          const catIds = catDocs.map((c: any) => c.id).filter(Boolean);
+          const catSlugs = catDocs.map((c: any) => c.slug).filter(Boolean);
+          productAnd.push({
+            $or: [
+              { category: { $in: [...catNames, ...catIds, ...catSlugs] } },
+              { categoryId: { $in: catIds } },
+            ],
+          });
         } else {
-          productQuery.category = { $regex: new RegExp(escapeRegex(categoryIdParam), "i") };
+          productAnd.push({
+            category: { $in: selectedCatTokens.map((t) => new RegExp(escapeRegex(t), "i")) },
+          });
         }
       }
 
-      // Subcategory Filter
-      if (subcategoryIdParam && subcategoryIdParam.toLowerCase() !== "all") {
-        const subDoc = await db.collection("subcategories").findOne({
-          $or: [
-            { id: subcategoryIdParam },
-            { slug: subcategoryIdParam },
-            { name: subcategoryIdParam },
-          ],
-        });
-        if (subDoc) {
-          productQuery.$and = [
-            ...(productQuery.$and || []),
-            {
-              $or: [
-                { subcategoryId: subDoc.id },
-                { subcategoryName: subDoc.name },
-                { subcategory: subDoc.name },
-              ],
-            },
-          ];
+      const selectedSubTokens = subcategoryIdParam
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s && s.toLowerCase() !== "all");
+
+      // Multi-Subcategory Filter
+      if (selectedSubTokens.length > 0) {
+        const subDocs = await db
+          .collection("subcategories")
+          .find({
+            $or: [
+              { id: { $in: selectedSubTokens } },
+              { slug: { $in: selectedSubTokens } },
+              { name: { $in: selectedSubTokens } },
+            ],
+          })
+          .toArray();
+
+        if (subDocs.length > 0) {
+          const subIds = subDocs.map((s: any) => s.id).filter(Boolean);
+          const subNames = subDocs.map((s: any) => s.name).filter(Boolean);
+          productAnd.push({
+            $or: [
+              { subcategoryId: { $in: subIds } },
+              { subcategoryName: { $in: subNames } },
+              { subcategory: { $in: subNames } },
+            ],
+          });
         } else {
-          productQuery.subcategoryName = { $regex: new RegExp(escapeRegex(subcategoryIdParam), "i") };
+          productAnd.push({
+            subcategoryName: { $in: selectedSubTokens.map((t) => new RegExp(escapeRegex(t), "i")) },
+          });
         }
       }
 
       // Status Filter
       if (statusParam && statusParam !== "All") {
-        productQuery.status = { $regex: new RegExp(`^${escapeRegex(statusParam)}$`, "i") };
+        productAnd.push({ status: { $regex: new RegExp(`^${escapeRegex(statusParam)}$`, "i") } });
       }
 
       // Stock Filter
       if (stockParam === "in_stock") {
-        productQuery.$or = [
-          { stock: { $gt: 0 } },
-          { stockPcs: { $gt: 0 } },
-          { status: "In Stock" },
-        ];
+        productAnd.push({
+          $or: [
+            { stock: { $gt: 0 } },
+            { stockPcs: { $gt: 0 } },
+            { status: "In Stock" },
+          ],
+        });
       } else if (stockParam === "out_of_stock") {
-        productQuery.$or = [
-          { stock: { $lte: 0 } },
-          { stockPcs: { $lte: 0 } },
-          { status: "Out of Stock" },
-        ];
+        productAnd.push({
+          $or: [
+            { stock: { $lte: 0 } },
+            { stockPcs: { $lte: 0 } },
+            { status: "Out of Stock" },
+          ],
+        });
       } else if (stockParam === "low_stock") {
-        productQuery.$or = [
-          { stock: { $gt: 0, $lte: 10 } },
-          { stockPcs: { $gt: 0, $lte: 10 } },
-        ];
+        productAnd.push({
+          $or: [
+            { stock: { $gt: 0, $lte: 10 } },
+            { stockPcs: { $gt: 0, $lte: 10 } },
+          ],
+        });
       }
 
       // Search Query
       if (q) {
         const cleanQ = escapeRegex(q);
-        productQuery.$or = [
-          { name: { $regex: cleanQ, $options: "i" } },
-          { article: { $regex: cleanQ, $options: "i" } },
-          { skuCode: { $regex: cleanQ, $options: "i" } },
-          { code: { $regex: cleanQ, $options: "i" } },
-          { brand: { $regex: cleanQ, $options: "i" } },
-          { material: { $regex: cleanQ, $options: "i" } },
-          { colorName: { $regex: cleanQ, $options: "i" } },
-        ];
+        productAnd.push({
+          $or: [
+            { name: { $regex: cleanQ, $options: "i" } },
+            { article: { $regex: cleanQ, $options: "i" } },
+            { skuCode: { $regex: cleanQ, $options: "i" } },
+            { code: { $regex: cleanQ, $options: "i" } },
+            { brand: { $regex: cleanQ, $options: "i" } },
+            { material: { $regex: cleanQ, $options: "i" } },
+            { colorName: { $regex: cleanQ, $options: "i" } },
+          ],
+        });
       }
+
+      const productQuery = productAnd.length > 0 ? { $and: productAnd } : {};
 
       // Load categories & subcategories for filter selection
       const [categories, subcategories, filteredCount, products] = await Promise.all([
@@ -311,9 +345,7 @@ export async function GET(request: Request) {
           .toArray(),
         db.collection("subcategories")
           .find(
-            categoryIdParam && categoryIdParam.toLowerCase() !== "all"
-              ? { categoryId: categoryIdParam }
-              : {},
+            {},
             { projection: { id: 1, categoryId: 1, categoryName: 1, name: 1, slug: 1 } }
           )
           .sort({ name: 1 })
@@ -343,51 +375,108 @@ export async function GET(request: Request) {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // 3. REMARK LOGS REPORT (Matching Laravel: remarkLogs.index & RemarkLogTable)
+    // 3. REMARK LOGS REPORT (Matching Laravel: remarkLogs.index & RemarkLogTable PowerGrid)
     // ─────────────────────────────────────────────────────────────
-    const remarkQuery: any = {};
+    const remarkAnd: any[] = [];
     const remarkParam = searchParams.get("remark") || "All";
     const adminUserParam = searchParams.get("adminUser") || searchParams.get("user_id") || "All";
     const fromDateStr = searchParams.get("fromDate") || searchParams.get("from_date");
     const toDateStr = searchParams.get("toDate") || searchParams.get("to_date");
 
+    // Per-column PowerGrid inline filters
+    const colId = (searchParams.get("colId") || "").trim();
+    const colDate = (searchParams.get("colDate") || "").trim();
+    const colCustomerName = (searchParams.get("colCustomerName") || "").trim();
+    const colCustomerMobile = (searchParams.get("colCustomerMobile") || "").trim();
+    const colCallerName = (searchParams.get("colCallerName") || "").trim();
+    const colContent = (searchParams.get("colContent") || "").trim();
+
+    // Column sorting
+    const sortByParam = (searchParams.get("sortBy") || "createdAt").trim();
+    const sortDirParam = (searchParams.get("sortDir") || "desc").toLowerCase() === "asc" ? 1 : -1;
+    const allowedSortMap: Record<string, string> = {
+      id: "legacyId",
+      createdAt: "createdAt",
+      customerName: "customerName",
+      customerMobile: "customerMobile",
+      adminUserName: "adminUserName",
+      remark: "remark",
+      message: "message",
+    };
+    const sortField = allowedSortMap[sortByParam] || "createdAt";
+
     const fromDate = parseDateBoundary(fromDateStr, false);
     const toDate = parseDateBoundary(toDateStr, true);
 
     if (fromDate && toDate) {
-      remarkQuery.createdAt = { $gte: fromDate, $lte: toDate };
+      remarkAnd.push({ createdAt: { $gte: fromDate, $lte: toDate } });
     } else if (fromDate) {
-      remarkQuery.createdAt = { $gte: fromDate };
+      remarkAnd.push({ createdAt: { $gte: fromDate } });
     } else if (toDate) {
-      remarkQuery.createdAt = { $lte: toDate };
+      remarkAnd.push({ createdAt: { $lte: toDate } });
+    }
+
+    if (colDate) {
+      // Support YYYY-MM-DD exact day filter in PowerGrid inline date box
+      const dayStart = parseDateBoundary(colDate, false);
+      const dayEnd = parseDateBoundary(colDate, true);
+      if (dayStart && dayEnd) {
+        remarkAnd.push({ createdAt: { $gte: dayStart, $lte: dayEnd } });
+      }
+    }
+
+    if (colId) {
+      const numId = Number(colId);
+      const idOr: any[] = [{ id: { $regex: escapeRegex(colId), $options: "i" } }];
+      if (!isNaN(numId)) idOr.push({ legacyId: numId });
+      remarkAnd.push({ $or: idOr });
+    }
+
+    if (colCustomerName) {
+      remarkAnd.push({ customerName: { $regex: escapeRegex(colCustomerName), $options: "i" } });
+    }
+    if (colCustomerMobile) {
+      remarkAnd.push({ customerMobile: { $regex: escapeRegex(colCustomerMobile), $options: "i" } });
+    }
+    if (colCallerName) {
+      remarkAnd.push({ adminUserName: { $regex: escapeRegex(colCallerName), $options: "i" } });
+    }
+    if (colContent) {
+      remarkAnd.push({ message: { $regex: escapeRegex(colContent), $options: "i" } });
     }
 
     if (remarkParam && remarkParam !== "All") {
-      remarkQuery.remark = { $regex: new RegExp(`^${escapeRegex(remarkParam)}$`, "i") };
+      remarkAnd.push({ remark: { $regex: new RegExp(`^${escapeRegex(remarkParam)}$`, "i") } });
     }
 
     if (adminUserParam && adminUserParam !== "All") {
       const numUserId = Number(adminUserParam);
       if (!isNaN(numUserId) && numUserId > 0) {
-        remarkQuery.$or = [
-          { adminUserId: numUserId },
-          { adminUserName: { $regex: new RegExp(escapeRegex(adminUserParam), "i") } },
-        ];
+        remarkAnd.push({
+          $or: [
+            { adminUserId: numUserId },
+            { adminUserName: { $regex: new RegExp(escapeRegex(adminUserParam), "i") } },
+          ],
+        });
       } else {
-        remarkQuery.adminUserName = { $regex: new RegExp(`^${escapeRegex(adminUserParam)}$`, "i") };
+        remarkAnd.push({ adminUserName: { $regex: new RegExp(`^${escapeRegex(adminUserParam)}$`, "i") } });
       }
     }
 
     if (q) {
       const cleanQ = escapeRegex(q);
-      remarkQuery.$or = [
-        { customerName: { $regex: cleanQ, $options: "i" } },
-        { customerMobile: { $regex: cleanQ, $options: "i" } },
-        { adminUserName: { $regex: cleanQ, $options: "i" } },
-        { message: { $regex: cleanQ, $options: "i" } },
-        { remark: { $regex: cleanQ, $options: "i" } },
-      ];
+      remarkAnd.push({
+        $or: [
+          { customerName: { $regex: cleanQ, $options: "i" } },
+          { customerMobile: { $regex: cleanQ, $options: "i" } },
+          { adminUserName: { $regex: cleanQ, $options: "i" } },
+          { message: { $regex: cleanQ, $options: "i" } },
+          { remark: { $regex: cleanQ, $options: "i" } },
+        ],
+      });
     }
+
+    const remarkQuery = remarkAnd.length > 0 ? { $and: remarkAnd } : {};
 
     const [filteredCount, distinctRemarks, distinctAdmins, logs] = await Promise.all([
       db.collection("remark_logs").countDocuments(remarkQuery),
@@ -395,7 +484,7 @@ export async function GET(request: Request) {
       db.collection("remark_logs").distinct("adminUserName"),
       db.collection("remark_logs")
         .find(remarkQuery)
-        .sort({ createdAt: -1 })
+        .sort({ [sortField]: sortDirParam, createdAt: -1 })
         .skip(skip)
         .limit(limitNum)
         .toArray(),
@@ -408,11 +497,11 @@ export async function GET(request: Request) {
         page: pageNum,
         limit: limitNum,
         totalCount: filteredCount,
-        totalPages: Math.ceil(filteredCount / limitNum),
+        totalPages: Math.max(1, Math.ceil(filteredCount / limitNum)),
       },
       filterOptions: {
-        remarks: distinctRemarks.filter(Boolean),
-        admins: distinctAdmins.filter(Boolean),
+        remarks: distinctRemarks.filter(Boolean).sort(),
+        admins: distinctAdmins.filter(Boolean).sort(),
       },
       globalSummary,
     });
