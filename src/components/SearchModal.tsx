@@ -222,10 +222,14 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
 
     setLoading(true);
+    const controller = new AbortController();
     const timeoutId = setTimeout(async () => {
       try {
         // 1. Fetch matching products from API
-        const prodRes = await fetch(`/api/products?q=${encodeURIComponent(trimmed)}&limit=12`);
+        const prodRes = await fetch(`/api/products?q=${encodeURIComponent(trimmed)}&limit=12`, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
         let prodList: ProductItem[] = [];
         if (prodRes.ok) {
           const data = await prodRes.json();
@@ -315,14 +319,21 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
         setProducts(prodList.slice(0, 8));
         setMatchingCategories(finalCategories.slice(0, 8));
-      } catch (err) {
-        console.error("Search fetch error:", err);
+      } catch (err: any) {
+        if (err?.name !== "AbortError") {
+          console.error("Search fetch error:", err);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }, 200);
 
-    return () => clearTimeout(timeoutId);
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [query, allCategories]);
 
   const handleProductClick = useCallback(

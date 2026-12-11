@@ -83,6 +83,44 @@ async function executeProductQuery(
 
     let keywordConditionRef: Record<string, unknown> | null = null;
 
+    // 0. Fast-path indexed lookup for exact SKU / product code queries (avoids 14-field regex scan)
+    const trimmedQ = q.trim();
+    const isExactSkuPattern =
+      !isAll &&
+      trimmedQ &&
+      !category &&
+      !subcategory &&
+      !searchParams.get("color") &&
+      !searchParams.get("size") &&
+      !searchParams.get("minPrice") &&
+      !searchParams.get("maxPrice") &&
+      /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9_-]{5,28}$/.test(trimmedQ);
+
+    if (isExactSkuPattern && !countOnly) {
+      const upperSku = trimmedQ.toUpperCase();
+      const fastSkuHits = await Product.find({
+        $or: [{ code: upperSku }, { skuCode: upperSku }, { id: trimmedQ }],
+        isVisibleWebsite: { $ne: false },
+        status: { $nin: ["Inactive", "InActive", "inactive", "Discontinued", "discontinued"] },
+      })
+        .select("-bullets -description -keywords -searchKeywords -gallery")
+        .limit(limit > 0 ? limit : 50)
+        .lean();
+
+      if (fastSkuHits.length > 0) {
+        if (limit > 0) {
+          return {
+            products: fastSkuHits,
+            total: fastSkuHits.length,
+            page: 1,
+            totalPages: 1,
+            hasMore: false,
+          };
+        }
+        return fastSkuHits;
+      }
+    }
+
     // 1. Comprehensive multi-field & natural-language text search (SKU, Article, Name, Category, Color, Price Range)
     if (q) {
       // Remove commas inside numbers (e.g. "14,000" -> "14000")

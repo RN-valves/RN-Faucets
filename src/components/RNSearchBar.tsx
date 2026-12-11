@@ -313,14 +313,21 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
     }
 
     setLoading(true);
+    const controller = new AbortController();
     const delayDebounce = setTimeout(async () => {
       try {
         const [prodRes, aiRes] = await Promise.allSettled([
-          fetch(`/api/products?q=${encodeURIComponent(trimmed)}&limit=6`),
+          fetch(`/api/products?q=${encodeURIComponent(trimmed)}&limit=6`, {
+            signal: controller.signal,
+          }),
           trimmed.length >= 2
-            ? fetch(`/api/search/phrases?q=${encodeURIComponent(trimmed)}`)
+            ? fetch(`/api/search/phrases?q=${encodeURIComponent(trimmed)}`, {
+                signal: controller.signal,
+              })
             : Promise.resolve(null),
         ]);
+
+        if (controller.signal.aborted) return;
 
         let apiMatches: string[] = [];
         if (prodRes.status === "fulfilled" && prodRes.value && prodRes.value.ok) {
@@ -350,14 +357,21 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
         ).slice(0, 8);
 
         setSuggestions(combined);
-      } catch (err) {
-        console.error("Search suggestions error:", err);
+      } catch (err: any) {
+        if (err?.name !== "AbortError") {
+          console.error("Search suggestions error:", err);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
-    }, 150);
+    }, 180);
 
-    return () => clearTimeout(delayDebounce);
+    return () => {
+      clearTimeout(delayDebounce);
+      controller.abort();
+    };
   }, [query, fullPhraseCorpus]);
 
   const handleSelectSuggestion = (term: string) => {
