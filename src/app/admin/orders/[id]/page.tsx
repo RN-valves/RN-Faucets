@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAdminTheme } from "@/app/admin/layout";
 import AdminHeader from "@/components/admin/AdminHeader";
+import { formatOrderDateTimeIST, formatOrderDateIST } from "@/utils/dateTime";
 import {
   ArrowLeft,
   FileText,
@@ -1537,7 +1538,7 @@ export default function AdminOrderDetailPage() {
                               {item.price * item.quantity}
                             </td>
                             <td style={{ padding: "8px", textAlign: "center", color: textMain, fontSize: "11px", whiteSpace: "nowrap" }}>
-                              {order.orderDate || new Date(order.createdAt || "").toLocaleDateString("en-IN")}
+                              {formatOrderDateTimeIST(order.createdAt, order.orderDate)}
                             </td>
                           </tr>
                         ))
@@ -1581,7 +1582,7 @@ export default function AdminOrderDetailPage() {
                     logsList.map((log, idx) => (
                       <div key={idx} style={{ paddingBottom: "8px", borderBottom: `1px solid ${border}`, marginBottom: "8px" }}>
                         <div style={{ fontWeight: 700, color: textMain }}>{log.user_name || "System"}</div>
-                        <div style={{ color: textMuted, fontSize: "11px" }}>{log.created_at ? new Date(log.created_at).toLocaleString("en-IN") : "—"}</div>
+                        <div style={{ color: textMuted, fontSize: "11px" }}>{formatOrderDateTimeIST(log.created_at)}</div>
                         <div style={{ color: textMain }}>
                           <strong>{log.change_value}</strong> ({log.change_type})
                         </div>
@@ -1590,7 +1591,7 @@ export default function AdminOrderDetailPage() {
                   ) : (
                     <div>
                       <div style={{ fontWeight: 700, color: textMain }}>{customerName}</div>
-                      <div style={{ color: textMuted, fontSize: "11px" }}>{order.orderDate || new Date(order.createdAt || "").toLocaleString("en-IN")}</div>
+                      <div style={{ color: textMuted, fontSize: "11px" }}>{formatOrderDateTimeIST(order.createdAt, order.orderDate)}</div>
                       <div style={{ color: textMain }}>
                         <strong>{order.status}</strong> (status)
                       </div>
@@ -2363,7 +2364,7 @@ export default function AdminOrderDetailPage() {
                 RNOD #{order.id ? (order.id.replace(/\D/g, "") || order.id) : ""}
               </h2>
               <p style={{ margin: "2px 0", fontSize: "13px", color: "#333333" }}>
-                Date: {order.createdAt ? new Date(order.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                Date: {formatOrderDateIST(order.createdAt, order.orderDate)}
               </p>
             </div>
           </div>

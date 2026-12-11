@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import AdminHeader from "@/components/admin/AdminHeader";
+import { formatOrderDateTimeIST } from "@/utils/dateTime";
 import { useAdminTheme } from "@/app/admin/layout";
 import AdminButton from "@/components/admin/ui/AdminButton";
 import AdminTabs from "@/components/admin/ui/AdminTabs";
@@ -388,7 +389,7 @@ function OrdersContent() {
   const exportOrdersToExcel = () => {
     const exportData = orders.map((o) => ({
       "Order ID": o.id,
-      "Order Date": o.orderDate,
+      "Order Date": formatOrderDateTimeIST(o.createdAt, o.orderDate),
       "Customer Name": o.customerName,
       "Customer Phone": o.customerPhone,
       "Customer Email": o.customerEmail,
@@ -425,7 +426,7 @@ function OrdersContent() {
       "Gateway": p.paymentGateway,
       "Pay Link ID": p.payLinkId,
       "Short URL": p.shortUrl,
-      "Created At": p.createdAt ? new Date(p.createdAt).toLocaleString("en-IN") : "",
+      "Created At": formatOrderDateTimeIST(p.createdAt),
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(exportData);
@@ -449,7 +450,7 @@ function OrdersContent() {
             <div style={{ fontWeight: 800, color: "#0077B6", textDecoration: "underline", textUnderlineOffset: "3px" }}>
               {cleanId}
             </div>
-            <div style={{ fontSize: "11.5px", opacity: 0.7 }}>{o.orderDate}</div>
+            <div style={{ fontSize: "11.5px", opacity: 0.7 }}>{formatOrderDateTimeIST(o.createdAt, o.orderDate)}</div>
           </div>
         );
       },

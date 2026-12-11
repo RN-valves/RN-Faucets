@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Printer, Download, Loader2 } from "lucide-react";
+import { formatOrderDateIST } from "@/utils/dateTime";
 
 interface OrderItem {
   id?: string;
@@ -232,7 +233,7 @@ function InvoiceContent() {
               />
             </div>
             <h2>RNOD #{orderNum}</h2>
-            <p className="invoice-date">Date: {formatDate(order.createdAt || order.orderDate)}</p>
+            <p className="invoice-date">Date: {formatOrderDateIST(order.createdAt, order.orderDate)}</p>
           </div>
         </header>
 

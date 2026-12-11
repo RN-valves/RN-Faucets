@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
 import { getCartItems, saveCartItems, type CartItem } from "@/utils/cart";
-import { getCustomerSession } from "@/utils/customerAuth";
+import { getCustomerSession, getUserAddressesStorageKey } from "@/utils/customerAuth";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -40,7 +40,7 @@ interface Address {
   pinCode: string;
 }
 
-const SAVED_ADDRESSES_KEY = "rn_saved_addresses";
+const LEGACY_SAVED_ADDRESSES_KEY = "rn_saved_addresses";
 
 function generateOrderId(): string {
   return `RNOD${Math.floor(100000 + Math.random() * 900000)}`;
@@ -180,9 +180,11 @@ export default function CheckoutPage() {
     setMinDeliveryDate(minDate.toLocaleDateString("en-GB", options));
     setMaxDeliveryDate(maxDate.toLocaleDateString("en-GB", options));
 
-    // Load dynamic saved addresses
+    // Load user-scoped saved addresses (never load unscoped global addresses from previous users!)
+    localStorage.removeItem(LEGACY_SAVED_ADDRESSES_KEY);
     let loadedAddresses: Address[] = [];
-    const stored = localStorage.getItem(SAVED_ADDRESSES_KEY);
+    const userAddressKey = getUserAddressesStorageKey(session);
+    const stored = userAddressKey ? localStorage.getItem(userAddressKey) : null;
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
@@ -342,7 +344,11 @@ export default function CheckoutPage() {
 
     setAddresses(updatedList);
     if (typeof window !== "undefined") {
-      localStorage.setItem(SAVED_ADDRESSES_KEY, JSON.stringify(updatedList));
+      const userAddressKey = getUserAddressesStorageKey();
+      if (userAddressKey) {
+        localStorage.setItem(userAddressKey, JSON.stringify(updatedList));
+      }
+      localStorage.removeItem(LEGACY_SAVED_ADDRESSES_KEY);
     }
 
     setShowAddForm(false);

@@ -505,8 +505,13 @@ export async function POST(request: Request) {
       ...(payLinkUrl ? { pay_link_url: payLinkUrl } : {}),
       ...(paymentDataStr ? { payment_data: paymentDataStr } : {}),
       orderDate: new Date().toLocaleString("en-IN", {
-        dateStyle: "short",
-        timeStyle: "short",
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
       }),
     };
 

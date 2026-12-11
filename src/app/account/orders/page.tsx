@@ -6,6 +6,8 @@ import FooterSection from "@/components/FooterSection";
 import SupportLinksSection from "@/components/SupportLinksSection";
 import { getCustomerSession, clearCustomerSession, type CustomerSession } from "@/utils/customerAuth";
 import { getCartItems, saveCartItems, type CartItem } from "@/utils/cart";
+import { formatOrderDateTimeIST } from "@/utils/dateTime";
+import OrderInvoiceDocument, { downloadOrderInvoicePdf } from "@/components/orders/OrderInvoiceDocument";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -28,6 +30,8 @@ import {
   Copy,
   Check,
   Printer,
+  Download,
+  Loader2,
   ChevronRight,
   ArrowRight,
   RefreshCw,
@@ -76,6 +80,7 @@ interface OrderData {
   vehicleNumber?: string;
   transportNotes?: string;
   orderDate: string;
+  createdAt?: string;
   deliveryEstimate?: string;
   discountCode?: string;
   discountAmount?: number;
@@ -96,6 +101,19 @@ export default function CustomerOrdersPage() {
   const [activeTab, setActiveTab] = useState<TabType>("all");
   const [copiedTracking, setCopiedTracking] = useState<string | null>(null);
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<OrderData | null>(null);
+  const [pdfTargetOrder, setPdfTargetOrder] = useState<OrderData | null>(null);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<string | null>(null);
+
+  const handleDownloadInvoicePdf = async (order: OrderData) => {
+    setDownloadingInvoiceId(order.id);
+    setPdfTargetOrder(order);
+    try {
+      await new Promise((r) => setTimeout(r, 100));
+      await downloadOrderInvoicePdf(order, "customer-direct-order-invoice-template");
+    } finally {
+      setDownloadingInvoiceId(null);
+    }
+  };
 
   useEffect(() => {
     setIsMounted(true);
@@ -231,6 +249,27 @@ export default function CustomerOrdersPage() {
             flex-direction: column !important;
             align-items: flex-start !important;
             gap: 12px !important;
+          }
+        }
+        @media print {
+          body * {
+            visibility: hidden !important;
+          }
+          .rn-customer-invoice-print-area,
+          .rn-customer-invoice-print-area * {
+            visibility: visible !important;
+          }
+          .rn-customer-invoice-print-area {
+            position: fixed !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+          }
+          .no-print {
+            display: none !important;
           }
         }
       `}</style>
@@ -616,7 +655,7 @@ export default function CustomerOrdersPage() {
                         </div>
 
                         <div style={{ fontSize: "13px", color: "#777777", display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                          <span>Placed on {ord.orderDate}</span>
+                          <span>Placed on {formatOrderDateTimeIST(ord.createdAt, ord.orderDate)}</span>
                           <span>•</span>
                           <span>{ord.items?.length || 0} item{(ord.items?.length || 0) !== 1 ? "s" : ""}</span>
                           {ord.deliveryEstimate && (
@@ -744,7 +783,7 @@ export default function CustomerOrdersPage() {
                               <p style={{ fontSize: "13px", fontWeight: 600, color: "#111111", margin: "8px 0 2px" }}>
                                 Order Placed
                               </p>
-                              <p style={{ fontSize: "11.5px", color: "#777777", margin: 0 }}>{ord.orderDate}</p>
+                              <p style={{ fontSize: "11.5px", color: "#777777", margin: 0 }}>{formatOrderDateTimeIST(ord.createdAt, ord.orderDate)}</p>
                             </div>
 
                             {/* Step 2 */}
@@ -1046,6 +1085,34 @@ export default function CustomerOrdersPage() {
                           <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
                             <button
                               type="button"
+                              onClick={() => handleDownloadInvoicePdf(ord)}
+                              disabled={downloadingInvoiceId === ord.id}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                padding: "9px 18px",
+                                border: "1px solid #0077B6",
+                                background: "#0077B6",
+                                color: "#FFFFFF",
+                                borderRadius: "6px",
+                                fontSize: "13px",
+                                fontWeight: 600,
+                                cursor: downloadingInvoiceId === ord.id ? "not-allowed" : "pointer",
+                                opacity: downloadingInvoiceId === ord.id ? 0.75 : 1,
+                                transition: "all 0.2s ease",
+                              }}
+                            >
+                              {downloadingInvoiceId === ord.id ? (
+                                <Loader2 size={14} className="animate-spin" />
+                              ) : (
+                                <Download size={14} />
+                              )}
+                              {downloadingInvoiceId === ord.id ? "Downloading..." : "Download Invoice"}
+                            </button>
+
+                            <button
+                              type="button"
                               onClick={() => setSelectedInvoiceOrder(ord)}
                               style={{
                                 display: "inline-flex",
@@ -1062,7 +1129,7 @@ export default function CustomerOrdersPage() {
                                 transition: "all 0.2s ease",
                               }}
                             >
-                              <Printer size={14} />
+                              <FileText size={14} />
                               View Invoice
                             </button>
 
@@ -1119,13 +1186,13 @@ export default function CustomerOrdersPage() {
         </div>
       </section>
 
-      {/* Printable Invoice Modal */}
+      {/* Printable Invoice Modal (Exact match to Admin Download Order PDF) */}
       {selectedInvoiceOrder && (
         <div
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(0, 0, 0, 0.5)",
+            background: "rgba(0, 0, 0, 0.55)",
             backdropFilter: "blur(4px)",
             zIndex: 10000,
             display: "flex",
@@ -1137,270 +1204,122 @@ export default function CustomerOrdersPage() {
           <div
             className="invoice-modal-card"
             style={{
-              background: "#FFFFFF",
-              borderRadius: "10px",
-              maxWidth: "680px",
+              background: "#F8FAFC",
+              borderRadius: "12px",
+              maxWidth: "860px",
               width: "100%",
-              maxHeight: "90vh",
+              maxHeight: "92vh",
               overflowY: "auto",
-              padding: "36px",
-              boxShadow: "0 20px 40px rgba(0,0,0,0.2)",
+              padding: "24px",
+              boxShadow: "0 20px 40px rgba(0,0,0,0.25)",
               position: "relative",
               fontFamily: "'Manrope', Helvetica, Arial, sans-serif",
             }}
           >
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={() => setSelectedInvoiceOrder(null)}
-              style={{
-                position: "absolute",
-                top: "20px",
-                right: "20px",
-                width: "32px",
-                height: "32px",
-                borderRadius: "50%",
-                background: "#F1F5F9",
-                border: "none",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#475569",
-              }}
-            >
-              <X size={16} />
-            </button>
-
-            {/* Invoice Top */}
+            {/* Top Action Bar */}
             <div
+              className="invoice-footer-bar no-print"
               style={{
-                borderBottom: "1px solid #E5E5E5",
-                paddingBottom: "24px",
                 display: "flex",
                 justifyContent: "space-between",
-                alignItems: "flex-start",
+                alignItems: "center",
+                marginBottom: "16px",
+                gap: "10px",
+                flexWrap: "wrap",
               }}
             >
-              <div>
-                <h2 style={{ fontSize: "20px", fontWeight: 700, color: "#111111", margin: "0 0 4px" }}>
-                  RN Valves &amp; Faucets
-                </h2>
-                <p style={{ fontSize: "12.5px", color: "#666666", margin: 0 }}>Official Consignment Invoice</p>
-                <p style={{ fontSize: "12px", color: "#888888", margin: "4px 0 0" }}>
-                  B-68 Site-4 Sahibabad, Ghaziabad, UP 201010
-                </p>
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <p style={{ fontFamily: "monospace", fontSize: "14px", fontWeight: 700, color: "#111111", margin: "0 0 2px" }}>
-                  {selectedInvoiceOrder.id}
-                </p>
-                <p style={{ fontSize: "12px", color: "#666666", margin: 0 }}>{selectedInvoiceOrder.orderDate}</p>
-                <span
+              <span style={{ fontSize: "14px", fontWeight: 700, color: "#0F172A" }}>
+                Order Invoice — {selectedInvoiceOrder.id}
+              </span>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadInvoicePdf(selectedInvoiceOrder)}
+                  disabled={downloadingInvoiceId === selectedInvoiceOrder.id}
                   style={{
-                    display: "inline-block",
-                    marginTop: "6px",
-                    padding: "2px 8px",
-                    fontSize: "11px",
-                    fontWeight: 600,
-                    background: "#F0FDF4",
-                    color: "#16A34A",
-                    border: "1px solid #BBF7D0",
-                    borderRadius: "4px",
+                    padding: "9px 18px",
+                    background: "#0077B6",
+                    color: "#FFFFFF",
+                    border: "none",
+                    borderRadius: "6px",
+                    fontWeight: 700,
+                    fontSize: "13px",
+                    cursor: downloadingInvoiceId === selectedInvoiceOrder.id ? "not-allowed" : "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
                   }}
                 >
-                  {selectedInvoiceOrder.paymentStatus}
-                </span>
-              </div>
-            </div>
-
-            {/* Bill / Ship To */}
-            <div
-              className="invoice-bill-ship-grid"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "24px",
-                padding: "20px 0",
-                fontSize: "13px",
-                color: "#555555",
-                borderBottom: "1px solid #E5E5E5",
-              }}
-            >
-              <div>
-                <p style={{ fontWeight: 700, color: "#111111", textTransform: "uppercase", fontSize: "11px", margin: "0 0 6px" }}>
-                  Customer Details
-                </p>
-                <p style={{ fontWeight: 600, color: "#111111", margin: "0 0 2px" }}>{selectedInvoiceOrder.customerName}</p>
-                {(selectedInvoiceOrder.businessName || session.businessName) && (
-                  <p style={{ fontWeight: 600, color: "#111111", margin: "0 0 2px" }}>
-                    Company: {selectedInvoiceOrder.businessName || session.businessName}
-                  </p>
-                )}
-                {(selectedInvoiceOrder.gstNumber || session.gstNumber) && (
-                  <p style={{ fontWeight: 700, color: "#0369A1", margin: "0 0 2px", fontFamily: "monospace" }}>
-                    GSTIN: {selectedInvoiceOrder.gstNumber || session.gstNumber}
-                  </p>
-                )}
-                <p style={{ margin: "0 0 2px" }}>+91 {selectedInvoiceOrder.customerPhone}</p>
-                <p style={{ margin: 0 }}>{selectedInvoiceOrder.customerEmail}</p>
-              </div>
-
-              <div>
-                <p style={{ fontWeight: 700, color: "#111111", textTransform: "uppercase", fontSize: "11px", margin: "0 0 6px" }}>
-                  Shipping Address
-                </p>
-                <p style={{ fontWeight: 600, color: "#111111", margin: "0 0 2px" }}>
-                  {selectedInvoiceOrder.shippingAddress?.firstName} {selectedInvoiceOrder.shippingAddress?.lastName || ""}
-                </p>
-                <p style={{ margin: 0 }}>
-                  {selectedInvoiceOrder.shippingAddress?.address}, {selectedInvoiceOrder.shippingAddress?.city},{" "}
-                  {selectedInvoiceOrder.shippingAddress?.state} - {selectedInvoiceOrder.shippingAddress?.pinCode}
-                </p>
-              </div>
-            </div>
-
-            {/* Invoice Table */}
-            <div style={{ overflowX: "auto", width: "100%" }}>
-            <table
-              style={{
-                width: "100%",
-                minWidth: "420px",
-                fontSize: "13px",
-                borderCollapse: "collapse",
-                margin: "24px 0",
-              }}
-            >
-              <thead>
-                <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" }}>
-                  <th style={{ padding: "10px 12px", textAlign: "left", color: "#111111" }}>Item</th>
-                  <th style={{ padding: "10px 12px", textAlign: "center", color: "#111111" }}>Qty</th>
-                  <th style={{ padding: "10px 12px", textAlign: "right", color: "#111111" }}>Unit Price</th>
-                  <th style={{ padding: "10px 12px", textAlign: "right", color: "#111111" }}>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {selectedInvoiceOrder.items?.map((it, idx) => (
-                  <tr key={idx} style={{ borderBottom: "1px solid #F1F5F9" }}>
-                    <td style={{ padding: "12px" }}>
-                      <p style={{ fontWeight: 600, color: "#111111", margin: 0 }}>{it.name}</p>
-                      <p style={{ fontSize: "11.5px", color: "#777777", margin: "2px 0 0" }}>
-                        Color: {it.color || "Standard"} • SKU: {it.code || "-"}
-                      </p>
-                    </td>
-                    <td style={{ padding: "12px", textAlign: "center", fontWeight: 600 }}>{it.quantity}</td>
-                    <td style={{ padding: "12px", textAlign: "right", fontFamily: "monospace" }}>
-                      ₹{formatPrice(it.price)}
-                    </td>
-                    <td style={{ padding: "12px", textAlign: "right", fontFamily: "monospace", fontWeight: 700 }}>
-                      ₹{formatPrice(it.price * it.quantity)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                {(() => {
-                  const itSubtotal = (selectedInvoiceOrder.items || []).reduce((acc: number, it: any) => acc + (it.price || 0) * (it.quantity || 1), 0);
-                  const shipVal = Number(selectedInvoiceOrder.shippingAmount || 0);
-                  const discVal = Number(selectedInvoiceOrder.discountAmount || 0);
-                  return (
-                    <>
-                      <tr style={{ borderTop: "2px solid #E2E8F0" }}>
-                        <td colSpan={3} style={{ padding: "8px 12px", textAlign: "right", color: "#64748B", fontSize: "13px" }}>
-                          Subtotal:
-                        </td>
-                        <td style={{ padding: "8px 12px", textAlign: "right", fontFamily: "monospace", color: "#64748B", fontSize: "13px" }}>
-                          ₹{formatPrice(itSubtotal)}
-                        </td>
-                      </tr>
-                      {discVal > 0 && (
-                        <tr>
-                          <td colSpan={3} style={{ padding: "6px 12px", textAlign: "right", color: "#16A34A", fontSize: "13px" }}>
-                            Discount:
-                          </td>
-                          <td style={{ padding: "6px 12px", textAlign: "right", fontFamily: "monospace", color: "#16A34A", fontSize: "13px" }}>
-                            - ₹{formatPrice(discVal)}
-                          </td>
-                        </tr>
-                      )}
-                      <tr>
-                        <td colSpan={3} style={{ padding: "6px 12px", textAlign: "right", color: "#64748B", fontSize: "13px" }}>
-                          Shipping Fee:
-                        </td>
-                        <td style={{ padding: "6px 12px", textAlign: "right", fontFamily: "monospace", color: shipVal > 0 ? "#111111" : "#16A34A", fontWeight: 600, fontSize: "13px" }}>
-                          {shipVal > 0 ? `₹${formatPrice(shipVal)}` : "FREE"}
-                        </td>
-                      </tr>
-                      <tr style={{ borderTop: "1px solid #CBD5E1" }}>
-                        <td colSpan={3} style={{ padding: "12px", textAlign: "right", fontWeight: 700, color: "#111111" }}>
-                          Grand Total:
-                        </td>
-                        <td style={{ padding: "12px", textAlign: "right", fontFamily: "monospace", fontSize: "16px", fontWeight: 700, color: "#111111" }}>
-                          ₹{formatPrice(selectedInvoiceOrder.totalAmount)}
-                        </td>
-                      </tr>
-                    </>
-                  );
-                })()}
-              </tfoot>
-            </table>
-            </div>
-
-            {/* Action buttons */}
-            <div
-              className="invoice-footer-bar"
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                paddingTop: "20px",
-                borderTop: "1px solid #E5E5E5",
-              }}
-            >
-              <span style={{ fontSize: "12.5px", color: "#666666" }}>
-                Payment Mode: <strong>{selectedInvoiceOrder.paymentMethod}</strong>
-              </span>
-              <div style={{ display: "flex", gap: "10px" }}>
+                  {downloadingInvoiceId === selectedInvoiceOrder.id ? (
+                    <Loader2 size={15} className="animate-spin" />
+                  ) : (
+                    <Download size={15} />
+                  )}
+                  {downloadingInvoiceId === selectedInvoiceOrder.id ? "Downloading PDF..." : "Download Order PDF"}
+                </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
                   style={{
-                    padding: "10px 22px",
-                    background: "#000000",
+                    padding: "9px 16px",
+                    background: "#0F172A",
                     color: "#FFFFFF",
                     border: "none",
                     borderRadius: "6px",
                     fontWeight: 600,
                     fontSize: "13px",
                     cursor: "pointer",
-                    display: "flex",
+                    display: "inline-flex",
                     alignItems: "center",
                     gap: "6px",
                   }}
                 >
                   <Printer size={15} />
-                  Print Receipt
+                  Print
                 </button>
                 <button
                   type="button"
+                  aria-label="Close invoice preview"
                   onClick={() => setSelectedInvoiceOrder(null)}
                   style={{
-                    padding: "10px 18px",
-                    background: "#F1F5F9",
-                    color: "#334155",
-                    border: "none",
+                    width: "34px",
+                    height: "34px",
                     borderRadius: "6px",
-                    fontWeight: 600,
-                    fontSize: "13px",
+                    background: "#E2E8F0",
+                    border: "none",
                     cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#334155",
                   }}
                 >
-                  Close
+                  <X size={16} />
                 </button>
               </div>
             </div>
+
+            {/* Exact Admin Order PDF Template */}
+            <div className="rn-customer-invoice-print-area" style={{ display: "flex", justifyContent: "center" }}>
+              <OrderInvoiceDocument
+                order={selectedInvoiceOrder}
+                fallbackBusinessName={session.businessName}
+                fallbackGstNumber={session.gstNumber}
+              />
+            </div>
           </div>
         </div>
+      )}
+
+      {/* Hidden A4 Off-Screen Invoice Template for Crisp 800px Direct PDF Generation */}
+      {pdfTargetOrder && (
+        <OrderInvoiceDocument
+          id="customer-direct-order-invoice-template"
+          order={pdfTargetOrder}
+          fallbackBusinessName={session.businessName}
+          fallbackGstNumber={session.gstNumber}
+          offscreen
+        />
       )}
 
       <SupportLinksSection />
