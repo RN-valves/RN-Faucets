@@ -160,7 +160,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     return unsubscribe;
   }, [isOpen]);
 
-  // Jaquar-Style Auto-Type Animation Effect
+  // Auto-Type Animation Effect
   useEffect(() => {
     if (!isOpen || query.length > 0) return;
 
@@ -380,7 +380,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
         }}
       />
 
-      {/* ── Top White Search Bar Overlay (Jaquar-grade interactive search) ── */}
+      {/* ── Top White Search Bar Overlay (RN interactive search) ── */}
       <div
         role="dialog"
         aria-modal="true"

@@ -5,7 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Search, ShoppingBag, User, X, Shield, LogOut } from "lucide-react";
 import SearchModal from "./SearchModal";
-import JaquarSearchBar from "./JaquarSearchBar";
+import RNSearchBar from "./RNSearchBar";
 import HeaderMegaMenu, { MegaMenuType } from "./HeaderMegaMenu";
 import { getCartItems } from "@/utils/cart";
 import { getCustomerSession, clearCustomerSession, CustomerSession } from "@/utils/customerAuth";
@@ -797,7 +797,7 @@ export default function Header({ data }: HeaderProps) {
         }}
         className="rn-header-navbar"
       >
-        {/* Category Mega Menu Navigation Tabs (Jaquar Reference Style) */}
+        {/* Category Mega Menu Navigation Tabs */}
         <nav
           className="rn-header-nav-tabs hidden lg:flex items-center mr-auto"
           style={{
@@ -873,9 +873,9 @@ export default function Header({ data }: HeaderProps) {
             alignItems: "center",
           }}
         >
-          {/* Jaquar Style Embedded Search Bar (Desktop / Tablet) */}
+          {/* Embedded Search Bar (Desktop / Tablet) */}
           <div className="hidden md:block mr-2 lg:mr-3 flex-1 max-w-[460px]">
-            <JaquarSearchBar isDarkBg={!isTransparentWhite} />
+            <RNSearchBar isDarkBg={!isTransparentWhite} />
           </div>
 
           <div className="rn-header-action-icons" style={{ display: "flex", alignItems: "center" }}>
@@ -1292,7 +1292,7 @@ export default function Header({ data }: HeaderProps) {
         </div>
       </header>
 
-      {/* ── Jaquar Style Category Mega Menu Dropdown ── */}
+      {/* ── Category Mega Menu Dropdown ── */}
       <HeaderMegaMenu
         activeMenu={activeMegaMenu}
         onClose={() => setActiveMegaMenu(null)}

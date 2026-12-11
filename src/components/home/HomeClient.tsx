@@ -13,7 +13,7 @@ import { getAdminHomeSetting } from "@/utils/adminStore";
 // Dynamic loading for heavy below-the-fold sections (Massive mobile CPU & TBT boost)
 const WhyBuySection = dynamic(() => import("@/components/WhyBuySection"), { ssr: true });
 const InstagramReelsSection = dynamic(() => import("@/components/InstagramReelsSection"), { ssr: false });
-const JaquarSupportSection = dynamic(() => import("@/components/JaquarSupportSection"), { ssr: true });
+const RNSupportSection = dynamic(() => import("@/components/RNSupportSection"), { ssr: true });
 const BlogsSection = dynamic(() => import("@/components/BlogsSection"), { ssr: true });
 const SupportLinksSection = dynamic(() => import("@/components/SupportLinksSection"), { ssr: true });
 
@@ -768,7 +768,7 @@ export default function HomeClient({
       <InstagramReelsSection data={homeSetting?.reelsSection} />
 
       {/* ── 7. RN Support Cards ── */}
-      <JaquarSupportSection data={homeSetting?.supportCardsSection} />
+      <RNSupportSection data={homeSetting?.supportCardsSection} />
 
       {/* ── 8. Blogs ── */}
       <BlogsSection

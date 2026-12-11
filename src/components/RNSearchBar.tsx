@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, Loader2 } from "lucide-react";
 import { getCachedCategories, getCachedSubcategories } from "@/utils/catalogueCache";
 
-interface JaquarSearchBarProps {
+interface RNSearchBarProps {
   isDarkBg?: boolean;
 }
 
@@ -22,7 +22,7 @@ const DEFAULT_SEARCH_PHRASES = [
   "2 in 1 bib cock with flange for bathroom",
 ];
 
-// Comprehensive keyword & multi-word phrase dictionary (Jaquar taxonomy + RN Valves catalogue)
+// Comprehensive keyword & multi-word phrase dictionary (RN Valves catalogue taxonomy)
 const PRESET_KEYWORDS = [
   "sanitaryware ranging from 1000 to 15000 rupees",
   "sanitaryware ranging from 6000 to 20000 rupees",
@@ -180,7 +180,7 @@ function rankMultiWordPhrases(query: string, corpus: string[], limit = 8): strin
   return scored.slice(0, limit).map((s) => s.phrase);
 }
 
-export default function JaquarSearchBar({ isDarkBg = false }: JaquarSearchBarProps) {
+export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -255,7 +255,7 @@ export default function JaquarSearchBar({ isDarkBg = false }: JaquarSearchBarPro
     );
   }, [serverCorpus]);
 
-  // Jaquar-style Natural Sentence Typewriter Loop (types full phrases like "Sanitaryware ranging from 1000 to 15000 rupees", "Shower panel for bathroom", etc.)
+  // Natural Sentence Typewriter Loop (types full phrases like "Sanitaryware ranging from 1000 to 15000 rupees", "Shower panel for bathroom", etc.)
   useEffect(() => {
     if (isOpen || query.length > 0 || searchPhrases.length === 0) return;
 
@@ -373,7 +373,7 @@ export default function JaquarSearchBar({ isDarkBg = false }: JaquarSearchBarPro
     router.push(`/faucets/all?search=${encodeURIComponent(query.trim())}`);
   };
 
-  // Highlights matched query words inside each phrase suggestion (Jaquar style)
+  // Highlights matched query words inside each phrase suggestion
   const renderHighlightedPhrase = (phrase: string) => {
     const words = query
       .trim()
@@ -412,7 +412,7 @@ export default function JaquarSearchBar({ isDarkBg = false }: JaquarSearchBarPro
         minWidth: "180px",
         fontFamily: "'Manrope', system-ui, sans-serif",
       }}
-      className="jaquar-search-container"
+      className="rn-search-container"
     >
       {/* Search Input Form (Pill Shape) */}
       <form onSubmit={handleSubmit} style={{ position: "relative", width: "100%", margin: 0 }}>

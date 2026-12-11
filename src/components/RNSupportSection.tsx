@@ -9,7 +9,7 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-interface JaquarSupportSectionProps {
+interface RNSupportSectionProps {
   data?: {
     visible?: boolean;
     cards?: Array<{
@@ -23,7 +23,7 @@ interface JaquarSupportSectionProps {
   };
 }
 
-export default function JaquarSupportSection({ data }: JaquarSupportSectionProps) {
+export default function RNSupportSection({ data }: RNSupportSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const cardsRef = useRef<(HTMLAnchorElement | null)[]>([]);
   const isVisible = data?.visible !== false;
@@ -123,7 +123,7 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
     <section
       ref={sectionRef}
       data-header-theme="dark"
-      className="jaquar-support-section"
+      className="rn-support-section"
       style={{
         position: "relative",
         width: "100%",
@@ -134,7 +134,7 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
       aria-label="Store locator and RN Care"
     >
       <style>{`
-        .jaquar-support-grid {
+        .rn-support-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           width: 100%;
@@ -142,7 +142,7 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
           background: #050505;
           overflow: hidden;
         }
-        .jaquar-support-card {
+        .rn-support-card {
           position: relative;
           display: flex;
           align-items: flex-end;
@@ -153,7 +153,7 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
           color: #FFFFFF;
           isolation: isolate;
         }
-        .jaquar-support-card::before {
+        .rn-support-card::before {
           content: "";
           position: absolute;
           inset: 0;
@@ -163,25 +163,25 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
           transition: transform 0.8s ease;
           z-index: -3;
         }
-        .jaquar-support-card::after {
+        .rn-support-card::after {
           content: "";
           position: absolute;
           inset: 0;
           background: var(--card-overlay);
           z-index: -2;
         }
-        .jaquar-support-card:hover::before {
+        .rn-support-card:hover::before {
           transform: scale(1.04);
         }
-        .jaquar-support-card + .jaquar-support-card {
+        .rn-support-card + .rn-support-card {
           border-left: 1px solid rgba(255,255,255,0.06);
         }
-        .jaquar-support-content {
+        .rn-support-content {
           width: 100%;
           max-width: 360px;
           padding: 0 56px 58px;
         }
-        .jaquar-support-title {
+        .rn-support-title {
           margin: 0 0 16px;
           font-family: 'Manrope', Helvetica, Arial, sans-serif;
           font-size: clamp(34px, 3.5vw, 56px);
@@ -190,7 +190,7 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
           letter-spacing: -0.03em;
           color: #FFFFFF;
         }
-        .jaquar-support-description {
+        .rn-support-description {
           margin: 0 0 28px;
           max-width: 260px;
           font-family: 'Manrope', Helvetica, Arial, sans-serif;
@@ -199,7 +199,7 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
           line-height: 1.55;
           color: rgba(255,255,255,0.92);
         }
-        .jaquar-support-button {
+        .rn-support-button {
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -216,50 +216,50 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
           backdrop-filter: blur(4px);
           transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
         }
-        .jaquar-support-card:hover .jaquar-support-button {
+        .rn-support-card:hover .rn-support-button {
           background: rgba(255,255,255,0.12);
           border-color: rgba(255,255,255,0.62);
           transform: translateY(-1px);
         }
         @media (max-width: 1024px) {
-          .jaquar-support-content {
+          .rn-support-content {
             padding: 0 40px 44px;
           }
-          .jaquar-support-card {
+          .rn-support-card {
             min-height: 540px;
           }
         }
         @media (max-width: 768px) {
-          .jaquar-support-section {
+          .rn-support-section {
             min-height: auto !important;
             padding: 16px !important;
           }
-          .jaquar-support-grid {
+          .rn-support-grid {
             grid-template-columns: 1fr;
             min-height: auto;
           }
-          .jaquar-support-card {
+          .rn-support-card {
             min-height: 420px;
           }
-          .jaquar-support-card + .jaquar-support-card {
+          .rn-support-card + .rn-support-card {
             border-left: none;
             border-top: 1px solid rgba(255,255,255,0.06);
           }
-          .jaquar-support-content {
+          .rn-support-content {
             max-width: 100%;
             padding: 0 24px 28px;
           }
-          .jaquar-support-title {
+          .rn-support-title {
             font-size: 36px;
           }
-          .jaquar-support-description {
+          .rn-support-description {
             max-width: 280px;
             margin-bottom: 22px;
           }
         }
       `}</style>
 
-      <div className="jaquar-support-grid">
+      <div className="rn-support-grid">
         {cardsList.map((card, index) => {
           const targetHref = card.href || "/business-user-registration";
 
@@ -270,7 +270,7 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
                 cardsRef.current[index] = node as unknown as HTMLAnchorElement;
               }}
               href={targetHref}
-              className="jaquar-support-card"
+              className="rn-support-card"
               style={
                 {
                   "--card-image": `url("${card.image}")`,
@@ -278,10 +278,10 @@ export default function JaquarSupportSection({ data }: JaquarSupportSectionProps
                 } as CSSProperties
               }
             >
-              <div className="jaquar-support-content">
-                <h2 className="jaquar-support-title">{card.title}</h2>
-                <p className="jaquar-support-description">{card.description}</p>
-                <span className="jaquar-support-button">{card.cta}</span>
+              <div className="rn-support-content">
+                <h2 className="rn-support-title">{card.title}</h2>
+                <p className="rn-support-description">{card.description}</p>
+                <span className="rn-support-button">{card.cta}</span>
               </div>
             </Link>
           );

@@ -153,7 +153,7 @@ export default function HeaderMegaMenu({
     });
   }, [filteredSubs]);
 
-  // Split into 3 or 4 balanced columns (Jaquar style, reading vertically downwards by rank)
+  // Split into 3 or 4 balanced columns (reading vertically downwards by rank)
   const columns = useMemo(() => {
     if (!filteredSubs.length) return [];
     const numCols = filteredSubs.length > 20 ? 4 : filteredSubs.length > 8 ? 3 : 2;

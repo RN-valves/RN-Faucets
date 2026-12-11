@@ -3,8 +3,8 @@ import { connectDB } from "@/lib/mongodb";
 import Product from "@/models/Product";
 import { getOrSetCache } from "@/lib/redis";
 
-// Exact Jaquar-style natural language & price-range typewriter phrases
-const DEFAULT_JAQUAR_PHRASES = [
+// Natural language & price-range typewriter phrases
+const DEFAULT_RN_SEARCH_PHRASES = [
   "Sanitaryware ranging from 1000 to 15000 rupees",
   "Shower panel for bathroom",
   "Overhead showers in square shape in black",
@@ -101,7 +101,7 @@ function normalizePhrase(raw: string): string {
 
 /**
  * Builds a rich multi-word search phrase corpus directly from the 7,398 products,
- * subcategories, categories, color finishes, and Jaquar-style natural phrases (cached in Redis).
+ * subcategories, categories, color finishes, and natural search phrases (cached in Redis).
  */
 async function getCataloguePhraseIndex(): Promise<{
   typewriterPhrases: string[];
@@ -123,7 +123,7 @@ async function getCataloguePhraseIndex(): Promise<{
 
       const phraseSet = new Set<string>();
 
-      // 1. Add Jaquar-style conversational & price-range phrases first
+      // 1. Add conversational & price-range search phrases first
       for (const cp of CONVERSATIONAL_SEARCH_PHRASES) {
         phraseSet.add(cp);
       }
@@ -159,7 +159,7 @@ async function getCataloguePhraseIndex(): Promise<{
         }
       }
 
-      // 5. Generate smart Product Type + Color Finish + Shape combinations (Jaquar-style)
+      // 5. Generate smart Product Type + Color Finish + Shape combinations
       const topFinishes = [
         "black",
         "black chrome",
@@ -260,7 +260,7 @@ Return a JSON array of 8 natural-language search phrases (WITHOUT "Search for" p
       } catch {}
 
       const dynamicTypewriter = [
-        ...DEFAULT_JAQUAR_PHRASES,
+        ...DEFAULT_RN_SEARCH_PHRASES,
         ...geminiTypewriter,
       ];
 
@@ -434,7 +434,7 @@ Return a JSON array of 6 natural lowercase RN bathroom faucet/shower search phra
     return NextResponse.json({ suggestions: merged });
   } catch {
     return NextResponse.json({
-      phrases: DEFAULT_JAQUAR_PHRASES,
+      phrases: DEFAULT_RN_SEARCH_PHRASES,
       corpus: CORE_PRODUCT_TYPES,
       suggestions: [],
     });
