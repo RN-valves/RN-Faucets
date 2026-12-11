@@ -1,5 +1,28 @@
 User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/admin/
+Disallow: /checkout
+Disallow: /login-user
 Disallow: /.well-known/-/
 
+# Explicitly welcome AI search & shopping agents
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: https://rnvalves.com/sitemap.xml
-Sitemap: https://rnvalves.com/llms.txt

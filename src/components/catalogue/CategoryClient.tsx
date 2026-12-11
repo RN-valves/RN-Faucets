@@ -878,11 +878,14 @@ export default function CategoryClient({
                         }}
                       >
                         {n}
-                        <X
-                          size={12}
+                        <button
+                          type="button"
+                          aria-label={`Remove product type filter ${n}`}
                           onClick={() => toggleNameFilter(n)}
-                          style={{ cursor: "pointer", color: "#64748b" }}
-                        />
+                          style={{ background: "none", border: "none", padding: 0, display: "inline-flex", cursor: "pointer", color: "#64748b" }}
+                        >
+                          <X size={12} />
+                        </button>
                       </span>
                     ))}
 
@@ -903,11 +906,14 @@ export default function CategoryClient({
                         }}
                       >
                         {c}
-                        <X
-                          size={12}
+                        <button
+                          type="button"
+                          aria-label={`Remove color filter ${c}`}
                           onClick={() => toggleColorFilter(c)}
-                          style={{ cursor: "pointer", color: "#64748b" }}
-                        />
+                          style={{ background: "none", border: "none", padding: 0, display: "inline-flex", cursor: "pointer", color: "#64748b" }}
+                        >
+                          <X size={12} />
+                        </button>
                       </span>
                     ))}
 
@@ -928,11 +934,14 @@ export default function CategoryClient({
                         }}
                       >
                         Size: {s}
-                        <X
-                          size={12}
+                        <button
+                          type="button"
+                          aria-label={`Remove size filter ${s}`}
                           onClick={() => toggleSizeFilter(s)}
-                          style={{ cursor: "pointer", color: "#64748b" }}
-                        />
+                          style={{ background: "none", border: "none", padding: 0, display: "inline-flex", cursor: "pointer", color: "#64748b" }}
+                        >
+                          <X size={12} />
+                        </button>
                       </span>
                     ))}
 
@@ -953,11 +962,14 @@ export default function CategoryClient({
                         }}
                       >
                         {col}
-                        <X
-                          size={12}
+                        <button
+                          type="button"
+                          aria-label={`Remove collection filter ${col}`}
                           onClick={() => toggleCollectionFilter(col)}
-                          style={{ cursor: "pointer", color: "#64748b" }}
-                        />
+                          style={{ background: "none", border: "none", padding: 0, display: "inline-flex", cursor: "pointer", color: "#64748b" }}
+                        >
+                          <X size={12} />
+                        </button>
                       </span>
                     ))}
 
@@ -977,14 +989,17 @@ export default function CategoryClient({
                         }}
                       >
                         ₹{minPriceInput || minAvailablePrice} - ₹{maxPriceInput || maxAvailablePrice}
-                        <X
-                          size={12}
+                        <button
+                          type="button"
+                          aria-label="Remove price range filter"
                           onClick={() => {
                             setMinPriceInput("");
                             setMaxPriceInput("");
                           }}
-                          style={{ cursor: "pointer", color: "#64748b" }}
-                        />
+                          style={{ background: "none", border: "none", padding: 0, display: "inline-flex", cursor: "pointer", color: "#64748b" }}
+                        >
+                          <X size={12} />
+                        </button>
                       </span>
                     )}
                   </div>
@@ -2264,6 +2279,7 @@ export default function CategoryClient({
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
+                aria-label="Sort products"
                 className="category-sort-select"
               >
                 <option value="recommended">Recommended (Grouped A-Z)</option>
@@ -2279,6 +2295,8 @@ export default function CategoryClient({
 
             {/* Mobile Filter Trigger */}
             <button
+              type="button"
+              aria-label="Open product filters"
               onClick={() => setIsMobileFilterOpen(true)}
               className="mobile-filter-trigger-btn"
             >

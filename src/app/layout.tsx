@@ -4,6 +4,7 @@ import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import FloatingActionButtons from "@/components/FloatingActionButtons";
 import AnalyticsLoader from "@/components/AnalyticsLoader";
+import WebMCPProvider from "@/components/WebMCPProvider";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -427,6 +428,7 @@ j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNo
         {children}
         <FloatingActionButtons />
         <AnalyticsLoader />
+        <WebMCPProvider />
       </body>
     </html>
   );

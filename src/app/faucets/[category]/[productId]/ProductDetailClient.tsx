@@ -1751,6 +1751,8 @@ export default function ProductDetailClient({
                             key={vId || vSize}
                             href={`/faucets/${category}/${encodeURIComponent(vRouteId)}`}
                             scroll={false}
+                            aria-label={`Select size ${vSize}${vPrice > 0 ? ` — ₹${vPrice}` : ""}`}
+                            aria-current={isSelected ? "true" : undefined}
                             onClick={(e) => handleVariantSwitch(variant, e)}
                             style={{
                               textDecoration: "none",
@@ -1844,6 +1846,7 @@ export default function ProductDetailClient({
                 >
                   <button
                     type="button"
+                    aria-label="Decrease quantity"
                     onClick={() => setQuantity((current) => Math.max(1, current - 1))}
                     style={{
                       border: "none",
@@ -1858,6 +1861,9 @@ export default function ProductDetailClient({
                     -
                   </button>
                   <span
+                    aria-live="polite"
+                    aria-label={`Quantity ${quantity}`}
+                    data-testid="product-quantity"
                     style={{
                       fontFamily: "'Manrope', system-ui, sans-serif",
                       fontSize: "15px",
@@ -1869,6 +1875,7 @@ export default function ProductDetailClient({
                   </span>
                   <button
                     type="button"
+                    aria-label="Increase quantity"
                     onClick={() => setQuantity((current) => current + 1)}
                     style={{
                       border: "none",
@@ -1888,6 +1895,8 @@ export default function ProductDetailClient({
                 <button
                   type="button"
                   disabled={!inStock}
+                  aria-label={inStock ? `Add ${product.name} to cart` : `${product.name} is out of stock`}
+                  data-testid="add-to-cart-btn"
                   onClick={() => {
                     if (!inStock) return;
                     addToCart({
@@ -1929,6 +1938,8 @@ export default function ProductDetailClient({
                 {/* Buy Now */}
                 <button
                   type="button"
+                  aria-label={inStock ? `Buy ${product.name} now` : `Enquire about ${product.name} on WhatsApp`}
+                  data-testid="buy-now-btn"
                   onClick={() => {
                     if (!inStock) {
                       window.open(
