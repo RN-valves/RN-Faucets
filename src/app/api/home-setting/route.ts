@@ -132,7 +132,7 @@ const DEFAULT_HOME_SETTINGS = {
         description: "Join our pan-India network and partner with India's trusted bath fittings manufacturer.",
         cta: "Apply Now",
         href: "/business-user-registration",
-        image: "/uploads/support/store-locator.webp",
+        image: "/uploads/support/store-locator.webp?v=2",
         overlay: "linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.58) 28%, rgba(0,0,0,0.14) 60%, rgba(0,0,0,0.06) 100%)",
       },
       {
@@ -140,7 +140,7 @@ const DEFAULT_HOME_SETTINGS = {
         description: "Expert support. Trusted service. Industry-leading warranty.",
         cta: "Let's Connect",
         href: "/contact-us",
-        image: "/uploads/support/rn-care.webp",
+        image: "/uploads/support/rn-care.webp?v=2",
         overlay: "linear-gradient(90deg, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.7) 34%, rgba(0,0,0,0.2) 68%, rgba(0,0,0,0.08) 100%)",
       },
     ],

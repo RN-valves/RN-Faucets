@@ -7,7 +7,7 @@ import Link from "next/link";
 import { setAdminAuth, getAdminAuth, logoutAdmin } from "@/utils/adminStore";
 import { setCustomerSession, getCustomerSession, clearCustomerSession } from "@/utils/customerAuth";
 
-const LOGIN_BG = "/uploads/auth/login-bg.jpg";
+const LOGIN_BG = "/uploads/auth/login-bg.webp?v=2";
 
 export default function AuthSplitSection() {
   const router = useRouter();

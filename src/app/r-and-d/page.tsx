@@ -225,9 +225,12 @@ export default function ResearchAndDevelopmentPage() {
         {/* Full-Bleed R&D Engineering Studio Background Photo */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/r-and-d/rnd-hero-studio-bg.webp?v=2"
+          src="/images/r-and-d/rnd-hero-studio-bg.webp?v=3"
           alt="RN Valves & Faucets R&D Studio — Concept Blueprints, 3D CAD Modeling & PTMT Faucet Prototype"
-          decoding="async"
+          width={2048}
+          height={1153}
+          loading="eager"
+          decoding="sync"
           fetchPriority="high"
           className="rnd-studio-hero-bg"
         />

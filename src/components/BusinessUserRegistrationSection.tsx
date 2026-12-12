@@ -8,7 +8,7 @@ import Link from "next/link";
 
 import { setCustomerSession } from "@/utils/customerAuth";
 
-const BUSINESS_BG = "/uploads/auth/business-bg.jpg";
+const BUSINESS_BG = "/uploads/auth/business-bg.webp";
 
 const COUNTRY_CODES = ["+91", "+1", "+44", "+61", "+971"];
 

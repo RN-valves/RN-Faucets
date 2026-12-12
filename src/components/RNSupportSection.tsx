@@ -34,7 +34,7 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
       description: "Join our pan-India network and partner with India's trusted bath fittings manufacturer.",
       cta: "Apply Now",
       href: "/business-user-registration",
-      image: "/uploads/support/store-locator.webp",
+      image: "/uploads/support/store-locator.webp?v=2",
       overlay: "linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.58) 28%, rgba(0,0,0,0.14) 60%, rgba(0,0,0,0.06) 100%)",
     },
     {
@@ -42,7 +42,7 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
       description: "Expert support. Trusted service. Industry-leading warranty.",
       cta: "Let's Connect",
       href: "/contact-us",
-      image: "/uploads/support/rn-care.webp",
+      image: "/uploads/support/rn-care.webp?v=2",
       overlay: "linear-gradient(90deg, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.7) 34%, rgba(0,0,0,0.2) 68%, rgba(0,0,0,0.08) 100%)",
     },
   ];
@@ -81,11 +81,15 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
         cta,
         href,
         image:
-          c.image && !c.image.includes("jaquar.com")
+          c.image === "/uploads/support/rn-care.webp"
+            ? "/uploads/support/rn-care.webp?v=2"
+            : c.image === "/uploads/support/store-locator.webp"
+            ? "/uploads/support/store-locator.webp?v=2"
+            : c.image && !c.image.includes("jaquar.com")
             ? c.image
             : title?.toLowerCase().includes("care")
-            ? "/uploads/support/rn-care.webp"
-            : "/uploads/support/store-locator.webp",
+            ? "/uploads/support/rn-care.webp?v=2"
+            : "/uploads/support/store-locator.webp?v=2",
       };
     });
 
@@ -241,6 +245,9 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
           .rn-support-card {
             min-height: 420px;
           }
+          .rn-support-card--care::before {
+            background-position: 72% 20%;
+          }
           .rn-support-card + .rn-support-card {
             border-left: none;
             border-top: 1px solid rgba(255,255,255,0.06);
@@ -270,7 +277,7 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
                 cardsRef.current[index] = node as unknown as HTMLAnchorElement;
               }}
               href={targetHref}
-              className="rn-support-card"
+              className={`rn-support-card${card.title?.toLowerCase().includes("care") ? " rn-support-card--care" : ""}`}
               style={
                 {
                   "--card-image": `url("${card.image}")`,
