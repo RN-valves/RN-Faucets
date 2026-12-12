@@ -71,22 +71,22 @@ const HERO_VISUALS: HeroVisualItem[] = [
     bg: "#E5E7EB",
   },
   {
-    id: "product-durability",
-    step: "07",
-    title: "Product Durability",
-    subtitle: "Built Strong, Trusted Long — Reinforced wall thicknesses and precision-machined internal threads for years of daily operation.",
-    tag: "04 / METALLURGY & POLYMERS",
-    src: "/images/r-and-d/product-durability-built-strong.webp",
-    bg: "#DCEEFB",
-  },
-  {
     id: "surface-finish-quality",
-    step: "08",
+    step: "07",
     title: "Surface & Finish Quality",
     subtitle: "Multi-stage surface preparation, precision electroplating, and durable matte & dual-tone finishes built to resist tarnishing and daily wear.",
     tag: "04 / METALLURGY & POLYMERS",
     src: "/images/r-and-d/surface-finish-dual-tone.webp",
     bg: "#18181B",
+  },
+  {
+    id: "product-durability",
+    step: "08",
+    title: "Product Durability",
+    subtitle: "Built Strong, Trusted Long — Reinforced wall thicknesses and precision-machined internal threads for years of daily operation.",
+    tag: "04 / METALLURGY & POLYMERS",
+    src: "/images/r-and-d/product-durability-built-strong.webp",
+    bg: "#DCEEFB",
   },
   {
     id: "quality-assurance-lab",
@@ -289,11 +289,11 @@ export default function ResearchAndDevelopmentPage() {
               R &amp; D
             </div>
 
-            {/* Bold 3-Line Headline */}
+            {/* Bold 4-Line Headline */}
             <h1
               style={{
                 margin: 0,
-                fontSize: "clamp(30px, 3.25vw, 48px)",
+                fontSize: "clamp(28px, 3.05vw, 44px)",
                 fontWeight: 800,
                 lineHeight: 1.13,
                 letterSpacing: "-0.02em",
@@ -304,7 +304,9 @@ export default function ResearchAndDevelopmentPage() {
               <br />
               engineered for everyday
               <br />
-              <span style={{ color: "#15B8F5" }}>excellence.</span>
+              excellence &amp;
+              <br />
+              <span style={{ color: "#15B8F5" }}>in-home innovation.</span>
             </h1>
 
             {/* Crisp Cyan Horizontal Accent Bar */}
@@ -1225,6 +1227,13 @@ export default function ResearchAndDevelopmentPage() {
                 desc: "High-strength virgin PTMT polymer compounds and carefully sourced brass alloys engineered to withstand thermal variations and hard-water environments.",
               },
               {
+                visualId: "surface-finish-quality",
+                src: "/images/r-and-d/surface-finish-dual-tone.webp",
+                alt: "Surface & Finish Quality — RN Dual-Tone Matte & Brushed Metallic Faucet Finish",
+                title: "Surface & Finish Quality",
+                desc: "Multi-stage surface preparation, precision electroplating, and durable matte & dual-tone finishes resist tarnishing, corrosion, and everyday wear.",
+              },
+              {
                 visualId: "product-durability",
                 src: "/images/r-and-d/product-durability-built-strong.webp",
                 alt: "Product Durability — Built Strong Trusted Long RN Faucets",
@@ -1232,13 +1241,6 @@ export default function ResearchAndDevelopmentPage() {
                 desc: "Reinforced wall thicknesses and precision-machined internal threads ensure mechanical stability through years of daily operation.",
                 fit: "contain" as const,
                 frameBg: "linear-gradient(135deg, #D9ECFA 0%, #EAF4FC 100%)",
-              },
-              {
-                visualId: "surface-finish-quality",
-                src: "/images/r-and-d/surface-finish-dual-tone.webp",
-                alt: "Surface & Finish Quality — RN Dual-Tone Matte & Brushed Metallic Faucet Finish",
-                title: "Surface & Finish Quality",
-                desc: "Multi-stage surface preparation, precision electroplating, and durable matte & dual-tone finishes resist tarnishing, corrosion, and everyday wear.",
               },
             ].map((card) => (
               <article
