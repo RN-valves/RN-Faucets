@@ -7,6 +7,7 @@ import Discount from "@/models/Discount";
 import { getNextAtomicOrderIdentity, getNextAtomicPaymentIdentity } from "@/models/Counter";
 import { requireAdminAuth, requireAuth, escapeRegex, checkRateLimit, getClientIp, sanitizeObject } from "@/lib/security";
 import { sendOrderInvoiceEmail } from "@/lib/email";
+import { calculateShippingFee } from "@/lib/shippingFee";
 
 function resolveAuthoritativeProductPrice(rawProduct: any, fallbackPrice: number): number {
   if (!rawProduct) return Math.max(1, Number(fallbackPrice) || 1018);
@@ -356,14 +357,12 @@ export async function POST(request: Request) {
     }
 
     // ── 2b. Authoritative Shipping Fee Calculation ──
-    // Rule: If order value (serverSubtotal) is less than ₹399, charge ₹99 (for both COD and Online).
-    // If order value is ₹399 or more, shipping is FREE (₹0).
+    // Rule: Online Payment charges ₹79 below ₹499 (FREE at ₹499+).
+    // Cash on Delivery (COD) charges ₹79 below ₹999 (FREE at ₹999+).
     const serverShippingFee =
       adminSession && typeof body.shippingAmount === "number"
         ? Math.max(0, Number(body.shippingAmount))
-        : serverSubtotal > 0 && serverSubtotal < 399
-        ? 99
-        : 0;
+        : calculateShippingFee(serverSubtotal, body.paymentMethod);
 
     const serverTotalAmount = Math.max(1, serverSubtotal - serverDiscountAmount + serverShippingFee);
 

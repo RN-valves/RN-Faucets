@@ -142,7 +142,6 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           width: 100%;
-          min-height: min(calc(100vh - 134px), 680px);
           background: #050505;
           overflow: hidden;
         }
@@ -151,7 +150,9 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
           display: flex;
           align-items: flex-end;
           padding: 0;
-          min-height: 620px;
+          width: 100%;
+          aspect-ratio: 3 / 2;
+          min-height: 360px;
           overflow: hidden;
           text-decoration: none;
           color: #FFFFFF;
@@ -175,7 +176,7 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
           z-index: -2;
         }
         .rn-support-card:hover::before {
-          transform: scale(1.04);
+          transform: scale(1.02);
         }
         .rn-support-card + .rn-support-card {
           border-left: 1px solid rgba(255,255,255,0.06);
@@ -183,24 +184,24 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
         .rn-support-content {
           width: 100%;
           max-width: 360px;
-          padding: 0 56px 58px;
+          padding: 0 clamp(28px, 3.2vw, 56px) clamp(28px, 3.2vw, 52px);
         }
         .rn-support-title {
-          margin: 0 0 16px;
+          margin: 0 0 14px;
           font-family: 'Manrope', Helvetica, Arial, sans-serif;
-          font-size: clamp(34px, 3.5vw, 56px);
+          font-size: clamp(28px, 3.1vw, 52px);
           font-weight: 400;
           line-height: 1.06;
           letter-spacing: -0.03em;
           color: #FFFFFF;
         }
         .rn-support-description {
-          margin: 0 0 28px;
+          margin: 0 0 22px;
           max-width: 260px;
           font-family: 'Manrope', Helvetica, Arial, sans-serif;
-          font-size: 15px;
+          font-size: clamp(13.5px, 1.05vw, 15px);
           font-weight: 400;
-          line-height: 1.55;
+          line-height: 1.5;
           color: rgba(255,255,255,0.92);
         }
         .rn-support-button {
@@ -227,10 +228,10 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
         }
         @media (max-width: 1024px) {
           .rn-support-content {
-            padding: 0 40px 44px;
+            padding: 0 32px 32px;
           }
           .rn-support-card {
-            min-height: 540px;
+            min-height: 340px;
           }
         }
         @media (max-width: 768px) {
@@ -243,7 +244,8 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
             min-height: auto;
           }
           .rn-support-card {
-            min-height: 420px;
+            aspect-ratio: 3 / 2;
+            min-height: 340px;
           }
           .rn-support-card--care::before {
             background-position: 72% 20%;
@@ -257,11 +259,11 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
             padding: 0 24px 28px;
           }
           .rn-support-title {
-            font-size: 36px;
+            font-size: 32px;
           }
           .rn-support-description {
             max-width: 280px;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
           }
         }
       `}</style>

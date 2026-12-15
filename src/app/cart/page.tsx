@@ -6,6 +6,12 @@ import FooterSection from "@/components/FooterSection";
 import SupportLinksSection from "@/components/SupportLinksSection";
 import { getCartItems, removeFromCart, updateCartQuantity, type CartItem } from "@/utils/cart";
 import { getCustomerSession } from "@/utils/customerAuth";
+import {
+  calculateShippingFee,
+  COD_DELIVERY_CHARGE,
+  COD_FREE_SHIPPING_THRESHOLD,
+  ONLINE_FREE_SHIPPING_THRESHOLD,
+} from "@/lib/shippingFee";
 import { Trash2, Send, MapPin, Headset, ChevronRight, Tag, CheckCircle2, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -77,8 +83,9 @@ export default function CartPage() {
       : Math.round(totalPrice * (Number(eligibleSlab.value) / 100))
     : 0;
 
-  const shippingFee = totalPrice > 0 && totalPrice < 399 ? 99 : 0;
-  const amountNeededForFreeShipping = Math.max(0, 399 - totalPrice);
+  const shippingFee = calculateShippingFee(totalPrice, "Online Payment"); // ₹79 below ₹499 Prepaid; COD adds ₹79 below ₹999
+  const amountNeededForFreeOnline = Math.max(0, ONLINE_FREE_SHIPPING_THRESHOLD - totalPrice);
+  const amountNeededForFreeCod = Math.max(0, COD_FREE_SHIPPING_THRESHOLD - totalPrice);
   const finalTotal = Math.max(0, totalPrice - discountAmount) + shippingFee;
 
   if (!isMounted) {
@@ -506,7 +513,7 @@ export default function CartPage() {
                   </div>
                 )}
 
-                {shippingFee > 0 ? (
+                {totalPrice > 0 && totalPrice < ONLINE_FREE_SHIPPING_THRESHOLD ? (
                   <div
                     style={{
                       backgroundColor: "#fff7ed",
@@ -523,10 +530,30 @@ export default function CartPage() {
                   >
                     <Truck size={15} color="#ea580c" style={{ flexShrink: 0 }} />
                     <span>
-                      Add items worth <strong>₹{formatPrice(amountNeededForFreeShipping)}</strong> more for <strong>FREE Delivery</strong>! (Orders under ₹399 have a ₹99 delivery fee)
+                      Add items worth <strong>₹{formatPrice(amountNeededForFreeOnline)}</strong> more for <strong>FREE Prepaid Delivery</strong>! (₹{COD_DELIVERY_CHARGE} delivery fee under ₹{ONLINE_FREE_SHIPPING_THRESHOLD} Prepaid / ₹{COD_FREE_SHIPPING_THRESHOLD} COD)
                     </span>
                   </div>
-                ) : totalPrice >= 399 ? (
+                ) : totalPrice >= ONLINE_FREE_SHIPPING_THRESHOLD && totalPrice < COD_FREE_SHIPPING_THRESHOLD ? (
+                  <div
+                    style={{
+                      backgroundColor: "#fff7ed",
+                      border: "1px solid #fed7aa",
+                      borderRadius: "8px",
+                      padding: "10px 14px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      color: "#9a3412",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                    }}
+                  >
+                    <Truck size={15} color="#ea580c" style={{ flexShrink: 0 }} />
+                    <span>
+                      <strong>FREE Delivery</strong> on Online Payment! Add items worth <strong>₹{formatPrice(amountNeededForFreeCod)}</strong> more for free COD too (COD orders under ₹{COD_FREE_SHIPPING_THRESHOLD} have a ₹{COD_DELIVERY_CHARGE} delivery fee).
+                    </span>
+                  </div>
+                ) : totalPrice >= COD_FREE_SHIPPING_THRESHOLD ? (
                   <div
                     style={{
                       backgroundColor: "#f0fdf4",
@@ -542,7 +569,7 @@ export default function CartPage() {
                     }}
                   >
                     <CheckCircle2 size={14} color="#16a34a" style={{ flexShrink: 0 }} />
-                    <span>Eligible for <strong>FREE Delivery</strong> (Order above ₹399)</span>
+                    <span>Eligible for <strong>FREE Delivery</strong> on both Online &amp; COD orders (₹{COD_FREE_SHIPPING_THRESHOLD}+)</span>
                   </div>
                 ) : null}
 
@@ -556,6 +583,10 @@ export default function CartPage() {
                     <span>Shipping Fee</span>
                     {shippingFee > 0 ? (
                       <span style={{ fontWeight: 700, color: "#111111" }}>₹{shippingFee}.00</span>
+                    ) : totalPrice >= ONLINE_FREE_SHIPPING_THRESHOLD && totalPrice < COD_FREE_SHIPPING_THRESHOLD ? (
+                      <span style={{ fontWeight: 700, color: "#059669" }}>
+                        FREE <span style={{ fontWeight: 500, fontSize: "11.5px", color: "#64748b" }}>(₹{COD_DELIVERY_CHARGE} on COD)</span>
+                      </span>
                     ) : (
                       <span style={{ fontWeight: 700, color: "#059669" }}>FREE</span>
                     )}

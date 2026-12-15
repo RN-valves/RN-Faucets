@@ -5,6 +5,13 @@ import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
 import { getCartItems, saveCartItems, type CartItem } from "@/utils/cart";
 import { getCustomerSession, getUserAddressesStorageKey } from "@/utils/customerAuth";
+import {
+  calculateShippingFee,
+  COD_DELIVERY_CHARGE,
+  COD_FREE_SHIPPING_THRESHOLD,
+  getFreeShippingThreshold,
+  ONLINE_FREE_SHIPPING_THRESHOLD,
+} from "@/lib/shippingFee";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -520,7 +527,7 @@ export default function CheckoutPage() {
               paymentId: createdOrder.pay_link_id || "",
               orderNote,
               shipping: orderPayload.shippingAddress,
-              shippingAmount: shippingFee,
+              shippingAmount: Number(createdOrder?.shippingAmount ?? shippingFee),
             })
           );
           window.location.href = createdOrder.pay_link_url;
@@ -656,13 +663,13 @@ export default function CheckoutPage() {
           "last_placed_order",
           JSON.stringify({
             items: cartItems,
-            total: finalTotal,
+            total: Number(createdOrder?.totalAmount ?? finalTotal),
             paymentMethod: "Cash on Delivery",
             paymentStatus: "Pending",
             orderId: createdOrder.id || generatedOrderId,
             orderNote,
             shipping: orderPayload.shippingAddress,
-            shippingAmount: shippingFee,
+            shippingAmount: Number(createdOrder?.shippingAmount ?? shippingFee),
           })
         );
 
@@ -692,8 +699,10 @@ export default function CheckoutPage() {
       ? Math.round(totalMRP * (discountPercent / 100))
       : 0;
   const discountAmount = isCouponApplied ? calculatedDiscount : 0;
-  const shippingFee = totalMRP > 0 && totalMRP < 399 ? 99 : 0;
-  const amountNeededForFreeShipping = Math.max(0, 399 - totalMRP);
+  const activePaymentLabel = paymentMethod === "cod" ? "Cash on Delivery" : "Online Payment";
+  const activeFreeThreshold = getFreeShippingThreshold(activePaymentLabel);
+  const shippingFee = calculateShippingFee(totalMRP, activePaymentLabel);
+  const amountNeededForFreeShipping = Math.max(0, activeFreeThreshold - totalMRP);
   const finalTotal = Math.max(0, totalMRP - discountAmount) + shippingFee;
   const progressToDiscount = Math.max(0, 1500 - totalMRP);
 
@@ -1675,7 +1684,7 @@ export default function CheckoutPage() {
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "space-between", color: "#475569" }}>
-                    <span>Shipping Fee</span>
+                    <span>{paymentMethod === "cod" ? "COD Delivery Charge" : "Shipping Fee"}</span>
                     {shippingFee > 0 ? (
                       <span style={{ fontWeight: 700, color: "#111111" }}>₹{shippingFee}.00</span>
                     ) : (
@@ -1699,7 +1708,15 @@ export default function CheckoutPage() {
                       }}
                     >
                       <Truck size={14} color="#ea580c" style={{ flexShrink: 0 }} />
-                      <span>₹99 shipping fee applied for orders below ₹399. Add ₹{formatPrice(amountNeededForFreeShipping)} for FREE delivery.</span>
+                      <span>
+                        {paymentMethod === "cod"
+                          ? `₹${COD_DELIVERY_CHARGE} COD delivery charge applied below ₹${COD_FREE_SHIPPING_THRESHOLD}. Add ₹${formatPrice(amountNeededForFreeShipping)} more${
+                              totalMRP >= ONLINE_FREE_SHIPPING_THRESHOLD
+                                ? " or pay Online for FREE delivery."
+                                : " for FREE COD delivery."
+                            }`
+                          : `₹${COD_DELIVERY_CHARGE} delivery charge applied on prepaid orders below ₹${ONLINE_FREE_SHIPPING_THRESHOLD}. Add ₹${formatPrice(amountNeededForFreeShipping)} more for FREE delivery.`}
+                      </span>
                     </div>
                   )}
 
@@ -1760,11 +1777,42 @@ export default function CheckoutPage() {
                         {paymentMethod === "online" && <div className="custom-radio-dot" />}
                       </div>
                       <div>
-                        <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#111111" }}>
-                          Online Payment
-                        </span>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                          <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#111111" }}>
+                            Online Payment
+                          </span>
+                          {totalMRP > 0 && totalMRP < ONLINE_FREE_SHIPPING_THRESHOLD ? (
+                            <span
+                              style={{
+                                fontSize: "10.5px",
+                                fontWeight: 700,
+                                color: "#b45309",
+                                backgroundColor: "#fffbeb",
+                                padding: "2px 7px",
+                                borderRadius: "999px",
+                              }}
+                            >
+                              +₹{COD_DELIVERY_CHARGE} below ₹{ONLINE_FREE_SHIPPING_THRESHOLD}
+                            </span>
+                          ) : (
+                            <span
+                              style={{
+                                fontSize: "10.5px",
+                                fontWeight: 700,
+                                color: "#059669",
+                                backgroundColor: "#ecfdf5",
+                                padding: "2px 7px",
+                                borderRadius: "999px",
+                              }}
+                            >
+                              FREE Delivery
+                            </span>
+                          )}
+                        </div>
                         <p style={{ margin: "2px 0 0 0", fontSize: "11px", color: "#64748b" }}>
-                          UPI, Credit/Debit Cards, NetBanking
+                          {totalMRP > 0 && totalMRP < ONLINE_FREE_SHIPPING_THRESHOLD
+                            ? `UPI, Credit/Debit Cards, NetBanking (₹${COD_DELIVERY_CHARGE} delivery fee below ₹${ONLINE_FREE_SHIPPING_THRESHOLD})`
+                            : "UPI, Credit/Debit Cards, NetBanking"}
                         </p>
                       </div>
                     </div>
@@ -1780,11 +1828,29 @@ export default function CheckoutPage() {
                         {paymentMethod === "cod" && <div className="custom-radio-dot" />}
                       </div>
                       <div>
-                        <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#111111" }}>
-                          Cash on Delivery
-                        </span>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                          <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#111111" }}>
+                            Cash on Delivery
+                          </span>
+                          {totalMRP > 0 && totalMRP < COD_FREE_SHIPPING_THRESHOLD && (
+                            <span
+                              style={{
+                                fontSize: "10.5px",
+                                fontWeight: 700,
+                                color: "#b45309",
+                                backgroundColor: "#fffbeb",
+                                padding: "2px 7px",
+                                borderRadius: "999px",
+                              }}
+                            >
+                              +₹{COD_DELIVERY_CHARGE} below ₹{COD_FREE_SHIPPING_THRESHOLD}
+                            </span>
+                          )}
+                        </div>
                         <p style={{ margin: "2px 0 0 0", fontSize: "11px", color: "#64748b" }}>
-                          Pay via cash or UPI upon delivery
+                          {totalMRP > 0 && totalMRP < COD_FREE_SHIPPING_THRESHOLD
+                            ? `Pay via cash or UPI upon delivery (₹${COD_DELIVERY_CHARGE} delivery fee applies)`
+                            : "Pay via cash or UPI upon delivery"}
                         </p>
                       </div>
                     </div>

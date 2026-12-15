@@ -111,7 +111,7 @@ export default function BusinessUserRegistrationSection() {
       id="business-registration-content"
       style={{
         width: "100%",
-        maxWidth: "1280px",
+        maxWidth: "1320px",
         margin: "0 auto",
         padding: "0 clamp(16px, 3vw, 28px)",
         boxSizing: "border-box",
@@ -121,14 +121,16 @@ export default function BusinessUserRegistrationSection() {
         .biz-reg-split-grid {
           width: 100%;
           display: grid;
-          grid-template-columns: minmax(0, 1.05fr) minmax(min(100%, 380px), 1fr);
+          grid-template-columns: minmax(0, 1.38fr) minmax(min(100%, 400px), 0.92fr);
           background: #ffffff;
           box-shadow: 0 8px 34px rgba(0,0,0,0.09);
           overflow: hidden;
-          min-height: min(75vh, 660px);
         }
         .biz-reg-banner {
           position: relative;
+          width: 100%;
+          height: 100%;
+          aspect-ratio: 1200 / 1126;
           min-height: 520px;
         }
         .biz-reg-two-col {
@@ -140,10 +142,11 @@ export default function BusinessUserRegistrationSection() {
         @media (max-width: 820px) {
           .biz-reg-split-grid {
             grid-template-columns: 1fr !important;
-            min-height: auto !important;
           }
           .biz-reg-banner {
-            min-height: 220px !important;
+            min-height: 0 !important;
+            height: auto !important;
+            aspect-ratio: 1200 / 1126;
           }
         }
         @media (max-width: 520px) {
@@ -159,7 +162,7 @@ export default function BusinessUserRegistrationSection() {
             src={BUSINESS_BG}
             alt="RN Valves & Faucets luxury bathware showcase"
             fill
-            style={{ objectFit: "cover", objectPosition: "center" }}
+            style={{ objectFit: "cover", objectPosition: "center bottom" }}
             priority
             unoptimized
           />
@@ -169,9 +172,9 @@ export default function BusinessUserRegistrationSection() {
         <div
           style={{
             display: "flex",
-            alignItems: "flex-start",
+            alignItems: "center",
             justifyContent: "center",
-            padding: "clamp(28px, 4vw, 48px) clamp(24px, 4vw, 44px)",
+            padding: "clamp(24px, 3vw, 38px) clamp(24px, 3.5vw, 42px)",
             background: "#ffffff",
             overflowY: "auto",
           }}
