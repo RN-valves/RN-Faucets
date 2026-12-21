@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import SnowDriftIcicleEdge from "@/components/SnowDriftIcicleEdge";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -436,25 +437,36 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
       className={`why-buy-section${isIconsInView ? " why-in-view" : " why-offscreen"}`}
       style={{
         position: "relative",
+        zIndex: 2,
         width: "100%",
         background: "#FFFFFF",
         padding: "clamp(84px, 11vh, 120px) 64px clamp(56px, 8vh, 88px)",
         boxSizing: "border-box",
-        overflow: "hidden",
+        overflow: "visible",
         contain: "layout style",
       }}
       aria-label="Why Choose RN Valves & Faucets"
     >
       <style>{`
         .why-buy-link {
-          color: #111111;
-          text-decoration: underline;
-          text-underline-offset: 2px;
-          text-decoration-thickness: 1px;
-          transition: opacity 0.25s ease;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          background: #111111;
+          color: #FFFFFF;
+          padding: 9px 18px;
+          border-radius: 999px;
+          text-decoration: none;
+          font-weight: 500;
+          letter-spacing: -0.01em;
+          box-shadow: 0 4px 12px rgba(17, 17, 17, 0.14);
+          transition: background 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
         }
         .why-buy-link:hover {
-          opacity: 0.55;
+          background: #2B2B2B;
+          color: #FFFFFF;
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(17, 17, 17, 0.22);
         }
         .why-buy-col + .why-buy-col {
           border-left: 1px solid #D0D0D0;
@@ -625,7 +637,7 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            padding: clamp(82px, 10.5vh, 98px) clamp(36px, 4.5vw, 64px) clamp(28px, 4vh, 44px) !important;
+            padding: clamp(82px, 10.5vh, 98px) clamp(36px, 4.5vw, 64px) clamp(58px, 7.5vh, 80px) !important;
           }
           .why-buy-heading {
             margin-bottom: clamp(20px, 2.8vh, 34px) !important;
@@ -775,10 +787,10 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
                 className="why-buy-link"
                 style={{
                   fontFamily: "'Manrope', Helvetica, Arial, sans-serif",
-                  fontWeight: 400,
-                  fontSize: "14px",
-                  lineHeight: 1.4,
-                  marginTop: "2px",
+                  fontWeight: 500,
+                  fontSize: "13.5px",
+                  lineHeight: 1.3,
+                  marginTop: "6px",
                   alignSelf: "flex-start",
                   WebkitFontSmoothing: "antialiased",
                 }}
@@ -789,6 +801,9 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
           </div>
         ))}
       </div>
+
+      {/* ── Sculpted Alpine Snowdrift & Hanging Crystal Icicles along the white-to-black seam ── */}
+      <SnowDriftIcicleEdge />
     </section>
   );
 }

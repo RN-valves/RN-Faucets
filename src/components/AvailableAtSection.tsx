@@ -23,12 +23,15 @@ const DEFAULT_LOGOS: MarketplaceLogo[] = [
   { name: "GeM", src: "/logos/gem.png", alt: "GeM - Government e Marketplace" },
   { name: "JioMart", src: "/logos/jiomart.png", alt: "JioMart" },
   { name: "Meesho", src: "/logos/meesho.png", alt: "Meesho" },
+  { name: "Industrybuying", src: "/logos/industrybuying.png", alt: "Industrybuying" },
+  { name: "IndiaMART", src: "/logos/indiamart.png", alt: "IndiaMART" },
+  { name: "Snapdeal", src: "/logos/snapdeal.png", alt: "Snapdeal" },
 ];
 
 export default function AvailableAtSection({
   title = "We Are Also Available At",
   logos = DEFAULT_LOGOS,
-  loopDurationSeconds = 28,
+  loopDurationSeconds = 36,
 }: AvailableAtSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [isInView, setIsInView] = useState(true);
