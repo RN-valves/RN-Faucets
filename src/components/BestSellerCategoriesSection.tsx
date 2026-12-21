@@ -366,131 +366,215 @@ function processCategoryProducts(
     }
   }
 
-  const priority = [
-    "cp faucet",
-    "single lever",
-    "shower",
-    "exposed shower",
-    "faucet",
-    "health",
-    "jet spray",
-    "ptmt",
-    "polymer",
-    "cp accessor",
-    "cistern",
-    "ball valve",
-    "valve",
-    "accessor",
-  ];
+  const getNumericPrice = (p: any): number =>
+    Number(p?.inSelling) > 0
+      ? Number(p.inSelling)
+      : Number(p?.price) || Number(p?.inMrp) || 0;
 
-  const getCategoryScore = (name: string) => {
-    const lower = (name || "").toLowerCase();
-    for (let i = 0; i < priority.length; i++) {
-      if (lower.includes(priority[i])) return i;
-    }
-    return 99;
-  };
-
-  const rankCandidate = (p: any) => {
-    const hasPrice = Number(p.inSelling) > 0 || Number(p.price) > 0 || Number(p.inMrp) > 0 ? 1 : 0;
-    const featured = p.isFeatured ? 2 : 0;
-    const isNew = p.newArrival ? 1 : 0;
-    return featured + isNew + hasPrice;
-  };
-
-  const sortedActive = [...active].sort((a, b) => {
-    const scoreDiff = rankCandidate(b) - rankCandidate(a);
-    if (scoreDiff !== 0) return scoreDiff;
-    return String(a.skuCode || a.code || a.id || "").localeCompare(
-      String(b.skuCode || b.code || b.id || "")
+  const isStudioImage = (p: any): boolean => {
+    const img = resolveValidImage(p).toLowerCase();
+    return (
+      img.includes("rnvalves.media") ||
+      img.startsWith("/api/media/") ||
+      img.startsWith("/uploads/")
     );
-  });
+  };
 
-  const seenCategories = new Set<string>();
-  const seenImages = new Set<string>();
-  const seenNames = new Set<string>();
-  const seenSkus = new Set<string>();
-  const picked: ProductItem[] = [];
+  const hasCleanTitle = (p: any): boolean => {
+    const nm = String(p?.name || "").trim();
+    return nm.length > 0 && nm.length <= 68 && !nm.includes("|") && !nm.endsWith("-");
+  };
 
-  const tryPick = (p: any, categoryLabel?: string): boolean => {
-    const item = toProductItem(p, picked.length, categoryLabel);
-    const imgKey = normalizeImageKey(item.image);
-    const nameKey = normalizeNameKey(item.name);
-    const skuKey = item.sku.toLowerCase();
-    if (!imgKey || !nameKey) return false;
-    if (seenImages.has(imgKey) || seenNames.has(nameKey) || seenSkus.has(skuKey)) {
-      return false;
-    }
-    seenImages.add(imgKey);
-    seenNames.add(nameKey);
-    seenSkus.add(skuKey);
-    picked.push(item);
+  const isPTMTFaucet = (p: any): boolean => {
+    const cat = String(p?.category || "").toLowerCase();
+    const sub = String(p?.subcategoryName || "").toLowerCase();
+    const name = String(p?.name || "").toLowerCase();
+    if (!cat.includes("ptmt") || !cat.includes("faucet")) return false;
+    if (/diverter|concealed|spare|flange only|stop cock/.test(name)) return false;
+    if (/diverter/.test(sub)) return false;
     return true;
   };
 
-  // 1. Pick one distinct product per configured category in priority order
-  const orderedCategories = Array.isArray(catData)
-    ? [...catData].sort(
-        (a, b) =>
-          getCategoryScore(a.name || a.title || "") -
-          getCategoryScore(b.name || b.title || "")
+  const isCPCollection = (p: any): boolean => {
+    const cat = String(p?.category || "").toLowerCase();
+    const sub = String(p?.subcategoryName || "").toLowerCase();
+    const name = String(p?.name || "").toLowerCase();
+    if (cat.includes("ptmt") || sub.includes("ptmt") || name.includes("ptmt")) return false;
+    if (
+      /diverter|concealed body|stop cock body|spare|flange only|angle valve|mouth operated/.test(
+        name
       )
-    : [];
+    ) {
+      return false;
+    }
+    if (/concealed body|project angle/.test(sub)) return false;
+    return cat === "cp faucets" || cat.includes("single lever");
+  };
 
-  for (const cat of orderedCategories) {
-    if (picked.length >= 10) break;
-    const catName = cat.name || cat.title || "";
-    const catId = cat.id || cat._id || "";
-    const catKey = catName.toLowerCase().trim();
-    if (catKey && seenCategories.has(catKey)) continue;
+  const isLuxuryShower = (p: any): boolean => {
+    const cat = String(p?.category || "").toLowerCase();
+    const sub = String(p?.subcategoryName || "").toLowerCase();
+    const name = String(p?.name || "").toLowerCase();
+    if (cat.includes("ptmt") || sub.includes("ptmt") || name.includes("ptmt")) return false;
+    if (sub.includes("shower arm") || name.includes("shower arm")) return false;
+    return cat === "showers" || cat.includes("exposed shower");
+  };
 
-    const matching = sortedActive.filter(
-      (p: any) =>
-        (p.category && p.category.toLowerCase().trim() === catKey) ||
-        (p.categoryId && String(p.categoryId) === String(catId))
-    );
+  const isBrassValve = (p: any): boolean => {
+    const cat = String(p?.category || "").toLowerCase();
+    const sub = String(p?.subcategoryName || "").toLowerCase();
+    const name = String(p?.name || "").toLowerCase();
+    if (cat.includes("ptmt") || sub.includes("upvc") || name.includes("upvc")) return false;
+    return cat.includes("valve") && (sub.includes("brass") || name.includes("brass"));
+  };
 
-    for (const candidate of matching) {
-      if (tryPick(candidate, catName || candidate.category)) {
-        if (catKey) seenCategories.add(catKey);
-        if (candidate.category) {
-          seenCategories.add(candidate.category.toLowerCase().trim());
+  const scoreShowcaseItem = (p: any, mode: "ptmt" | "cp" | "shower" | "brass"): number => {
+    let score = 0;
+    const price = getNumericPrice(p);
+    if (isStudioImage(p)) score += 10;
+    if (hasCleanTitle(p)) score += 6;
+    if (price > 0) score += 4;
+    if (p.isFeatured) score += 2;
+    if (p.newArrival) score += 1;
+
+    const name = String(p?.name || "").toLowerCase();
+    const sub = String(p?.subcategoryName || "").toLowerCase();
+
+    if (mode === "ptmt") {
+      if (/(g20|glamour|virtu|lagoon|majestic|elegance|aroma|pine|regal|tiara)/.test(sub)) {
+        score += 5;
+      }
+      if (/(pillar cock|wall mixer|sink mixer|sink cock|long body|bib cock|2 in 1)/.test(name)) {
+        score += 5;
+      }
+      if (price >= 300 && price <= 2800) score += 3;
+    } else if (mode === "cp") {
+      if (/(pillar cock|basin mixer|wall mixer|sink mixer|single lever|sensor faucet)/.test(name)) {
+        score += 6;
+      }
+      if (/(amara|elora|vita|solitaire|malia|kia|zane|royal|crystal|aqua)/.test(sub)) {
+        score += 4;
+      }
+    } else if (mode === "shower") {
+      if (/(led|mist|magnetic|exposed shower|rain|overhead)/.test(name) || /(led|magnetic|exposed|overhead)/.test(sub)) {
+        score += 6;
+      }
+      if (price >= 1200 && price <= 25000) score += 3;
+    } else if (mode === "brass") {
+      if (/(ball valve|three way|y-strainer|foot valve|mini ball)/.test(name)) {
+        score += 5;
+      }
+      // Prefer popular everyday residential sizes (₹300–₹4,500) over industrial 4-inch valves
+      if (price >= 300 && price <= 4500) score += 8;
+    }
+    return score;
+  };
+
+  const seenImages = new Set<string>();
+  const seenNames = new Set<string>();
+  const seenSkus = new Set<string>();
+
+  const pickDistinctFromPool = (
+    candidates: any[],
+    mode: "ptmt" | "cp" | "shower" | "brass",
+    limit: number,
+    preferDistinctSub: boolean
+  ): ProductItem[] => {
+    const sorted = [...candidates].sort((a, b) => {
+      const diff = scoreShowcaseItem(b, mode) - scoreShowcaseItem(a, mode);
+      if (diff !== 0) return diff;
+      return String(a.skuCode || a.code || a.id || "").localeCompare(
+        String(b.skuCode || b.code || b.id || "")
+      );
+    });
+
+    const picked: ProductItem[] = [];
+    const seenSubs = new Set<string>();
+
+    const attemptPick = (strictSub: boolean) => {
+      for (const p of sorted) {
+        if (picked.length >= limit) break;
+        const subLabel = String(p?.subcategoryName || "").trim();
+        const badgeLabel =
+          mode === "ptmt"
+            ? subLabel ? `PTMT • ${subLabel.replace(/\s*collection$/i, "")}` : "PTMT Faucets"
+            : mode === "brass"
+            ? "Brass Valves"
+            : mode === "shower"
+            ? subLabel || "Showers"
+            : subLabel || p?.category || "CP Collection";
+        const item = toProductItem(p, picked.length, badgeLabel);
+        const imgKey = normalizeImageKey(item.image);
+        const nameKey = normalizeNameKey(item.name);
+        const skuKey = item.sku.toLowerCase();
+        const subKey = subLabel.toLowerCase();
+
+        if (!imgKey || !nameKey) continue;
+        if (seenImages.has(imgKey) || seenNames.has(nameKey) || seenSkus.has(skuKey)) {
+          continue;
         }
-        break;
+        if (strictSub && preferDistinctSub && subKey && seenSubs.has(subKey)) {
+          continue;
+        }
+
+        seenImages.add(imgKey);
+        seenNames.add(nameKey);
+        seenSkus.add(skuKey);
+        if (subKey) seenSubs.add(subKey);
+        picked.push(item);
       }
+    };
+
+    attemptPick(true);
+    if (picked.length < limit) attemptPick(false);
+    return picked;
+  };
+
+  // Curated Best Seller pools: Mostly PTMT Faucets (6) + CP Collection (2) + Showers (1) + Brass Valves (1)
+  const ptmtItems = pickDistinctFromPool(active.filter(isPTMTFaucet), "ptmt", 6, true);
+  const cpItems = pickDistinctFromPool(active.filter(isCPCollection), "cp", 2, true);
+  const showerItems = pickDistinctFromPool(active.filter(isLuxuryShower), "shower", 1, true);
+  const brassItems = pickDistinctFromPool(active.filter(isBrassValve), "brass", 1, false);
+
+  // Interleave with PTMT Faucets leading & dominating, balanced with CP, Shower & Brass Valve
+  const interleaved: ProductItem[] = [];
+  const sequence: Array<ProductItem | undefined> = [
+    ptmtItems[0],
+    ptmtItems[1],
+    cpItems[0],
+    ptmtItems[2],
+    showerItems[0],
+    ptmtItems[3],
+    brassItems[0],
+    ptmtItems[4],
+    cpItems[1],
+    ptmtItems[5],
+  ];
+  for (const item of sequence) {
+    if (item) interleaved.push(item);
+  }
+
+  // Fallback top-up only if DB has fewer than 8 items across the 3 hero verticals
+  if (interleaved.length < 8) {
+    for (const p of active) {
+      if (interleaved.length >= 10) break;
+      const item = toProductItem(p, interleaved.length, p.category || "Bath Fittings");
+      const imgKey = normalizeImageKey(item.image);
+      const nameKey = normalizeNameKey(item.name);
+      const skuKey = item.sku.toLowerCase();
+      if (!imgKey || !nameKey) continue;
+      if (seenImages.has(imgKey) || seenNames.has(nameKey) || seenSkus.has(skuKey)) continue;
+      seenImages.add(imgKey);
+      seenNames.add(nameKey);
+      seenSkus.add(skuKey);
+      interleaved.push(item);
     }
   }
 
-  // 2. Pick one distinct product from any remaining active product categories
-  const remainingCategories = Array.from(
-    new Set(sortedActive.map((p: any) => (p.category || "Bath Fittings").trim()))
-  ).sort((a, b) => getCategoryScore(a) - getCategoryScore(b));
-
-  for (const catName of remainingCategories) {
-    if (picked.length >= 10) break;
-    const catKey = catName.toLowerCase().trim();
-    if (seenCategories.has(catKey)) continue;
-
-    const matching = sortedActive.filter(
-      (p: any) => (p.category || "Bath Fittings").toLowerCase().trim() === catKey
-    );
-    for (const candidate of matching) {
-      if (tryPick(candidate, catName)) {
-        seenCategories.add(catKey);
-        break;
-      }
-    }
-  }
-
-  // 3. Top up to 8 unique products (still strictly unique SKU, name, and photo)
-  if (picked.length < 8) {
-    for (const candidate of sortedActive) {
-      if (picked.length >= 8) break;
-      tryPick(candidate, candidate.category || "Bath Fittings");
-    }
-  }
-
-  return picked;
+  return interleaved.slice(0, 10).map((item, idx) => ({
+    ...item,
+    id: idx,
+  }));
 }
 
 export default function BestSellerCategoriesSection({
@@ -535,12 +619,9 @@ export default function BestSellerCategoriesSection({
       )
     : [];
 
+  // Respect manually curated Admin products first whenever set; otherwise use collection/dynamic feed
   const productsList =
-    data?.collectionId && data.collectionId !== "all"
-      ? dbProducts.length > 0
-        ? dbProducts
-        : validPropsProducts
-      : validPropsProducts.length > 0
+    validPropsProducts.length > 0
       ? validPropsProducts
       : dbProducts.length > 0
       ? dbProducts

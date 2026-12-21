@@ -62,7 +62,7 @@ export default async function Home() {
 
   try {
     const { data } = await getOrSetCache(
-      "rn:home:ssr-bundle:v3",
+      "rn:home:ssr-bundle:v5",
       300,
       async () => {
         await connectDB();
@@ -86,7 +86,10 @@ export default async function Home() {
             { $sort: { isFeatured: -1, newArrival: -1, _id: 1 } },
             {
               $group: {
-                _id: "$category",
+                _id: {
+                  category: "$category",
+                  subcategoryName: "$subcategoryName",
+                },
                 items: {
                   $push: {
                     _id: "$_id",
@@ -116,7 +119,23 @@ export default async function Home() {
             },
             {
               $project: {
-                items: { $slice: ["$items", 8] },
+                items: {
+                  $slice: [
+                    "$items",
+                    {
+                      $cond: [
+                        {
+                          $regexMatch: {
+                            input: { $ifNull: ["$_id.subcategoryName", ""] },
+                            regex: /brass/i,
+                          },
+                        },
+                        40,
+                        5,
+                      ],
+                    },
+                  ],
+                },
               },
             },
           ]),
