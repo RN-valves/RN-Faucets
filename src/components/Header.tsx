@@ -709,16 +709,15 @@ export default function Header({ data }: HeaderProps) {
   // Compact logo whenever scrolled down OR when Mega Menu / User Menu is open so logo never overlaps Mega Menu content
   const isCompactHeaderLogo = isLogoCompact || activeMegaMenu !== null || userMenuOpen;
 
-  // Transparent header: pure transparent at top of hero; solid crisp white on scroll (avoids expensive Retina backdrop-blur pass)
+  // Transparent header: pure transparent at top of hero; frosted crisp white on hover or scroll
   const headerBg = isTransparentWhite
     ? isCompactHeaderLogo
-      ? "rgba(255, 255, 255, 0.98)"
-      : "rgba(255, 255, 255, 0.86)"
+      ? "rgba(255, 255, 255, 0.96)"
+      : "rgba(255, 255, 255, 0.84)"
     : "transparent";
-  const backdropFilterStyle =
-    isTransparentWhite && !isCompactHeaderLogo
-      ? "blur(10px)"
-      : "none";
+  const backdropFilterStyle = isTransparentWhite
+    ? "blur(12px) saturate(140%)"
+    : "none";
   const borderBottomStyle = isTransparentWhite
     ? "1px solid rgba(0, 0, 0, 0.07)"
     : "none";

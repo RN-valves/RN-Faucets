@@ -239,6 +239,10 @@ body {
   user-select: none;
 }
 
+.rn-header-navbar {
+  font-family: var(--font-manrope), 'Manrope', system-ui, -apple-system, sans-serif;
+}
+
 @media (max-width: 768px) {
   .rn-card-snow-cap {
     top: -8px;
