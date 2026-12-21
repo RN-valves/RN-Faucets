@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -325,7 +325,24 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const columnsRef = useRef<HTMLDivElement>(null);
+  const [isIconsInView, setIsIconsInView] = useState(false);
   const isVisible = data?.visible !== false;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setIsIconsInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        setIsIconsInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { rootMargin: "140px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const rawHeading = String(data?.heading || "").trim();
   const headingText =
@@ -416,7 +433,7 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
     <section
       ref={sectionRef}
       data-header-theme="light"
-      className="why-buy-section"
+      className={`why-buy-section${isIconsInView ? " why-in-view" : " why-offscreen"}`}
       style={{
         position: "relative",
         width: "100%",
@@ -424,6 +441,7 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
         padding: "clamp(84px, 11vh, 120px) 64px clamp(56px, 8vh, 88px)",
         boxSizing: "border-box",
         overflow: "hidden",
+        contain: "layout style",
       }}
       aria-label="Why Choose RN Valves & Faucets"
     >
@@ -444,12 +462,13 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
         }
         .why-icon-wrap {
           width: 100%;
-          height: 118px;
+          height: clamp(92px, 8.4vw, 118px);
           display: flex;
           align-items: center;
           justify-content: center;
           margin-bottom: 16px;
           color: #000000;
+          contain: layout style;
           transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .why-buy-col:hover .why-icon-wrap {
@@ -458,9 +477,25 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
         }
         .why-icon-svg {
           display: block;
-          width: 112px;
-          height: 112px;
+          width: clamp(86px, 8vw, 112px);
+          height: clamp(86px, 8vw, 112px);
           overflow: visible;
+        }
+        .why-offscreen .why-anim-float,
+        .why-offscreen .why-anim-check,
+        .why-offscreen .why-anim-sparkle,
+        .why-offscreen .why-anim-truck,
+        .why-offscreen .why-anim-wheel,
+        .why-offscreen .why-anim-speed-1,
+        .why-offscreen .why-anim-speed-2,
+        .why-offscreen .why-anim-speed-3,
+        .why-offscreen .why-anim-orbit,
+        .why-offscreen .why-anim-ping,
+        .why-offscreen .why-anim-headset,
+        .why-offscreen .why-anim-dot-1,
+        .why-offscreen .why-anim-dot-2,
+        .why-offscreen .why-anim-dot-3 {
+          animation-play-state: paused !important;
         }
 
         /* 1. Warranty shield + drawing checkmark */
@@ -590,7 +625,7 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            padding: clamp(82px, 10.5vh, 98px) 64px clamp(28px, 4vh, 44px) !important;
+            padding: clamp(82px, 10.5vh, 98px) clamp(36px, 4.5vw, 64px) clamp(28px, 4vh, 44px) !important;
           }
           .why-buy-heading {
             margin-bottom: clamp(20px, 2.8vh, 34px) !important;

@@ -287,7 +287,7 @@ export default function HomeClient({
   const { scrollToSnapIndex } = useDesktopSectionSnap({
     snapRefs: [heroSectionRef, snapSec2Ref, snapSec3Ref, snapSec4Ref, snapSec5Ref, snapSec6Ref],
     freeStartRef: freeZoneStartRef,
-    durationMs: 720,
+    durationMs: 560,
   });
 
   useEffect(() => {

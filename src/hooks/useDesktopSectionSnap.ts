@@ -3,54 +3,51 @@
 import { useCallback, useEffect, useRef } from "react";
 
 interface UseDesktopSectionSnapOptions {
-  /** Refs for snap sections 1..4 in top-to-bottom order */
+  /** Refs for snap sections in top-to-bottom order */
   snapRefs: Array<React.RefObject<HTMLElement | null>>;
-  /** Ref for the first free-scroll section immediately after Section 4 */
+  /** Ref for the first free-scroll section immediately after the last snap section */
   freeStartRef: React.RefObject<HTMLElement | null>;
-  /** Animation duration in ms (default: 720ms) */
+  /** Animation duration in ms (default: 560ms for snappy 120Hz MacBook ProMotion feel) */
   durationMs?: number;
 }
 
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// Crisp easeOutQuart: responds immediately on frame 1 (zero sluggish start on trackpads)
+function easeOutQuart(t: number): number {
+  return 1 - Math.pow(1 - t, 4);
 }
 
 function isDesktopSnapEligible(): boolean {
   if (typeof window === "undefined") return false;
   if (window.innerWidth < 1025) return false;
+  if (window.innerWidth <= window.innerHeight) return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  // Require a fine pointer (mouse/trackpad) so tablets in landscape keep natural touch scroll
   if (!window.matchMedia("(pointer: fine)").matches) return false;
   return true;
 }
 
-function isInsideScrollableOverlay(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
+// Fast DOM-attribute-only overlay check (ZERO getComputedStyle layout reflows on 120Hz wheel ticks)
+function isInsideInteractiveOverlay(target: EventTarget | null): boolean {
   if (
     document.body.style.overflow === "hidden" ||
     document.documentElement.style.overflow === "hidden"
   ) {
     return true;
   }
+  if (!(target instanceof HTMLElement)) return false;
 
   let el: HTMLElement | null = target;
-  while (el && el !== document.body && el !== document.documentElement) {
+  let depth = 0;
+  while (el && el !== document.body && el !== document.documentElement && depth < 14) {
     if (
       el.hasAttribute("data-snap-ignore") ||
       el.getAttribute("role") === "dialog" ||
-      el.tagName === "HEADER"
-    ) {
-      return true;
-    }
-    const style = window.getComputedStyle(el);
-    const overflowY = style.overflowY;
-    if (
-      (overflowY === "auto" || overflowY === "scroll") &&
-      el.scrollHeight > el.clientHeight + 2
+      el.tagName === "HEADER" ||
+      el.classList.contains("rn-mega-menu")
     ) {
       return true;
     }
     el = el.parentElement;
+    depth++;
   }
   return false;
 }
@@ -58,33 +55,50 @@ function isInsideScrollableOverlay(target: EventTarget | null): boolean {
 export function useDesktopSectionSnap({
   snapRefs,
   freeStartRef,
-  durationMs = 720,
+  durationMs = 560,
 }: UseDesktopSectionSnapOptions) {
   const isAnimatingRef = useRef(false);
-  const cooldownUntilRef = useRef(0);
   const rafIdRef = useRef<number | null>(null);
   const snapRefsRef = useRef(snapRefs);
   const freeStartRefLatest = useRef(freeStartRef);
 
+  // Cached section positions to guarantee ZERO getBoundingClientRect() reflows during wheel events
+  const cachedTopsRef = useRef<number[]>([]);
+  const cachedFreeTopRef = useRef<number | null>(null);
+  const maxScrollRef = useRef<number>(0);
+
+  // MacBook Magic Trackpad momentum / inertia state machine
+  const isInInertiaRef = useRef(false);
+  const lastWheelTimeRef = useRef(0);
+  const prevAbsDeltaRef = useRef(0);
+  const lastDirRef = useRef(0);
+  const cooldownUntilRef = useRef(0);
+
   snapRefsRef.current = snapRefs;
   freeStartRefLatest.current = freeStartRef;
 
-  const getActiveTops = useCallback((): number[] => {
+  const measurePositions = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const scrollY = window.scrollY;
     const tops: number[] = [];
     for (const ref of snapRefsRef.current) {
       const el = ref.current;
       if (el && el.offsetHeight > 40) {
-        const rectTop = Math.round(el.getBoundingClientRect().top + window.scrollY);
-        tops.push(Math.max(0, rectTop));
+        tops.push(Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY)));
       }
     }
-    return tops;
-  }, []);
+    cachedTopsRef.current = tops;
 
-  const getFreeZoneTop = useCallback((): number | null => {
-    const el = freeStartRefLatest.current.current;
-    if (!el || el.offsetHeight <= 0) return null;
-    return Math.round(el.getBoundingClientRect().top + window.scrollY);
+    const freeEl = freeStartRefLatest.current.current;
+    cachedFreeTopRef.current =
+      freeEl && freeEl.offsetHeight > 0
+        ? Math.max(0, Math.round(freeEl.getBoundingClientRect().top + scrollY))
+        : null;
+
+    maxScrollRef.current = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
   }, []);
 
   const animateScrollTo = useCallback(
@@ -96,10 +110,9 @@ export function useDesktopSectionSnap({
       }
 
       const startY = window.scrollY;
-      const maxScroll = Math.max(
-        0,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
+      const maxScroll =
+        maxScrollRef.current ||
+        Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const clampedTarget = Math.min(Math.max(0, Math.round(targetY)), maxScroll);
       const distance = clampedTarget - startY;
 
@@ -110,12 +123,13 @@ export function useDesktopSectionSnap({
       }
 
       isAnimatingRef.current = true;
+      isInInertiaRef.current = true;
       const startTime = performance.now();
 
       const step = (now: number) => {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / durationMs, 1);
-        const eased = easeInOutCubic(progress);
+        const eased = easeOutQuart(progress);
         const nextY = startY + distance * eased;
 
         window.scrollTo({ top: nextY, behavior: "instant" as ScrollBehavior });
@@ -126,8 +140,8 @@ export function useDesktopSectionSnap({
           window.scrollTo({ top: clampedTarget, behavior: "instant" as ScrollBehavior });
           rafIdRef.current = null;
           isAnimatingRef.current = false;
-          // Short post-arrival cooldown absorbs residual Mac/precision trackpad inertia
-          cooldownUntilRef.current = performance.now() + 260;
+          // Minimum cooldown; trailing macOS trackpad inertia is filtered dynamically below
+          cooldownUntilRef.current = performance.now() + 180;
         }
       };
 
@@ -138,7 +152,8 @@ export function useDesktopSectionSnap({
 
   const scrollToSnapIndex = useCallback(
     (index: number) => {
-      const tops = getActiveTops();
+      if (cachedTopsRef.current.length === 0) measurePositions();
+      const tops = cachedTopsRef.current;
       if (tops.length === 0) return;
       const safeIdx = Math.min(Math.max(0, index), tops.length - 1);
       if (isDesktopSnapEligible()) {
@@ -147,68 +162,126 @@ export function useDesktopSectionSnap({
         window.scrollTo({ top: tops[safeIdx], behavior: "smooth" });
       }
     },
-    [animateScrollTo, getActiveTops]
+    [animateScrollTo, measurePositions]
   );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    let measureTimer: number | null = null;
+    const scheduleMeasure = () => {
+      if (measureTimer !== null) window.clearTimeout(measureTimer);
+      measureTimer = window.setTimeout(() => {
+        measureTimer = null;
+        measurePositions();
+      }, 120);
+    };
+
+    // Initial measurements (immediate + after dynamic/lazy below-fold hydration settles)
+    measurePositions();
+    const settleTimer1 = window.setTimeout(measurePositions, 500);
+    const settleTimer2 = window.setTimeout(measurePositions, 1600);
+
+    let ro: ResizeObserver | null = null;
+    if ("ResizeObserver" in window) {
+      ro = new ResizeObserver(scheduleMeasure);
+      ro.observe(document.body);
+    }
+
     const handleWheel = (e: WheelEvent) => {
       if (!isDesktopSnapEligible()) return;
       if (e.ctrlKey || e.metaKey) return;
-      // Do not interfere with horizontal trackpad swipes (e.g. Best Seller / Categories sliders)
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      if (isInsideScrollableOverlay(e.target)) return;
 
-      const tops = getActiveTops();
-      if (tops.length < 2) return;
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      // Allow horizontal trackpad swipes (Best Seller / Categories / Reels carousels) untouched
+      if (absX > absY) return;
 
-      const lastSnapTop = tops[tops.length - 1];
-      const freeTop = getFreeZoneTop();
-      const scrollY = window.scrollY;
       const now = performance.now();
+      const timeSinceLast = now - lastWheelTimeRef.current;
+      const dir = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0;
+      const prevAbs = prevAbsDeltaRef.current;
+      const prevDir = lastDirRef.current;
 
-      // Always absorb residual wheel events during an active snap animation
+      lastWheelTimeRef.current = now;
+      prevAbsDeltaRef.current = absY;
+      if (dir !== 0) lastDirRef.current = dir;
+
+      // Fast path while animating: absorb every incoming trackpad/wheel tick with zero DOM reads
       if (isAnimatingRef.current) {
         e.preventDefault();
         return;
       }
 
-      // Free-scroll zone: everything below Section 4 (Section 5 WhyBuy, Reels, Blogs, Footer)
+      if (isInsideInteractiveOverlay(e.target)) return;
+
+      if (cachedTopsRef.current.length === 0) measurePositions();
+      const tops = cachedTopsRef.current;
+      if (tops.length < 2) return;
+
+      const lastSnapTop = tops[tops.length - 1];
+      const freeTop = cachedFreeTopRef.current;
+      const scrollY = window.scrollY;
       const boundary = freeTop !== null ? freeTop : lastSnapTop + window.innerHeight;
 
+      // Free-scroll zone below the last snap section (RN Support, Blogs, Footer)
       if (scrollY > lastSnapTop + 30) {
-        // Scrolling DOWN in free-scroll zone -> completely normal scrolling
-        if (e.deltaY > 0) return;
-
-        // Scrolling UP in free-scroll zone:
-        // If user is well below Section 5's top, let normal scrolling bring them up naturally.
-        // Once they reach near the top of Section 5 (or inside the seam above it), snap smoothly onto Section 4.
-        if (scrollY <= boundary + 48) {
+        if (dir > 0) {
+          isInInertiaRef.current = false;
+          return;
+        }
+        // Scrolling UP near the top boundary of the free-scroll zone -> glide back cleanly into snap zone
+        if (scrollY <= boundary + 52) {
           if (now < cooldownUntilRef.current) {
             e.preventDefault();
             return;
           }
-          if (Math.abs(e.deltaY) < 10) return;
+          if (isInInertiaRef.current) {
+            const isNewGesture =
+              timeSinceLast > 130 ||
+              (dir !== 0 && dir !== prevDir) ||
+              (absY > prevAbs * 1.65 && absY > 24);
+            if (!isNewGesture) {
+              e.preventDefault();
+              return;
+            }
+            isInInertiaRef.current = false;
+          }
+          if (absY < 8) return;
           e.preventDefault();
           animateScrollTo(lastSnapTop);
+        } else {
+          isInInertiaRef.current = false;
         }
         return;
       }
 
-      // Inside Sections 1..4: enforce crisp 1-scroll-per-section snap
+      // Inside Snap Zone (Sections 1..N):
+      // MacBook Magic Trackpad inertia filter — absorb decaying tail events so 1 flick NEVER skips 2 sections
       if (now < cooldownUntilRef.current) {
         e.preventDefault();
         return;
       }
 
-      // Ignore tiny jitter deltas
-      if (Math.abs(e.deltaY) < 10) {
+      if (isInInertiaRef.current) {
+        const isNewGesture =
+          timeSinceLast > 130 ||
+          (dir !== 0 && dir !== prevDir) ||
+          (absY > prevAbs * 1.65 && absY > 24);
+        if (!isNewGesture) {
+          e.preventDefault();
+          return;
+        }
+        isInInertiaRef.current = false;
+      }
+
+      // Filter micro touch jitter on trackpads
+      if (absY < 8) {
         e.preventDefault();
         return;
       }
 
-      // Find current closest snap section index
+      // Nearest current snap section
       let currentIdx = 0;
       let minDist = Infinity;
       for (let i = 0; i < tops.length; i++) {
@@ -219,18 +292,15 @@ export function useDesktopSectionSnap({
         }
       }
 
-      if (e.deltaY > 0) {
-        // Scrolling DOWN
+      if (dir > 0) {
         if (currentIdx < tops.length - 1) {
           e.preventDefault();
           animateScrollTo(tops[currentIdx + 1]);
         } else if (freeTop !== null) {
-          // On Section 4 -> smoothly enter Section 5 (free-scroll starts here)
           e.preventDefault();
           animateScrollTo(freeTop);
         }
-      } else {
-        // Scrolling UP
+      } else if (dir < 0) {
         if (currentIdx > 0) {
           e.preventDefault();
           animateScrollTo(tops[currentIdx - 1]);
@@ -255,21 +325,22 @@ export function useDesktopSectionSnap({
       ) {
         return;
       }
-      if (isInsideScrollableOverlay(target)) return;
+      if (isInsideInteractiveOverlay(target)) return;
 
       const isDown = e.key === "ArrowDown" || e.key === "PageDown";
       const isUp = e.key === "ArrowUp" || e.key === "PageUp";
       if (!isDown && !isUp) return;
 
-      const tops = getActiveTops();
+      if (cachedTopsRef.current.length === 0) measurePositions();
+      const tops = cachedTopsRef.current;
       if (tops.length < 2) return;
+
       const lastSnapTop = tops[tops.length - 1];
-      const freeTop = getFreeZoneTop();
+      const freeTop = cachedFreeTopRef.current;
       const scrollY = window.scrollY;
 
-      // Only intercept keyboard navigation inside Sections 1..4
       if (scrollY > lastSnapTop + 30) {
-        if (isUp && freeTop !== null && scrollY <= freeTop + 40) {
+        if (isUp && freeTop !== null && scrollY <= freeTop + 44) {
           e.preventDefault();
           animateScrollTo(lastSnapTop);
         }
@@ -302,15 +373,23 @@ export function useDesktopSectionSnap({
 
     window.addEventListener("wheel", handleWheel, { passive: false });
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", scheduleMeasure, { passive: true });
+    window.addEventListener("load", measurePositions, { passive: true });
 
     return () => {
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", scheduleMeasure);
+      window.removeEventListener("load", measurePositions);
+      if (ro) ro.disconnect();
+      if (measureTimer !== null) window.clearTimeout(measureTimer);
+      window.clearTimeout(settleTimer1);
+      window.clearTimeout(settleTimer2);
       if (rafIdRef.current !== null) {
         cancelAnimationFrame(rafIdRef.current);
       }
     };
-  }, [animateScrollTo, getActiveTops, getFreeZoneTop]);
+  }, [animateScrollTo, measurePositions]);
 
   return { scrollToSnapIndex };
 }

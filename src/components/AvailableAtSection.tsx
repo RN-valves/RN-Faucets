@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export interface MarketplaceLogo {
   name: string;
@@ -30,6 +30,22 @@ export default function AvailableAtSection({
   logos = DEFAULT_LOGOS,
   loopDurationSeconds = 28,
 }: AvailableAtSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isInView, setIsInView] = useState(true);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        setIsInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { rootMargin: "160px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   if (!logos || logos.length === 0) return null;
 
   // Track renders 4 identical groups and animates from 0 to -50% (2 groups),
@@ -53,7 +69,7 @@ export default function AvailableAtSection({
           <img
             src={logo.src}
             alt={isDuplicate ? "" : logo.alt || logo.name}
-            loading="lazy"
+            loading="eager"
             decoding="async"
             draggable={false}
             className="available-at-logo"
@@ -65,8 +81,9 @@ export default function AvailableAtSection({
 
   return (
     <section
+      ref={sectionRef}
       data-header-theme="light"
-      className="available-at-section"
+      className={`available-at-section${isInView ? " is-in-view" : " is-paused"}`}
       aria-label={title}
     >
       <style>{`
@@ -81,6 +98,7 @@ export default function AvailableAtSection({
           padding: clamp(22px, 3vh, 42px) 0 clamp(28px, 4vh, 48px);
           overflow: hidden;
           overflow-x: clip;
+          contain: layout style paint;
           box-sizing: border-box;
         }
 
@@ -131,9 +149,12 @@ export default function AvailableAtSection({
           align-items: center;
           width: max-content;
           will-change: transform;
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
           animation: available-at-marquee var(--available-at-duration, 56s) linear infinite;
         }
 
+        .available-at-section.is-paused .available-at-track,
         .available-at-viewport:hover .available-at-track,
         .available-at-viewport:focus-within .available-at-track {
           animation-play-state: paused;

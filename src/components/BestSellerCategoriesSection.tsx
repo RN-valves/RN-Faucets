@@ -753,6 +753,7 @@ export default function BestSellerCategoriesSection({
         display: "flex",
         alignItems: "center",
         overflow: "hidden",
+        contain: "layout style",
         padding: "clamp(78px, 10vh, 96px) 56px clamp(16px, 2.4vh, 28px)",
         boxSizing: "border-box",
       }}

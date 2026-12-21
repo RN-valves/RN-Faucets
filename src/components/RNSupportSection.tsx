@@ -157,6 +157,7 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
           text-decoration: none;
           color: #FFFFFF;
           isolation: isolate;
+          contain: layout paint;
         }
         .rn-support-card::before {
           content: "";
@@ -165,7 +166,9 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
           background-image: var(--card-image);
           background-size: cover;
           background-position: 60% 20%;
-          transition: transform 0.8s ease;
+          transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
           z-index: -3;
         }
         .rn-support-card--care::before {
@@ -246,8 +249,7 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
           font-weight: 600;
           line-height: 1;
           color: #FFFFFF;
-          background: rgba(10,10,10,0.12);
-          backdrop-filter: blur(4px);
+          background: rgba(10,10,10,0.34);
           transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
         }
         .rn-support-card:hover .rn-support-button {
@@ -255,11 +257,16 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
           border-color: rgba(255,255,255,0.62);
           transform: translateY(-1px);
         }
-        @media (max-width: 1024px) {
+        @media (max-width: 1024px) and (min-width: 769px) {
+          .rn-support-section {
+            background: #141414 !important;
+            padding: 18px !important;
+          }
           .rn-support-content {
-            padding: 0 32px 32px;
+            padding: 0 28px 28px;
           }
           .rn-support-card {
+            aspect-ratio: 4 / 3;
             min-height: 340px;
           }
         }

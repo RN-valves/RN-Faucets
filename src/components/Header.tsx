@@ -633,61 +633,48 @@ export default function Header({ data }: HeaderProps) {
     return () => document.removeEventListener("mousedown", onPointerDown);
   }, [userDropdownOpen]);
 
-  /* ── Dynamic scroll theme detection for light vs dark sections (RAF-batched to prevent forced reflow) ── */
+  /* ── Dynamic scroll theme detection (zero forced reflow once scrolled past hero) ── */
   useEffect(() => {
     let rafId: number | null = null;
+    let lastScrolled: boolean | null = null;
+    let lastCompact: boolean | null = null;
+    let lastDarkBg: boolean | null = null;
 
     const evaluateScroll = () => {
       rafId = null;
       const scrollY = window.scrollY;
-      // On homepage, header becomes solid/frosted as soon as user scrolls past hero (scrollY >= 50px)
-      // On inner pages (product list, product details, cart, etc.), header has frosted background right from the top
       const isPastTop = scrollY >= (isHome ? 50 : 8);
-      setIsScrolled(isPastTop);
-      setIsLogoCompact(scrollY > 35);
+      const isCompact = scrollY > 35;
 
-      // Fast path on homepage top: hero is always dark, skip DOM getBoundingClientRect() completely during initial load
-      if (isHome && scrollY < 180) {
-        setIsDarkBg(true);
+      if (lastScrolled !== isPastTop) {
+        lastScrolled = isPastTop;
+        setIsScrolled(isPastTop);
+      }
+      if (lastCompact !== isCompact) {
+        lastCompact = isCompact;
+        setIsLogoCompact(isCompact);
+      }
+
+      // Fast path: once scrolled past top OR on homepage hero top, header theme is already determined —
+      // skip DOM querySelectorAll + getBoundingClientRect completely for locked 120fps scrolling on MacBook.
+      if (isPastTop) {
         return;
       }
 
-      const sections = Array.from(document.querySelectorAll("[data-header-theme], section"));
-      const headerPoint = 45; // top mid-header height px
-
-      let darkBg = isHome;
-
-      for (const sec of sections) {
-        const rect = sec.getBoundingClientRect();
-        if (rect.top <= headerPoint && rect.bottom >= headerPoint) {
-          const themeAttr = sec.getAttribute("data-header-theme");
-          if (themeAttr === "light") {
-            darkBg = false;
-          } else if (themeAttr === "dark") {
-            darkBg = true;
-          } else {
-            const bg = window.getComputedStyle(sec).backgroundColor;
-            if (
-              bg &&
-              (bg.includes("255, 255, 255") ||
-                bg.includes("250, 250, 250") ||
-                bg.includes("245, 245, 245") ||
-                bg.includes("247, 247, 247") ||
-                bg === "rgb(255, 255, 255)" ||
-                bg === "rgb(247, 247, 247)")
-            ) {
-              darkBg = false;
-            }
-          }
-          break;
+      if (isHome) {
+        if (lastDarkBg !== true) {
+          lastDarkBg = true;
+          setIsDarkBg(true);
         }
+        return;
       }
 
-      if (!isHome && sections.length === 0) {
-        darkBg = false;
+      const firstThemed = document.querySelector("[data-header-theme]");
+      const darkBg = firstThemed?.getAttribute("data-header-theme") === "dark";
+      if (lastDarkBg !== darkBg) {
+        lastDarkBg = darkBg;
+        setIsDarkBg(darkBg);
       }
-
-      setIsDarkBg(darkBg);
     };
 
     const handleScroll = () => {
@@ -722,15 +709,16 @@ export default function Header({ data }: HeaderProps) {
   // Compact logo whenever scrolled down OR when Mega Menu / User Menu is open so logo never overlaps Mega Menu content
   const isCompactHeaderLogo = isLogoCompact || activeMegaMenu !== null || userMenuOpen;
 
-  // Transparent header: pure transparent at top of hero; frosted white on hover or scroll
+  // Transparent header: pure transparent at top of hero; solid crisp white on scroll (avoids expensive Retina backdrop-blur pass)
   const headerBg = isTransparentWhite
     ? isCompactHeaderLogo
-      ? "rgba(255, 255, 255, 0.96)"
-      : "rgba(255, 255, 255, 0.82)"
+      ? "rgba(255, 255, 255, 0.98)"
+      : "rgba(255, 255, 255, 0.86)"
     : "transparent";
-  const backdropFilterStyle = isTransparentWhite || isScrolled
-    ? "blur(20px) saturate(180%)"
-    : "none";
+  const backdropFilterStyle =
+    isTransparentWhite && !isCompactHeaderLogo
+      ? "blur(10px)"
+      : "none";
   const borderBottomStyle = isTransparentWhite
     ? "1px solid rgba(0, 0, 0, 0.07)"
     : "none";
