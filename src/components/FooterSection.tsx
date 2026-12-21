@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import FooterSnowman from "@/components/FooterSnowman";
+import FooterChristmasTree from "@/components/FooterChristmasTree";
+import FooterFrostEdge from "@/components/FooterFrostEdge";
 
 /* ── Social Icons ── */
 const InstagramIcon = () => (
@@ -95,52 +98,71 @@ export default function FooterSection({ data }: FooterSectionProps) {
     <footer
       style={{
         width: "100%",
-        overflow: "hidden",
+        overflow: "visible",
         backgroundColor: "#022B52",
         backgroundImage:
           "radial-gradient(ellipse at 82% 18%, rgba(0, 174, 239, 0.22) 0%, transparent 55%), radial-gradient(ellipse at 14% 88%, rgba(0, 119, 182, 0.28) 0%, transparent 60%), linear-gradient(135deg, #022B52 0%, #03396C 52%, #011F3B 100%)",
         position: "relative",
+        zIndex: 2,
         color: "#ffffff",
         fontFamily: "'Manrope','Poppins',sans-serif",
       }}
     >
-      {/* ── Lightweight inline architectural wave backdrop (replaces 601 KB external jalbath.com SVG) ── */}
-      <svg
+      {/* ── Crystalline hoarfrost ice fringe along the top edge of the footer ── */}
+      <FooterFrostEdge />
+
+      {/* ── Festive Snowman perched on the top-left ledge of the footer ── */}
+      <FooterSnowman />
+
+      {/* ── Festive illuminated Christmas Tree inside the bottom-right of the footer ── */}
+      <FooterChristmasTree />
+
+      {/* ── Lightweight inline architectural wave backdrop (clipped inside footer bounds) ── */}
+      <div
         aria-hidden="true"
-        viewBox="0 0 1440 420"
-        preserveAspectRatio="none"
         style={{
           position: "absolute",
           inset: 0,
-          width: "100%",
-          height: "100%",
+          overflow: "hidden",
           pointerEvents: "none",
-          userSelect: "none",
-          opacity: 0.14,
         }}
       >
-        <path
-          d="M0,96 C320,210 620,-20 960,110 C1180,195 1320,140 1440,80 L1440,420 L0,420 Z"
-          fill="url(#rnFooterWave1)"
-        />
-        <path
-          d="M0,240 C380,130 760,340 1140,210 C1280,162 1370,185 1440,220 L1440,420 L0,420 Z"
-          fill="url(#rnFooterWave2)"
-        />
-        <defs>
-          <linearGradient id="rnFooterWave1" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#00AEEF" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#022B52" stopOpacity="0.1" />
-          </linearGradient>
-          <linearGradient id="rnFooterWave2" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#01162B" stopOpacity="0.05" />
-          </linearGradient>
-        </defs>
-      </svg>
+        <svg
+          viewBox="0 0 1440 420"
+          preserveAspectRatio="none"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            pointerEvents: "none",
+            userSelect: "none",
+            opacity: 0.14,
+          }}
+        >
+          <path
+            d="M0,96 C320,210 620,-20 960,110 C1180,195 1320,140 1440,80 L1440,420 L0,420 Z"
+            fill="url(#rnFooterWave1)"
+          />
+          <path
+            d="M0,240 C380,130 760,340 1140,210 C1280,162 1370,185 1440,220 L1440,420 L0,420 Z"
+            fill="url(#rnFooterWave2)"
+          />
+          <defs>
+            <linearGradient id="rnFooterWave1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#00AEEF" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#022B52" stopOpacity="0.1" />
+            </linearGradient>
+            <linearGradient id="rnFooterWave2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#01162B" stopOpacity="0.05" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
 
       {/* ── All content sits on top via z-index ── */}
-      <div className="rn-footer-container" style={{ position: "relative", zIndex: 1, maxWidth: 1320, margin: "0 auto", padding: "40px clamp(20px, 4vw, 48px) 0" }}>
+      <div className="rn-footer-container" style={{ position: "relative", zIndex: 3, maxWidth: 1320, margin: "0 auto", padding: "46px clamp(20px, 4vw, 48px) 0" }}>
 
         {/* Logo — top-left */}
         <div style={{ marginBottom: 32 }}>
