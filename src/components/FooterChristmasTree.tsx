@@ -189,9 +189,27 @@ export default function FooterChristmasTree() {
           100% { opacity: 1;    transform: scale(1.25); }
         }
 
+        /* Standard / Small Desktop (1280px–1679px): stay cleanly outside footer Col 4 text */
+        @media (max-width: 1679px) and (min-width: 1280px) {
+          .rn-footer-tree {
+            width: clamp(138px, 11.2vw, 188px);
+            right: 48px;
+            bottom: 12px;
+          }
+        }
+
+        /* Compact Laptop / Split-Screen Desktop (1025px–1279px) */
+        @media (max-width: 1279px) and (min-width: 1025px) {
+          .rn-footer-tree {
+            width: 112px;
+            right: 46px;
+            bottom: 12px;
+          }
+        }
+
         @media (max-width: 1024px) {
           .rn-footer-tree {
-            width: 184px;
+            width: 116px;
             right: 54px;
             bottom: 10px;
           }
@@ -199,10 +217,10 @@ export default function FooterChristmasTree() {
 
         @media (max-width: 640px) {
           .rn-footer-tree {
-            width: 132px;
-            right: 50px;
+            width: 84px;
+            right: 52px;
             bottom: 10px;
-            opacity: 0.95;
+            opacity: 0.96;
           }
         }
 

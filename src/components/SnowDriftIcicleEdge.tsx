@@ -213,7 +213,7 @@ export default function SnowDriftIcicleEdge() {
           position: absolute;
           left: clamp(6px, 1vw, 22px);
           bottom: 30px;
-          width: clamp(195px, 16.5vw, 255px);
+          width: clamp(195px, 14vw, 250px);
           aspect-ratio: 420 / 662;
           z-index: 5;
           pointer-events: none;
@@ -263,7 +263,7 @@ export default function SnowDriftIcicleEdge() {
           position: absolute;
           left: 0;
           bottom: 0;
-          width: clamp(200px, 16.5vw, 252px);
+          width: clamp(185px, 14vw, 240px);
           height: auto;
           pointer-events: none;
           user-select: none;
@@ -289,22 +289,51 @@ export default function SnowDriftIcicleEdge() {
           100% { transform: translate3d(calc(100vw + 60px), 0px, 0); }
         }
 
+        /* Standard / Small Desktop (1280px–1679px): fit cleanly inside dedicated left gutter */
+        @media (max-width: 1679px) and (min-width: 1280px) {
+          .rn-section-snow-tree {
+            width: clamp(128px, 10.2vw, 172px);
+            left: 6px;
+            bottom: 30px;
+          }
+          .rn-section-snow-santa {
+            width: clamp(165px, 13vw, 210px);
+          }
+        }
+
+        /* Compact Laptop / Split-Screen Desktop (1025px–1279px) */
+        @media (max-width: 1279px) and (min-width: 1025px) {
+          .rn-section-snow-tree {
+            width: 98px;
+            left: 6px;
+            bottom: 28px;
+          }
+          .rn-section-snow-santa-track {
+            bottom: 22px;
+            height: 135px;
+          }
+          .rn-section-snow-santa {
+            width: 165px;
+            animation-duration: 15s;
+          }
+        }
+
         @media (max-width: 1024px) {
           .rn-section-snow-cap {
             height: 50px;
             bottom: -27px;
           }
           .rn-section-snow-tree {
-            width: 152px;
-            left: 6px;
+            width: 102px;
+            left: 10px;
             bottom: 24px;
           }
           .rn-section-snow-santa-track {
             bottom: 18px;
-            height: 130px;
+            height: 120px;
           }
           .rn-section-snow-santa {
-            width: 182px;
+            width: 156px;
             animation-duration: 14s;
           }
         }
@@ -315,16 +344,16 @@ export default function SnowDriftIcicleEdge() {
             bottom: -20px;
           }
           .rn-section-snow-tree {
-            width: 104px;
-            left: 2px;
+            width: 74px;
+            left: 6px;
             bottom: 18px;
           }
           .rn-section-snow-santa-track {
             bottom: 13px;
-            height: 100px;
+            height: 92px;
           }
           .rn-section-snow-santa {
-            width: 144px;
+            width: 126px;
             animation-duration: 11s;
           }
         }

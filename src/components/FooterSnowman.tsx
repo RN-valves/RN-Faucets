@@ -73,9 +73,9 @@ export default function FooterSnowman({ variant = "footer" }: FooterSnowmanProps
 
         .rn-footer-snowman--section-right {
           left: auto;
-          right: clamp(8px, 1.4vw, 26px);
+          right: clamp(8px, 1.2vw, 24px);
           bottom: 30px;
-          width: clamp(195px, 16vw, 250px);
+          width: clamp(190px, 14vw, 245px);
           z-index: 5;
         }
 
@@ -101,31 +101,61 @@ export default function FooterSnowman({ variant = "footer" }: FooterSnowmanProps
           100% { transform: rotate(1.6deg); }
         }
 
-        @media (max-width: 1024px) {
+        /* Standard / Small Desktop (1280px–1679px): fit cleanly inside dedicated side gutters */
+        @media (max-width: 1679px) and (min-width: 1280px) {
           .rn-footer-snowman {
-            width: 146px;
-            left: 14px;
+            width: clamp(128px, 10vw, 165px);
+            left: 10px;
             bottom: 16px;
           }
           .rn-footer-snowman--section-right {
-            width: 156px;
+            width: clamp(128px, 10.2vw, 172px);
             left: auto;
-            right: 8px;
+            right: 6px;
+            bottom: 30px;
+          }
+        }
+
+        /* Compact Laptop / Split-Screen Desktop (1025px–1279px) */
+        @media (max-width: 1279px) and (min-width: 1025px) {
+          .rn-footer-snowman {
+            width: 102px;
+            left: 8px;
+            bottom: 16px;
+          }
+          .rn-footer-snowman--section-right {
+            width: 98px;
+            left: auto;
+            right: 6px;
+            bottom: 28px;
+          }
+        }
+
+        @media (max-width: 1024px) {
+          .rn-footer-snowman {
+            width: 108px;
+            left: 14px;
+            bottom: 14px;
+          }
+          .rn-footer-snowman--section-right {
+            width: 102px;
+            left: auto;
+            right: 10px;
             bottom: 24px;
           }
         }
 
         @media (max-width: 640px) {
           .rn-footer-snowman {
-            width: 108px;
-            left: 8px;
-            bottom: 14px;
-            opacity: 0.94;
+            width: 82px;
+            left: 10px;
+            bottom: 12px;
+            opacity: 0.96;
           }
           .rn-footer-snowman--section-right {
-            width: 106px;
+            width: 74px;
             left: auto;
-            right: 4px;
+            right: 6px;
             bottom: 18px;
             opacity: 1;
           }

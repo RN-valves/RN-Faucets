@@ -274,13 +274,34 @@ export default function FooterSection({ data }: FooterSectionProps) {
               align-items: start;
               margin-bottom: 36px;
             }
+            @media (max-width: 1679px) and (min-width: 1280px) {
+              .rn-footer-container {
+                padding-left: clamp(148px, 11.8vw, 196px) !important;
+                padding-right: clamp(196px, 15.2vw, 250px) !important;
+              }
+            }
+            @media (max-width: 1279px) and (min-width: 1025px) {
+              .rn-footer-container {
+                padding-left: 118px !important;
+                padding-right: 166px !important;
+              }
+              .rn-footer-grid {
+                gap: 24px 20px;
+              }
+            }
             @media (max-width: 1024px) {
+              .rn-footer-container {
+                padding-bottom: 154px !important;
+              }
               .rn-footer-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 32px 36px;
               }
             }
             @media (max-width: 640px) {
+              .rn-footer-container {
+                padding-bottom: 124px !important;
+              }
               .rn-footer-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 24px 16px;
