@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import SupportLinksSection from "@/components/SupportLinksSection";
 import FooterSection from "@/components/FooterSection";
 import HomeClient from "@/components/home/HomeClient";
+import CardSnowCap from "@/components/CardSnowCap";
 
 const DEFAULT_HERO_IMAGE =
   "/api/media/website/catalogue/products/default/image.webp";
@@ -449,7 +450,7 @@ export default function DynamicCategoryPage({ params }: { params: Promise<{ slug
             gap: "28px",
           }}
         >
-          {topCards.map((card) => (
+          {topCards.map((card, idx) => (
             <Link
               key={card.id}
               href={card.href}
@@ -469,6 +470,7 @@ export default function DynamicCategoryPage({ params }: { params: Promise<{ slug
               }}
               className="subcategory-card slug-top-card group"
             >
+              <CardSnowCap variant={idx} />
               {card.isComingSoon && (
                 <span
                   style={{
@@ -569,7 +571,7 @@ export default function DynamicCategoryPage({ params }: { params: Promise<{ slug
               gap: "28px",
             }}
           >
-            {bottomCards.map((card) => (
+            {bottomCards.map((card, idx) => (
               <Link
                 key={card.id}
                 href={card.href}
@@ -586,6 +588,7 @@ export default function DynamicCategoryPage({ params }: { params: Promise<{ slug
                 }}
                 className="subcategory-card slug-top-card group"
               >
+                <CardSnowCap variant={idx} />
                 <div
                   className="product-card__image-panel"
                   style={{
@@ -662,7 +665,7 @@ export default function DynamicCategoryPage({ params }: { params: Promise<{ slug
             gap: "20px",
           }}
         >
-          {showcaseItems.map((card) => (
+          {showcaseItems.map((card, idx) => (
             <Link
               key={`unified-${card.id}`}
               href={card.href}
@@ -682,6 +685,7 @@ export default function DynamicCategoryPage({ params }: { params: Promise<{ slug
               }}
               className="subcategory-card slug-top-card group"
             >
+              <CardSnowCap variant={idx} />
               {card.isComingSoon && (
                 <span
                   style={{

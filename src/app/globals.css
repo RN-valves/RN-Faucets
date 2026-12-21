@@ -33,7 +33,7 @@ body {
    (no separate white / colored image box) */
 .product-card {
   isolation: isolate;
-  overflow: hidden;
+  overflow: visible;
   border-radius: 10px;
   background-color: #e0e8ef;
   background-image:
@@ -80,7 +80,7 @@ body {
 /* ── Darker Studio Background for Subcategories ── */
 .subcategory-card {
   isolation: isolate;
-  overflow: hidden;
+  overflow: visible;
   border-radius: 12px;
   background-color: #9cb1c2;
   background-image:
@@ -224,6 +224,26 @@ body {
 .catalogue-canvas ::-webkit-scrollbar-thumb:hover,
 .catalogue-paper-canvas ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.65);
+}
+
+/* ── Festive Card Top Snowdrift Cap ── */
+.rn-card-snow-cap {
+  position: absolute;
+  top: -11px;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 23px;
+  pointer-events: none;
+  z-index: 6;
+  user-select: none;
+}
+
+@media (max-width: 768px) {
+  .rn-card-snow-cap {
+    top: -8px;
+    height: 17px;
+  }
 }
 
 /* ── Global Responsive & Desktop-Site-on-Mobile Foundation ── */

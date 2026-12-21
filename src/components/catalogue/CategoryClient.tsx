@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, use, useMemo, useRef, Suspense } from "react";
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
+import CardSnowCap from "@/components/CardSnowCap";
 import { SlidersHorizontal, X, Search, RotateCcw, Loader2 } from "lucide-react";
 import { getCachedCategoryOrSubcategory, preheatImage, preloadCatalogueData } from "@/utils/catalogueCache";
 
@@ -1046,7 +1047,7 @@ export default function CategoryClient({
                         key={name}
                         style={{
                           display: "flex",
-                          alignItems: "center",
+                          alignItems: "flex-start",
                           justifyContent: "space-between",
                           gap: "10px",
                           fontSize: "14px",
@@ -1054,12 +1055,12 @@ export default function CategoryClient({
                           color: isChecked ? "#0f172a" : "#334155",
                           fontWeight: isChecked ? 600 : 400,
                           cursor: "pointer",
-                          lineHeight: 1.4,
+                          lineHeight: 1.35,
                           userSelect: "none",
                           padding: "3px 0",
                         }}
                       >
-                        <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                        <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", minWidth: 0, flex: 1 }}>
                           <input
                             type="checkbox"
                             checked={isChecked}
@@ -1067,16 +1068,29 @@ export default function CategoryClient({
                             style={{
                               width: "18px",
                               height: "18px",
+                              marginTop: "1px",
                               cursor: "pointer",
                               accentColor: "#0284c7",
                               flexShrink: 0,
                             }}
                           />
-                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          <span
+                            title={name}
+                            style={{
+                              display: "-webkit-box",
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: "vertical",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "normal",
+                              wordBreak: "break-word",
+                              lineHeight: 1.35,
+                            }}
+                          >
                             {name}
                           </span>
                         </div>
-                        <span className="filter-count-badge">( {count} )</span>
+                        <span className="filter-count-badge" style={{ flexShrink: 0, marginTop: "1px" }}>( {count} )</span>
                       </label>
                     );
                   })}
@@ -1404,20 +1418,20 @@ export default function CategoryClient({
                     key={name}
                     style={{
                       display: "flex",
-                      alignItems: "center",
+                      alignItems: "flex-start",
                       justifyContent: "space-between",
                       gap: "10px",
-                      fontSize: "14.5px",
+                      fontSize: "14px",
                       fontFamily: "'Manrope', system-ui, sans-serif",
                       color: isChecked ? "#0f172a" : "#334155",
                       fontWeight: isChecked ? 700 : 500,
                       cursor: "pointer",
-                      lineHeight: 1.4,
+                      lineHeight: 1.35,
                       userSelect: "none",
                       padding: "2px 0",
                     }}
                   >
-                    <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                    <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", minWidth: 0, flex: 1 }}>
                       <input
                         type="checkbox"
                         checked={isChecked}
@@ -1425,16 +1439,29 @@ export default function CategoryClient({
                         style={{
                           width: "18px",
                           height: "18px",
+                          marginTop: "1px",
                           cursor: "pointer",
                           accentColor: "#0284c7",
                           flexShrink: 0,
                         }}
                       />
-                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <span
+                        title={name}
+                        style={{
+                          display: "-webkit-box",
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "normal",
+                          wordBreak: "break-word",
+                          lineHeight: 1.35,
+                        }}
+                      >
                         {name}
                       </span>
                     </div>
-                    <span className="filter-count-badge">( {count} )</span>
+                    <span className="filter-count-badge" style={{ flexShrink: 0, marginTop: "1px" }}>( {count} )</span>
                   </label>
                 );
               })}
@@ -1943,7 +1970,7 @@ export default function CategoryClient({
           display: flex;
           flex-direction: column;
           isolation: isolate;
-          overflow: hidden;
+          overflow: visible;
           border-radius: 14px;
           background-color: #e0e8ef;
           background-image:
@@ -2470,7 +2497,7 @@ export default function CategoryClient({
             ) : (
               <>
                 <div className="products-grid-responsive">
-                  {visibleProducts.map((product) => {
+                  {visibleProducts.map((product, prodIdx) => {
                     const prodCode = product.code || product.skuCode || product.id;
                     const articleNo = product.article || product.code || product.skuCode || "";
                     const sizeVal = product.size || "";
@@ -2507,6 +2534,7 @@ export default function CategoryClient({
                           router.push(productUrl);
                         }}
                       >
+                        <CardSnowCap variant={prodIdx} />
                         {/* Product Image Panel */}
                         <Link
                           href={productUrl}

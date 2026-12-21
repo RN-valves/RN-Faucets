@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ShoppingBag, Check } from "lucide-react";
 import { addToCart } from "@/utils/cart";
+import CardSnowCap from "@/components/CardSnowCap";
 
 export interface OtherProductItem {
   id?: string;
@@ -189,6 +190,7 @@ export default function OtherProductsSection({
 
             return (
               <div key={itemKey} className="other-product-card">
+                <CardSnowCap variant={idx} />
                 <Link
                   href={targetUrl}
                   className="other-product-card-link"
@@ -364,7 +366,7 @@ export default function OtherProductsSection({
           scroll-behavior: smooth;
           scrollbar-width: none;
           -ms-overflow-style: none;
-          padding: 8px 4px 24px;
+          padding: 16px 4px 24px;
           cursor: grab;
           box-sizing: border-box;
         }
@@ -374,12 +376,13 @@ export default function OtherProductsSection({
         }
 
         .other-product-card {
+          position: relative;
           flex: 0 0 clamp(260px, calc((100% - 72px) / 4), 320px);
           width: clamp(260px, calc((100% - 72px) / 4), 320px);
           background: #FFFFFF;
           border: 1px solid #E2E8F0;
           border-radius: 12px;
-          overflow: hidden;
+          overflow: visible;
           display: flex;
           flex-direction: column;
           transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
@@ -405,6 +408,7 @@ export default function OtherProductsSection({
           width: 100%;
           height: 240px;
           background: #F8FAFC;
+          border-radius: 12px 12px 0 0;
           display: flex;
           align-items: center;
           justify-content: center;
