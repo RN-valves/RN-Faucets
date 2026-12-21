@@ -7,8 +7,10 @@ import { ChevronDown } from "lucide-react";
 import ProductShowcaseSection from "@/components/ProductShowcaseSection";
 import CategoriesSection from "@/components/CategoriesSection";
 import BestSellerCategoriesSection from "@/components/BestSellerCategoriesSection";
+import AvailableAtSection from "@/components/AvailableAtSection";
 import FooterSection from "@/components/FooterSection";
 import { getAdminHomeSetting } from "@/utils/adminStore";
+import { useDesktopSectionSnap } from "@/hooks/useDesktopSectionSnap";
 
 // Dynamic loading for heavy below-the-fold sections (Massive mobile CPU & TBT boost)
 const WhyBuySection = dynamic(() => import("@/components/WhyBuySection"), { ssr: true });
@@ -272,9 +274,21 @@ export default function HomeClient({
   const videoRef = useRef<HTMLVideoElement>(null);
   const advancingRef = useRef(false);
   const heroSectionRef = useRef<HTMLElement>(null);
+  const snapSec2Ref = useRef<HTMLDivElement>(null);
+  const snapSec3Ref = useRef<HTMLDivElement>(null);
+  const snapSec4Ref = useRef<HTMLDivElement>(null);
+  const snapSec5Ref = useRef<HTMLDivElement>(null);
+  const snapSec6Ref = useRef<HTMLDivElement>(null);
+  const freeZoneStartRef = useRef<HTMLDivElement>(null);
   const [heroInView, setHeroInView] = useState(true);
   const [isBot, setIsBot] = useState(false);
   const [hasMounted, setHasMounted] = useState(false);
+
+  const { scrollToSnapIndex } = useDesktopSectionSnap({
+    snapRefs: [heroSectionRef, snapSec2Ref, snapSec3Ref, snapSec4Ref, snapSec5Ref, snapSec6Ref],
+    freeStartRef: freeZoneStartRef,
+    durationMs: 720,
+  });
 
   useEffect(() => {
     setHasMounted(true);
@@ -475,10 +489,19 @@ export default function HomeClient({
           .rn-hero-section {
             position: relative;
             width: 100%;
-            height: min(100vh, 56.5vw);
-            min-height: 480px;
+            height: 100vh;
+            min-height: 100vh;
             overflow: hidden;
             background: #020914;
+          }
+          @media (min-width: 1025px) {
+            .rn-desktop-snap-4 {
+              min-height: 100vh;
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              background: #FFFFFF;
+            }
           }
           .rn-hero-overlay-content {
             position: absolute;
@@ -710,13 +733,7 @@ export default function HomeClient({
         {/* Animated Scroll Down Indicator Button */}
         <button
           type="button"
-          onClick={() => {
-            const targetTop = heroSectionRef.current?.offsetHeight || window.innerHeight;
-            window.scrollTo({
-              top: targetTop,
-              behavior: "smooth",
-            });
-          }}
+          onClick={() => scrollToSnapIndex(1)}
           aria-label="Scroll down to next section"
           style={{
             position: "absolute",
@@ -746,29 +763,46 @@ export default function HomeClient({
       </section>
 
       {/* ── 2. Product Showcase Section ── */}
-      <ProductShowcaseSection data={homeSetting?.spaceShowcase} />
+      <div ref={snapSec2Ref} style={{ width: "100%" }}>
+        <ProductShowcaseSection data={homeSetting?.spaceShowcase} />
+      </div>
 
       {/* ── 3. Categories Storytelling Section ── */}
-      <CategoriesSection
-        data={homeSetting?.categoriesSection}
-        initialCategories={initialCategories}
-      />
+      <div ref={snapSec3Ref} style={{ width: "100%" }}>
+        <CategoriesSection
+          data={homeSetting?.categoriesSection}
+          initialCategories={initialCategories}
+        />
+      </div>
 
-      {/* ── 4. New Arrivals (Dark Premium / Carousel) ── */}
-      <BestSellerCategoriesSection
-        data={homeSetting?.bestSellersSection}
-        initialProducts={initialProducts}
-        initialCategories={initialCategories}
-      />
+      {/* ── 4–5. Continuous White Surface (prevents sub-pixel dark seam lines between sections) ── */}
+      <div style={{ width: "100%", background: "#FFFFFF" }}>
+        {/* ── 4. Best Seller + We Are Also Available At (Desktop 100vh snap slide 4) ── */}
+        <div ref={snapSec4Ref} className="rn-desktop-snap-4" style={{ width: "100%", background: "#FFFFFF" }}>
+          <BestSellerCategoriesSection
+            data={homeSetting?.bestSellersSection}
+            initialProducts={initialProducts}
+            initialCategories={initialCategories}
+          />
 
-      {/* ── 5. Why Choose RN Valves & Faucets ── */}
-      <WhyBuySection data={homeSetting?.whyBuySection} />
+          <AvailableAtSection />
+        </div>
 
-      {/* ── 6. Instagram Reels ── */}
-      <InstagramReelsSection data={homeSetting?.reelsSection} />
+        {/* ── 5. Why Choose RN Valves & Faucets (Desktop 100vh snap slide 5) ── */}
+        <div ref={snapSec5Ref} style={{ width: "100%", background: "#FFFFFF" }}>
+          <WhyBuySection data={homeSetting?.whyBuySection} />
+        </div>
+      </div>
 
-      {/* ── 7. RN Support Cards ── */}
-      <RNSupportSection data={homeSetting?.supportCardsSection} />
+      {/* ── 6. Instagram Reels (Desktop 100vh snap slide 6) ── */}
+      <div ref={snapSec6Ref} style={{ width: "100%", background: "#000000" }}>
+        <InstagramReelsSection data={homeSetting?.reelsSection} />
+      </div>
+
+      {/* ── 7. RN Support Cards (Free scroll starts here) ── */}
+      <div ref={freeZoneStartRef} style={{ width: "100%" }}>
+        <RNSupportSection data={homeSetting?.supportCardsSection} />
+      </div>
 
       {/* ── 8. Blogs ── */}
       <BlogsSection

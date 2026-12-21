@@ -748,12 +748,12 @@ export default function BestSellerCategoriesSection({
       style={{
         position: "relative",
         width: "100%",
-        minHeight: "min(100vh, 72vw)",
+        minHeight: "auto",
         background: "#FFFFFF",
         display: "flex",
         alignItems: "center",
         overflow: "hidden",
-        padding: "110px 56px 40px",
+        padding: "clamp(78px, 10vh, 96px) 56px clamp(16px, 2.4vh, 28px)",
         boxSizing: "border-box",
       }}
       aria-label="Best Sellers"
@@ -815,28 +815,46 @@ export default function BestSellerCategoriesSection({
           transform: scale(0.96);
         }
 
-        @media (max-width: 1540px), (max-height: 900px) and (min-width: 1025px) {
-          .best-seller-section {
-            padding: 88px 44px 36px !important;
-          }
+        @media (min-width: 1025px) {
           .best-seller-card {
-            height: 460px !important;
+            height: clamp(320px, 44vh, 430px) !important;
           }
           .best-seller-card.is-featured {
-            width: 440px !important;
-            height: 560px !important;
+            width: clamp(380px, 29vw, 450px) !important;
+            height: clamp(390px, 55vh, 520px) !important;
           }
           .best-seller-heading {
-            font-size: clamp(32px, 3.4vw, 48px) !important;
+            font-size: clamp(32px, 3.2vw, 48px) !important;
           }
           .best-seller-desc {
-            font-size: clamp(15px, 1.3vw, 19px) !important;
-            margin-top: 20px !important;
+            font-size: clamp(14px, 1.25vw, 19px) !important;
+            margin-top: clamp(14px, 2vh, 22px) !important;
+          }
+          .best-seller-controls-row {
+            margin-top: clamp(22px, 3.2vh, 36px) !important;
           }
         }
-        @media (max-width: 1200px) {
+        @media (min-width: 1025px) and (max-height: 820px) {
           .best-seller-section {
-            padding: 84px 32px 36px !important;
+            padding: clamp(74px, 9.5vh, 84px) 44px 14px !important;
+          }
+          .best-seller-card.is-featured .best-seller-image-wrap {
+            top: 20px !important;
+            height: 56% !important;
+          }
+          .best-seller-card .best-seller-image-wrap {
+            top: 16px !important;
+            height: 54% !important;
+          }
+        }
+        @media (max-width: 1540px) and (min-width: 1025px) {
+          .best-seller-section {
+            padding: clamp(76px, 9.5vh, 90px) 44px clamp(14px, 2vh, 24px) !important;
+          }
+        }
+        @media (max-width: 1200px) and (min-width: 1025px) {
+          .best-seller-section {
+            padding: clamp(76px, 9.5vh, 88px) 32px clamp(14px, 2vh, 24px) !important;
           }
           .best-seller-left {
             width: 32% !important;
@@ -846,10 +864,10 @@ export default function BestSellerCategoriesSection({
             width: 68% !important;
           }
           .best-seller-heading {
-            font-size: clamp(30px, 3.8vw, 44px) !important;
+            font-size: clamp(30px, 3.4vw, 42px) !important;
           }
           .best-seller-desc {
-            font-size: clamp(14px, 1.6vw, 17px) !important;
+            font-size: clamp(14px, 1.4vw, 17px) !important;
           }
         }
         @media (max-width: 1024px) {
@@ -910,12 +928,22 @@ export default function BestSellerCategoriesSection({
           }
           .best-seller-card {
             width: 275px !important;
-            height: 420px !important;
+            height: 410px !important;
             scroll-snap-align: start;
           }
           .best-seller-card.is-featured {
             width: 275px !important;
-            height: 420px !important;
+            height: 410px !important;
+          }
+        }
+        @media (max-width: 480px) {
+          .best-seller-section {
+            padding: 44px 16px 28px !important;
+          }
+          .best-seller-card,
+          .best-seller-card.is-featured {
+            width: 255px !important;
+            height: 385px !important;
           }
         }
       `}</style>

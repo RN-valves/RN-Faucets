@@ -46,6 +46,268 @@ const TRUST_ITEMS: TrustItem[] = [
   },
 ];
 
+type WhyIconKind = "warranty" | "delivery" | "network" | "support";
+
+function resolveWhyIconKind(title: string, idx: number): WhyIconKind {
+  const lower = title.toLowerCase();
+  if (/warranty|quality|iso|year|guarantee/.test(lower)) return "warranty";
+  if (/deliver|ship|fast|dispatch/.test(lower)) return "delivery";
+  if (/network|dealer|india|globe|store|pan/.test(lower)) return "network";
+  if (/chat|support|specialist|help|service|call/.test(lower)) return "support";
+  const order: WhyIconKind[] = ["warranty", "delivery", "network", "support"];
+  return order[idx % order.length];
+}
+
+function WhyBuyAnimatedIcon({ kind }: { kind: WhyIconKind }) {
+  if (kind === "warranty") {
+    return (
+      <svg
+        width="112"
+        height="112"
+        viewBox="0 0 56 56"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="why-icon-svg"
+        aria-hidden="true"
+      >
+        <g className="why-anim-float">
+          {/* Outer luxury shield */}
+          <path
+            d="M28 7L12 13.2V26.4C12 36.8 18.8 45.6 28 49C37.2 45.6 44 36.8 44 26.4V13.2L28 7Z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Subtle inner contour */}
+          <path
+            d="M28 11.5L16 16.2V26.2C16 34.1 21.1 40.9 28 43.8C34.9 40.9 40 34.1 40 26.2V16.2L28 11.5Z"
+            stroke="currentColor"
+            strokeWidth="1.1"
+            strokeOpacity="0.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Animated drawing checkmark */}
+          <path
+            className="why-anim-check"
+            d="M21.5 27.8L26.2 32.5L35 22.8"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+        {/* Twinkling trust sparkle */}
+        <path
+          className="why-anim-sparkle"
+          d="M46 11V15M44 13H48"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
+  if (kind === "delivery") {
+    return (
+      <svg
+        width="112"
+        height="112"
+        viewBox="0 0 56 56"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="why-icon-svg"
+        aria-hidden="true"
+      >
+        {/* Animated motion speed lines */}
+        <line
+          className="why-anim-speed-1"
+          x1="4"
+          y1="22"
+          x2="11"
+          y2="22"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+        <line
+          className="why-anim-speed-2"
+          x1="6"
+          y1="27.5"
+          x2="11"
+          y2="27.5"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+        <line
+          className="why-anim-speed-3"
+          x1="4.5"
+          y1="33"
+          x2="10"
+          y2="33"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+
+        {/* Truck body with subtle suspension drive motion */}
+        <g className="why-anim-truck">
+          <path
+            d="M14 17H35V37H14V17Z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M35 23H43.5L49 29.5V37H35V23Z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M38 26H42.5L46 30H38V26Z"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+        </g>
+
+        {/* Rotating wheels */}
+        <g className="why-anim-wheel" style={{ transformOrigin: "21px 39.5px" }}>
+          <circle cx="21" cy="39.5" r="4" fill="#FFFFFF" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M21 37.2V41.8M18.7 39.5H23.3" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+        </g>
+        <g className="why-anim-wheel" style={{ transformOrigin: "42px 39.5px" }}>
+          <circle cx="42" cy="39.5" r="4" fill="#FFFFFF" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M42 37.2V41.8M39.7 39.5H44.3" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+        </g>
+        {/* Subtle road hairline */}
+        <line
+          x1="12"
+          y1="44"
+          x2="50"
+          y2="44"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeOpacity="0.6"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
+  if (kind === "network") {
+    return (
+      <svg
+        width="112"
+        height="112"
+        viewBox="0 0 56 56"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="why-icon-svg"
+        aria-hidden="true"
+      >
+        {/* Minimal Globe (Hindware-style thin line-art) */}
+        <circle cx="27" cy="29" r="16.5" stroke="currentColor" strokeWidth="1.5" />
+        <ellipse cx="27" cy="29" rx="7.5" ry="16.5" stroke="currentColor" strokeWidth="1.25" strokeOpacity="0.85" />
+        <path d="M11.5 23.5H42.5" stroke="currentColor" strokeWidth="1.25" strokeOpacity="0.8" />
+        <path d="M11.5 34.5H42.5" stroke="currentColor" strokeWidth="1.25" strokeOpacity="0.8" />
+
+        {/* Dynamic swooping orbit arc */}
+        <path
+          className="why-anim-orbit"
+          d="M11 39C18 41 37 31 45 17"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        {/* Pulsing dealer network pin */}
+        <g>
+          <circle
+            className="why-anim-ping"
+            cx="41.5"
+            cy="15.5"
+            r="5.5"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
+          <circle cx="41.5" cy="15.5" r="2.6" fill="#FFFFFF" stroke="currentColor" strokeWidth="1.6" />
+        </g>
+      </svg>
+    );
+  }
+
+  // "support" — Bold Hindware-inspired headset + large prominent chat bubble & typing dots
+  return (
+    <svg
+      width="112"
+      height="112"
+      viewBox="0 0 56 56"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="why-icon-svg"
+      aria-hidden="true"
+    >
+      <g className="why-anim-headset">
+        {/* Large headset headband */}
+        <path
+          d="M8.5 29V25.5C8.5 14.7 17.2 6 28 6C38.8 6 47.5 14.7 47.5 25.5V29"
+          stroke="currentColor"
+          strokeWidth="1.55"
+          strokeLinecap="round"
+        />
+        {/* Earcups */}
+        <rect
+          x="4.5"
+          y="24.5"
+          width="5.5"
+          height="13"
+          rx="2.75"
+          fill="#FFFFFF"
+          stroke="currentColor"
+          strokeWidth="1.55"
+        />
+        <rect
+          x="46"
+          y="24.5"
+          width="5.5"
+          height="13"
+          rx="2.75"
+          fill="#FFFFFF"
+          stroke="currentColor"
+          strokeWidth="1.55"
+        />
+        {/* Mic boom */}
+        <path
+          d="M48.5 37.5C48.5 44.5 43.2 49 35.5 49H31.5"
+          stroke="currentColor"
+          strokeWidth="1.55"
+          strokeLinecap="round"
+        />
+        <circle cx="29.5" cy="49" r="2" fill="currentColor" />
+
+        {/* Large, prominent inner chat bubble */}
+        <path
+          d="M13.5 29.5C13.5 21.5 20 15 28 15C36 15 42.5 21.5 42.5 29.5C42.5 37.5 36 44 28 44C25.1 44 22.4 43.1 20.1 41.6L14 43.6L15.8 38C14.3 35.5 13.5 32.6 13.5 29.5Z"
+          stroke="currentColor"
+          strokeWidth="1.55"
+          strokeLinejoin="round"
+        />
+
+        {/* Large, bold animated typing chat dots */}
+        <circle className="why-anim-dot-1" cx="21.8" cy="29.5" r="2.1" fill="currentColor" />
+        <circle className="why-anim-dot-2" cx="28" cy="29.5" r="2.1" fill="currentColor" />
+        <circle className="why-anim-dot-3" cx="34.2" cy="29.5" r="2.1" fill="currentColor" />
+      </g>
+    </svg>
+  );
+}
+
 interface WhyBuySectionProps {
   data?: {
     visible?: boolean;
@@ -159,7 +421,7 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
         position: "relative",
         width: "100%",
         background: "#FFFFFF",
-        padding: "120px 64px 88px",
+        padding: "clamp(84px, 11vh, 120px) 64px clamp(56px, 8vh, 88px)",
         boxSizing: "border-box",
         overflow: "hidden",
       }}
@@ -180,6 +442,160 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
           border-left: 1px solid #D0D0D0;
           padding-left: 36px;
         }
+        .why-icon-wrap {
+          width: 100%;
+          height: 118px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 16px;
+          color: #000000;
+          transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .why-buy-col:hover .why-icon-wrap {
+          color: #000000;
+          transform: translateY(-4px) scale(1.04);
+        }
+        .why-icon-svg {
+          display: block;
+          width: 112px;
+          height: 112px;
+          overflow: visible;
+        }
+
+        /* 1. Warranty shield + drawing checkmark */
+        .why-anim-float {
+          animation: whyFloat 3.6s ease-in-out infinite;
+          transform-origin: 28px 28px;
+        }
+        .why-anim-check {
+          stroke-dasharray: 26;
+          stroke-dashoffset: 0;
+          animation: whyCheckDraw 3.4s ease-in-out infinite;
+        }
+        .why-anim-sparkle {
+          transform-origin: 46px 13px;
+          animation: whySparkle 2.8s ease-in-out infinite;
+        }
+
+        /* 2. Delivery truck + rotating wheels + speed lines */
+        .why-anim-truck {
+          animation: whyTruckBounce 1.1s ease-in-out infinite;
+        }
+        .why-anim-wheel {
+          animation: whyWheelSpin 1.8s linear infinite;
+        }
+        .why-anim-speed-1 {
+          animation: whySpeedLine 1.5s ease-in-out infinite;
+        }
+        .why-anim-speed-2 {
+          animation: whySpeedLine 1.5s ease-in-out 0.25s infinite;
+        }
+        .why-anim-speed-3 {
+          animation: whySpeedLine 1.5s ease-in-out 0.5s infinite;
+        }
+
+        /* 3. Globe orbit + pulsing dealer pin */
+        .why-anim-orbit {
+          stroke-dasharray: 48;
+          stroke-dashoffset: 0;
+          animation: whyOrbitDraw 3.4s ease-in-out infinite;
+        }
+        .why-anim-ping {
+          transform-origin: 41.5px 15.5px;
+          animation: whyPinPulse 2.4s ease-out infinite;
+        }
+
+        /* 4. Headset gentle bob + bouncing typing dots */
+        .why-anim-headset {
+          transform-origin: 28px 28px;
+          animation: whyFloat 4s ease-in-out infinite;
+        }
+        .why-anim-dot-1 {
+          animation: whyDotBounce 1.5s ease-in-out 0s infinite;
+        }
+        .why-anim-dot-2 {
+          animation: whyDotBounce 1.5s ease-in-out 0.2s infinite;
+        }
+        .why-anim-dot-3 {
+          animation: whyDotBounce 1.5s ease-in-out 0.4s infinite;
+        }
+
+        @keyframes whyFloat {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-2.5px); }
+        }
+        @keyframes whyCheckDraw {
+          0%, 15% { stroke-dashoffset: 26; opacity: 0.4; }
+          45%, 82% { stroke-dashoffset: 0; opacity: 1; }
+          100% { stroke-dashoffset: 0; opacity: 1; }
+        }
+        @keyframes whySparkle {
+          0%, 100% { opacity: 0.25; transform: scale(0.75); }
+          50% { opacity: 1; transform: scale(1.15); }
+        }
+        @keyframes whyTruckBounce {
+          0%, 100% { transform: translateY(0) translateX(0); }
+          50% { transform: translateY(-1.5px) translateX(1px); }
+        }
+        @keyframes whyWheelSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes whySpeedLine {
+          0% { opacity: 0; transform: translateX(3px); }
+          40% { opacity: 0.9; transform: translateX(0); }
+          100% { opacity: 0; transform: translateX(-4px); }
+        }
+        @keyframes whyOrbitDraw {
+          0%, 12% { stroke-dashoffset: 48; opacity: 0.35; }
+          50%, 84% { stroke-dashoffset: 0; opacity: 1; }
+          100% { stroke-dashoffset: 0; opacity: 1; }
+        }
+        @keyframes whyPinPulse {
+          0% { transform: scale(0.6); opacity: 0.85; }
+          75%, 100% { transform: scale(1.55); opacity: 0; }
+        }
+        @keyframes whyDotBounce {
+          0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+          30% { transform: translateY(-3px); opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .why-anim-float,
+          .why-anim-check,
+          .why-anim-sparkle,
+          .why-anim-truck,
+          .why-anim-wheel,
+          .why-anim-speed-1,
+          .why-anim-speed-2,
+          .why-anim-speed-3,
+          .why-anim-orbit,
+          .why-anim-ping,
+          .why-anim-headset,
+          .why-anim-dot-1,
+          .why-anim-dot-2,
+          .why-anim-dot-3 {
+            animation: none !important;
+            stroke-dashoffset: 0 !important;
+            opacity: 1 !important;
+          }
+          .why-anim-ping {
+            opacity: 0.35 !important;
+          }
+        }
+        @media (min-width: 1025px) {
+          .why-buy-section {
+            min-height: 68vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: clamp(82px, 10.5vh, 98px) 64px clamp(28px, 4vh, 44px) !important;
+          }
+          .why-buy-heading {
+            margin-bottom: clamp(20px, 2.8vh, 34px) !important;
+          }
+        }
         @media (max-width: 1100px) {
           .why-buy-section {
             padding: 72px 40px 80px !important;
@@ -189,7 +605,7 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
           }
           .why-buy-heading {
             font-size: 40px !important;
-            margin-bottom: 52px !important;
+            margin-bottom: 48px !important;
           }
         }
         @media (max-width: 1024px) {
@@ -228,6 +644,14 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
             margin-bottom: 28px !important;
             text-align: left !important;
           }
+          .why-icon-wrap {
+            height: 92px;
+            margin-bottom: 12px;
+          }
+          .why-icon-svg {
+            width: 86px;
+            height: 86px;
+          }
         }
       `}</style>
 
@@ -235,14 +659,14 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
         ref={headingRef}
         className="why-buy-heading"
         style={{
-          margin: "0 0 76px 0",
+          margin: "0 0 clamp(38px, 5.5vh, 64px) 0",
           fontFamily: "'Manrope', Helvetica, Arial, sans-serif",
           fontSize: "clamp(32px, 3.8vw, 56px)",
           fontWeight: 400,
           lineHeight: 1.08,
           letterSpacing: "-0.03em",
           color: "#111111",
-          maxWidth: "800px",
+          maxWidth: "700px",
         }}
       >
         {headingText}
@@ -272,6 +696,10 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
               boxSizing: "border-box",
             }}
           >
+            <div className="why-icon-wrap">
+              <WhyBuyAnimatedIcon kind={resolveWhyIconKind(item.title, idx)} />
+            </div>
+
             <h3
               style={{
                 fontFamily: "'Manrope', Helvetica, Arial, sans-serif",

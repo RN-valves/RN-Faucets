@@ -93,8 +93,8 @@ export default function ProductShowcaseSection({ data }: ProductShowcaseProps) {
     >
       <style>{`
         .rn-showcase-section {
-          height: min(100vh, 62vw);
-          min-height: 440px;
+          height: 100vh;
+          min-height: 100vh;
         }
         .rn-showcase-text-overlay {
           padding: 0 20px clamp(48px, 8vw, 120px);

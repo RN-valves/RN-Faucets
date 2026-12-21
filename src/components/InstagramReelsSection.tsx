@@ -821,6 +821,11 @@ export default function InstagramReelsSection({ data }: InstagramReelsSectionPro
         .insta-reels-track::-webkit-scrollbar {
           display: none;
         }
+        @media (min-width: 1025px) {
+          .insta-reels-section {
+            min-height: 100vh !important;
+          }
+        }
         @media (max-width: 1540px) {
           .insta-reels-section {
             padding: 72px 32px 72px 48px !important;
@@ -843,6 +848,11 @@ export default function InstagramReelsSection({ data }: InstagramReelsSectionPro
           }
           .insta-reels-heading {
             font-size: 40px !important;
+          }
+        }
+        @media (min-width: 1025px) and (max-height: 820px) {
+          .insta-reels-section {
+            padding: 76px 32px 24px 48px !important;
           }
         }
         @media (max-width: 1024px) {

@@ -164,9 +164,38 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
           inset: 0;
           background-image: var(--card-image);
           background-size: cover;
-          background-position: center;
+          background-position: 60% 20%;
           transition: transform 0.8s ease;
           z-index: -3;
+        }
+        .rn-support-card--care::before {
+          background-position: 78% 15%;
+        }
+        @media (min-width: 1025px) {
+          .rn-support-section {
+            height: 100vh;
+            min-height: 620px;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            background: #141414 !important;
+            padding: 86px 18px 18px;
+          }
+          .rn-support-grid {
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            margin: 0;
+          }
+          .rn-support-card {
+            aspect-ratio: auto;
+            height: 100%;
+            min-height: 0;
+          }
+          .rn-support-content {
+            max-width: 420px;
+            padding: 0 clamp(32px, 4vw, 64px) clamp(38px, 5.5vh, 68px);
+          }
         }
         .rn-support-card::after {
           content: "";
