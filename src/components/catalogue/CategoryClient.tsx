@@ -1842,7 +1842,7 @@ export default function CategoryClient({
         .category-toolbar-row {
           display: flex;
           justify-content: space-between;
-          align-items: center;
+          align-items: flex-end;
           border-bottom: 1px solid #e5e7eb;
           padding-bottom: 12px;
           margin-bottom: 20px;
@@ -1871,9 +1871,26 @@ export default function CategoryClient({
 
         .category-toolbar-right {
           display: flex;
-          align-items: center;
-          gap: 10px;
+          align-items: flex-end;
+          gap: 14px;
           min-width: 0;
+        }
+
+        .category-toolbar-santa-gif {
+          display: block;
+          height: clamp(54px, 4.4vw, 68px);
+          width: auto;
+          aspect-ratio: 340 / 125;
+          object-fit: contain;
+          margin-bottom: -10px;
+          pointer-events: none;
+          user-select: none;
+          mix-blend-mode: multiply;
+          flex-shrink: 0;
+        }
+
+        .category-toolbar-santa-mobile {
+          display: none;
         }
 
         .category-sort-wrap {
@@ -1898,6 +1915,12 @@ export default function CategoryClient({
           max-width: 100%;
         }
 
+        @media (max-width: 1024px) and (min-width: 769px) {
+          .category-toolbar-santa-gif {
+            height: 48px;
+          }
+        }
+
         @media (max-width: 768px) {
           .category-toolbar-row {
             flex-direction: column;
@@ -1907,9 +1930,18 @@ export default function CategoryClient({
           }
           .category-toolbar-left {
             justify-content: space-between;
+            align-items: flex-end;
             width: 100%;
             border-bottom: 1px solid #f1f5f9;
             padding-bottom: 10px;
+          }
+          .category-toolbar-santa-desktop {
+            display: none !important;
+          }
+          .category-toolbar-santa-mobile {
+            display: block !important;
+            height: 40px;
+            margin-bottom: -6px;
           }
           .category-toolbar-title {
             padding: 0;
@@ -2273,23 +2305,49 @@ export default function CategoryClient({
         {/* Tab & Controls Bar */}
         <div className="category-toolbar-row">
           <div className="category-toolbar-left">
-            <span className="category-toolbar-title">
-              {displayTitle}
-            </span>
-            <span
-              style={{
-                fontSize: "13px",
-                color: "#6b7280",
-                fontFamily: "'Manrope', system-ui, sans-serif",
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-              }}
-            >
-              Showing {Math.min(visibleCount, displayedProducts.length)} of {displayedProducts.length}
-            </span>
+            <div style={{ display: "flex", alignItems: "baseline", gap: "12px", flexWrap: "wrap", minWidth: 0 }}>
+              <span className="category-toolbar-title">
+                {displayTitle}
+              </span>
+              <span
+                style={{
+                  fontSize: "13px",
+                  color: "#6b7280",
+                  fontFamily: "'Manrope', system-ui, sans-serif",
+                  fontWeight: 600,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Showing {Math.min(visibleCount, displayedProducts.length)} of {displayedProducts.length}
+              </span>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/santa-dj-squad.gif"
+              alt=""
+              aria-hidden="true"
+              width={340}
+              height={125}
+              loading="lazy"
+              decoding="async"
+              className="category-toolbar-santa-gif category-toolbar-santa-mobile"
+            />
           </div>
 
           <div className="category-toolbar-right">
+            {/* Festive Dancing Santa DJ GIF standing cleanly along the toolbar border above product cards */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/santa-dj-squad.gif"
+              alt=""
+              aria-hidden="true"
+              width={340}
+              height={125}
+              loading="lazy"
+              decoding="async"
+              className="category-toolbar-santa-gif category-toolbar-santa-desktop"
+            />
+
             {/* Sort By Dropdown */}
             <div className="category-sort-wrap">
               <span

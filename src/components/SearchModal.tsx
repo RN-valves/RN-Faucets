@@ -160,25 +160,31 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     return unsubscribe;
   }, [isOpen]);
 
-  // Auto-Type Animation Effect
+  // Rock-solid single-timer Auto-Type Animation Effect
   useEffect(() => {
     if (!isOpen || query.length > 0) return;
 
-    const currentWord = SEARCH_PLACEHOLDER_WORDS[wordIdx];
-    const typingSpeed = isDeleting ? 35 : 75;
+    const currentWord = SEARCH_PLACEHOLDER_WORDS[wordIdx % SEARCH_PLACEHOLDER_WORDS.length];
 
+    if (!isDeleting && placeholderText.length >= currentWord.length) {
+      const pauseTimer = setTimeout(() => setIsDeleting(true), 1800);
+      return () => clearTimeout(pauseTimer);
+    }
+
+    if (isDeleting && placeholderText.length === 0) {
+      const nextTimer = setTimeout(() => {
+        setIsDeleting(false);
+        setWordIdx((prev) => (prev + 1) % SEARCH_PLACEHOLDER_WORDS.length);
+      }, 240);
+      return () => clearTimeout(nextTimer);
+    }
+
+    const typingSpeed = isDeleting ? 32 : 68;
     const timer = setTimeout(() => {
       if (!isDeleting) {
         setPlaceholderText(currentWord.substring(0, placeholderText.length + 1));
-        if (placeholderText.length + 1 === currentWord.length) {
-          setTimeout(() => setIsDeleting(true), 1800); // Pause on completed word
-        }
       } else {
-        setPlaceholderText(currentWord.substring(0, placeholderText.length - 1));
-        if (placeholderText.length === 0) {
-          setIsDeleting(false);
-          setWordIdx((prev) => (prev + 1) % SEARCH_PLACEHOLDER_WORDS.length);
-        }
+        setPlaceholderText(currentWord.substring(0, Math.max(0, placeholderText.length - 1)));
       }
     }, typingSpeed);
 

@@ -255,32 +255,39 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
     );
   }, [serverCorpus]);
 
-  // Natural Sentence Typewriter Loop (types full phrases like "Sanitaryware ranging from 1000 to 15000 rupees", "Shower panel for bathroom", etc.)
+  // Rock-solid single-timer typewriter loop (never stalls on API phrase refresh or focus/blur)
   useEffect(() => {
-    if (isOpen || query.length > 0 || searchPhrases.length === 0) return;
+    if (query.length > 0 || searchPhrases.length === 0) return;
 
-    const currentPhrase = searchPhrases[wordIdx % searchPhrases.length] || DEFAULT_SEARCH_PHRASES[0];
-    const typingSpeed = isDeleting ? 24 : 55;
+    const currentPhrase =
+      searchPhrases[wordIdx % searchPhrases.length] || DEFAULT_SEARCH_PHRASES[0];
+
+    let delay = isDeleting ? 26 : 58;
+    if (!isDeleting && placeholder.length >= currentPhrase.length) {
+      // Finished typing current phrase -> pause 1.8s, then begin deleting
+      const pauseTimer = setTimeout(() => setIsDeleting(true), 1800);
+      return () => clearTimeout(pauseTimer);
+    }
+
+    if (isDeleting && placeholder.length === 0) {
+      // Finished deleting -> move to next phrase immediately after brief 240ms beat
+      const nextTimer = setTimeout(() => {
+        setIsDeleting(false);
+        setWordIdx((prev) => (prev + 1) % searchPhrases.length);
+      }, 240);
+      return () => clearTimeout(nextTimer);
+    }
 
     const timer = setTimeout(() => {
       if (!isDeleting) {
-        const nextLen = placeholder.length + 1;
-        setPlaceholder(currentPhrase.substring(0, nextLen));
-        if (nextLen >= currentPhrase.length) {
-          setTimeout(() => setIsDeleting(true), 2000);
-        }
+        setPlaceholder(currentPhrase.substring(0, placeholder.length + 1));
       } else {
-        const nextLen = Math.max(0, placeholder.length - 1);
-        setPlaceholder(currentPhrase.substring(0, nextLen));
-        if (nextLen <= 0) {
-          setIsDeleting(false);
-          setWordIdx((prev) => (prev + 1) % searchPhrases.length);
-        }
+        setPlaceholder(currentPhrase.substring(0, Math.max(0, placeholder.length - 1)));
       }
-    }, typingSpeed);
+    }, delay);
 
     return () => clearTimeout(timer);
-  }, [placeholder, isDeleting, wordIdx, isOpen, query, searchPhrases]);
+  }, [placeholder, isDeleting, wordIdx, query, searchPhrases]);
 
   // Click outside to close dropdown
   useEffect(() => {
@@ -439,8 +446,9 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
             if (!isOpen) setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
-          placeholder={isOpen && !query ? "Search for products..." : placeholder || "Search for products..."}
+          placeholder={placeholder || "Search for products..."}
           aria-label="Search products"
+          className={!query ? "rn-search-input-with-santa" : "rn-search-input-plain"}
           style={{
             width: "100%",
             height: "38px",
@@ -449,7 +457,6 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
             background: inputBg,
             color: textColor,
             paddingLeft: "16px",
-            paddingRight: "40px",
             fontSize: "13.5px",
             fontWeight: 400,
             outline: "none",
@@ -459,6 +466,21 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
             boxShadow: isOpen ? "0 4px 16px rgba(0,0,0,0.08)" : "none",
           }}
         />
+
+        {/* Mini Transparent Dancing Santa DJ GIF inside Search Pill (hides while typing) */}
+        {!query && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src="/festive/santa-dj-mini.gif"
+            alt=""
+            aria-hidden="true"
+            width={228}
+            height={84}
+            loading="lazy"
+            decoding="async"
+            className="rn-search-santa-gif"
+          />
+        )}
 
         {/* Search Icon / Loader */}
         <button
@@ -552,6 +574,33 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
       )}
 
       <style jsx>{`
+        .rn-search-input-with-santa {
+          padding-right: 108px;
+        }
+        .rn-search-input-plain {
+          padding-right: 40px;
+        }
+        .rn-search-santa-gif {
+          position: absolute;
+          right: 36px;
+          top: 50%;
+          transform: translateY(-50%);
+          height: 24px;
+          width: auto;
+          aspect-ratio: 228 / 84;
+          object-fit: contain;
+          pointer-events: none;
+          user-select: none;
+          z-index: 2;
+        }
+        @media (max-width: 1120px) {
+          .rn-search-santa-gif {
+            display: none;
+          }
+          .rn-search-input-with-santa {
+            padding-right: 40px;
+          }
+        }
         @keyframes fadeInDropdown {
           from {
             opacity: 0;

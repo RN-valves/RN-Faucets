@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import CardSnowCap from "@/components/CardSnowCap";
+import CategoriesSnowBorder from "@/components/CategoriesSnowBorder";
 
 export interface CategoryItem {
   id: number | string;
@@ -250,7 +252,7 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
         minHeight: "min(100vh, 68vw)",
         backgroundColor: "#000000",
         color: "#FFFFFF",
-        padding: "clamp(64px, 8vh, 96px) 0 clamp(32px, 4vh, 48px)",
+        padding: "clamp(122px, 12.5vh, 140px) 0 clamp(76px, 9vh, 100px)",
         overflow: "hidden",
         position: "relative",
         display: "flex",
@@ -269,7 +271,7 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
     >
       <style>{`
         .luxury-categories-section {
-          --track-pad: clamp(32px, 3.5vw, 64px);
+          --track-pad: clamp(38px, 3.8vw, 64px);
           --track-gap: clamp(24px, 2.5vw, 42px);
         }
 
@@ -418,7 +420,7 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
           align-items: flex-start;
           gap: var(--track-gap);
           overflow-x: auto;
-          padding: 6px var(--track-pad) 25px;
+          padding: 18px var(--track-pad) 22px;
           box-sizing: border-box;
           scrollbar-width: none;
           -ms-overflow-style: none;
@@ -433,7 +435,7 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
 
         @media (max-height: 900px) and (min-width: 1024px) {
           .luxury-categories-section {
-            padding: 96px 0 28px !important;
+            padding: 112px 0 74px !important;
           }
           .luxury-card.stagger-mid {
             margin-top: 10px !important;
@@ -445,8 +447,8 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
 
         @media (max-width: 1023px) and (min-width: 768px) {
           .luxury-categories-section {
-            padding: 64px 0 40px !important;
-            --track-pad: 28px;
+            padding: 106px 0 68px !important;
+            --track-pad: 32px;
             --track-gap: 22px;
             min-height: auto !important;
           }
@@ -463,16 +465,16 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
             margin-top: 25px !important;
           }
           .luxury-staggered-track {
-            padding: 8px var(--track-pad) 24px !important;
+            padding: 16px var(--track-pad) 24px !important;
             gap: var(--track-gap) !important;
           }
         }
 
         @media (max-width: 767px) {
           .luxury-categories-section {
-            padding: 52px 0 36px !important;
+            padding: 96px 0 58px !important;
             min-height: auto !important;
-            --track-pad: 16px;
+            --track-pad: 26px;
             --track-gap: 16px;
           }
           .luxury-card {
@@ -487,7 +489,7 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
             margin-top: 0px !important;
           }
           .luxury-staggered-track {
-            padding: 6px var(--track-pad) 15px !important;
+            padding: 14px var(--track-pad) 15px !important;
             gap: var(--track-gap) !important;
             min-height: auto !important;
           }
@@ -505,9 +507,9 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
         }
         .luxury-heading-santa-cap {
           position: absolute;
-          left: -24px;
-          top: -36px;
-          width: clamp(56px, 4.6vw, 70px);
+          left: -34px;
+          top: -48px;
+          width: clamp(64px, 5vw, 82px);
           height: auto;
           aspect-ratio: 320 / 297;
           pointer-events: none;
@@ -526,11 +528,18 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
             animation: none !important;
           }
         }
+        @media (max-width: 1023px) and (min-width: 768px) {
+          .luxury-heading-santa-cap {
+            width: 62px;
+            left: -27px;
+            top: -41px;
+          }
+        }
         @media (max-width: 767px) {
           .luxury-heading-santa-cap {
-            width: 44px;
-            left: -14px;
-            top: -25px;
+            width: 52px;
+            left: -22px;
+            top: -35px;
           }
         }
       `}</style>
@@ -551,7 +560,7 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
             alignItems: "flex-end",
             flexWrap: "nowrap",
             gap: "12px",
-            marginBottom: "clamp(14px, 2vh, 20px)",
+            marginBottom: "clamp(4px, 0.8vh, 10px)",
           }}
         >
           {/* Two-Line Editorial Typography with Festive Santa Cap perched on top-left */}
@@ -694,6 +703,9 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
                   }
                 }}
               >
+              {/* Festive Snowdrift Cap perched cleanly on top edge of each category card */}
+              <CardSnowCap variant={idx} />
+
               {/* Image Container with Smooth Primary -> Hover Cross-fade */}
               <div className="luxury-card-image-wrap">
                 {/* 1st Normal Image */}
@@ -768,6 +780,9 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
         })
       )}
       </div>
+
+      {/* ── 4-Layer Snowdrift Border + Gliding Santa Sleigh along bottom seam ── */}
+      <CategoriesSnowBorder />
     </section>
   );
 }

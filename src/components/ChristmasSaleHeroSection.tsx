@@ -3,15 +3,21 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-function computeRemainingToMidnight() {
+function computeRemainingToDec24() {
   const now = new Date();
-  const target = new Date(now);
-  target.setHours(23, 59, 59, 999);
+  const year = now.getFullYear();
+  // Sale countdown target: 24 December 23:59:59 IST
+  let target = new Date(`${year}-12-24T23:59:59+05:30`);
+  if (now.getTime() > target.getTime()) {
+    target = new Date(`${year + 1}-12-24T23:59:59+05:30`);
+  }
   const diff = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
-  const hrs = Math.floor(diff / 3600);
+  const days = Math.floor(diff / 86400);
+  const hrs = Math.floor((diff % 86400) / 3600);
   const mins = Math.floor((diff % 3600) / 60);
   const secs = diff % 60;
   return {
+    d: String(days).padStart(2, "0"),
     h: String(hrs).padStart(2, "0"),
     m: String(mins).padStart(2, "0"),
     s: String(secs).padStart(2, "0"),
@@ -19,17 +25,17 @@ function computeRemainingToMidnight() {
 }
 
 /**
- * Second Hero Section — Full-bleed Crazy Christmas Sale Theater Banner (1920x900, 2.13:1)
- * + BellaVita-inspired snowy bottom festive strip with animated Santa Sleigh, live countdown,
+ * Second Hero Section — Full-bleed Crazy Christmas Sale Theater Banner (1024x480, 2.13:1 original quality)
+ * + BellaVita-inspired snowy bottom festive strip with animated Santa Sleigh, live countdown till 24 Dec,
  * and animated Christmas Tree.
  */
 export default function ChristmasSaleHeroSection() {
-  const [timeLeft, setTimeLeft] = useState({ h: "09", m: "45", s: "00" });
+  const [timeLeft, setTimeLeft] = useState({ d: "02", h: "00", m: "00", s: "00" });
 
   useEffect(() => {
-    setTimeLeft(computeRemainingToMidnight());
+    setTimeLeft(computeRemainingToDec24());
     const id = setInterval(() => {
-      setTimeLeft(computeRemainingToMidnight());
+      setTimeLeft(computeRemainingToDec24());
     }, 1000);
     return () => clearInterval(id);
   }, []);
@@ -49,10 +55,10 @@ export default function ChristmasSaleHeroSection() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/festive/crazy-christmas-sale-banner.webp?v=3"
+            src="/festive/crazy-christmas-sale-banner.jpg?v=4"
             alt="RN Valves & Faucets Crazy Christmas Sale - Shop Now"
-            width={1920}
-            height={900}
+            width={1024}
+            height={480}
             loading="eager"
             decoding="async"
             className="rn-xmas-banner-img"
@@ -87,10 +93,14 @@ export default function ChristmasSaleHeroSection() {
           />
         </div>
 
-        <div className="rn-xmas-bar-center" role="timer" aria-label="Christmas Day Sale Countdown">
+        <div className="rn-xmas-bar-center" role="timer" aria-label="Christmas Sale Countdown till 24 Dec">
           <span className="rn-xmas-highlight-pill">Christmas Day</span>
-          <span className="rn-xmas-live-text">Sale is Live</span>
+          <span className="rn-xmas-live-text">Sale Live Till 24 Dec</span>
           <div className="rn-xmas-timer-boxes">
+            <span className="rn-xmas-time-chip">
+              <strong>{timeLeft.d}</strong> {timeLeft.d === "01" ? "Day" : "Days"}
+            </span>
+            <span className="rn-xmas-time-sep">:</span>
             <span className="rn-xmas-time-chip">
               <strong>{timeLeft.h}</strong> Hrs
             </span>
@@ -338,11 +348,13 @@ export default function ChristmasSaleHeroSection() {
           }
           .rn-xmas-timer-boxes {
             margin-left: 0;
-            gap: 3px;
+            gap: 2px;
+            flex-wrap: nowrap;
           }
           .rn-xmas-time-chip {
-            font-size: 11px;
-            padding: 2px 6px;
+            font-size: 10px;
+            padding: 2px 5px;
+            white-space: nowrap;
           }
         }
       `}</style>
