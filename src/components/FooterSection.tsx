@@ -166,7 +166,30 @@ export default function FooterSection({ data }: FooterSectionProps) {
 
         {/* Logo — top-left */}
         <div style={{ marginBottom: 32 }}>
-          <Link href="/" aria-label="RN Valves & Faucets Home">
+          <Link href="/" aria-label="RN Valves & Faucets Home" style={{ position: "relative", display: "inline-block" }}>
+            {/* Festive Santa Cap perched on top-left of footer RN logo */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/festive/santa-cap.webp"
+              alt=""
+              aria-hidden="true"
+              width={320}
+              height={297}
+              loading="lazy"
+              decoding="async"
+              style={{
+                position: "absolute",
+                top: -23,
+                left: -13,
+                width: 54,
+                height: "auto",
+                pointerEvents: "none",
+                userSelect: "none",
+                zIndex: 3,
+                transform: "rotate(-4deg)",
+                filter: "drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35))",
+              }}
+            />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={footerLogo}

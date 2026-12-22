@@ -498,6 +498,41 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
             font-size: clamp(19px, 5.2vw, 23px) !important;
           }
         }
+
+        .luxury-heading-wrap {
+          position: relative;
+          display: inline-block;
+        }
+        .luxury-heading-santa-cap {
+          position: absolute;
+          left: -24px;
+          top: -36px;
+          width: clamp(56px, 4.6vw, 70px);
+          height: auto;
+          aspect-ratio: 320 / 297;
+          pointer-events: none;
+          user-select: none;
+          z-index: 3;
+          transform-origin: 65% 80%;
+          filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+          animation: rn-cat-cap-bob 4.4s ease-in-out infinite alternate;
+        }
+        @keyframes rn-cat-cap-bob {
+          0%   { transform: rotate(-4deg) translateY(0px); }
+          100% { transform: rotate(2deg) translateY(-2px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .luxury-heading-santa-cap {
+            animation: none !important;
+          }
+        }
+        @media (max-width: 767px) {
+          .luxury-heading-santa-cap {
+            width: 44px;
+            left: -14px;
+            top: -25px;
+          }
+        }
       `}</style>
 
       {/* ── TOP HEADER (Editorial Style + EXPLORE ALL button) ── */}
@@ -519,39 +554,52 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
             marginBottom: "clamp(14px, 2vh, 20px)",
           }}
         >
-          {/* Two-Line Editorial Typography */}
+          {/* Two-Line Editorial Typography with Festive Santa Cap perched on top-left */}
           <div style={{ minWidth: 0, flex: 1 }}>
-            <span
-              className="luxury-heading-line1"
-              style={{
-                display: "block",
-                fontFamily: "'Manrope', system-ui, sans-serif",
-                fontSize: "clamp(15px, 1.5vw, 19px)",
-                fontWeight: 400,
-                color: "#CBD5E1",
-                letterSpacing: "-0.01em",
-                lineHeight: 1.3,
-                marginBottom: "4px",
-              }}
-            >
-              Redefine Luxury With RN Valves &amp; Faucets
-            </span>
+            <div className="luxury-heading-wrap">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/festive/santa-cap.webp"
+                alt=""
+                aria-hidden="true"
+                width={320}
+                height={297}
+                loading="lazy"
+                decoding="async"
+                className="luxury-heading-santa-cap"
+              />
+              <span
+                className="luxury-heading-line1"
+                style={{
+                  display: "block",
+                  fontFamily: "'Manrope', system-ui, sans-serif",
+                  fontSize: "clamp(15px, 1.5vw, 19px)",
+                  fontWeight: 400,
+                  color: "#CBD5E1",
+                  letterSpacing: "-0.01em",
+                  lineHeight: 1.3,
+                  marginBottom: "4px",
+                }}
+              >
+                Redefine Luxury With RN Valves &amp; Faucets
+              </span>
 
-            <h2
-              className="luxury-heading-line2"
-              style={{
-                fontFamily: "'Manrope', system-ui, sans-serif",
-                fontSize: "clamp(24px, 2.3vw, 32px)",
-                fontWeight: 600,
-                color: "#FFFFFF",
-                letterSpacing: "-0.02em",
-                lineHeight: 1.2,
-                margin: 0,
-              }}
-            >
-              {(data?.title || "Explore Product Categories").replace(/\s*\n+\s*/g, " ").trim() ||
-                "Explore Product Categories"}
-            </h2>
+              <h2
+                className="luxury-heading-line2"
+                style={{
+                  fontFamily: "'Manrope', system-ui, sans-serif",
+                  fontSize: "clamp(24px, 2.3vw, 32px)",
+                  fontWeight: 600,
+                  color: "#FFFFFF",
+                  letterSpacing: "-0.02em",
+                  lineHeight: 1.2,
+                  margin: 0,
+                }}
+              >
+                {(data?.title || "Explore Product Categories").replace(/\s*\n+\s*/g, " ").trim() ||
+                  "Explore Product Categories"}
+              </h2>
+            </div>
           </div>
 
           {/* Right Controls: Minimal Navigation Arrows */}

@@ -734,14 +734,25 @@ export default function Header({ data }: HeaderProps) {
         onMouseLeave={handleHeaderMouseLeave}
         style={{
           position: "fixed",
-          top: isCompactHeaderLogo ? "3px" : "4px",
+          top: isCompactHeaderLogo ? "9px" : "22px",
           left: "clamp(16px, 3vw, 70px)",
           zIndex: 10000,
           pointerEvents: "auto",
           transition: "top 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
-        <a href="/" aria-label="RN Valves & Faucets Home" className="flex items-center justify-start cursor-pointer">
+        <a href="/" aria-label="RN Valves & Faucets Home" className="rn-header-logo-link flex items-center justify-start cursor-pointer" style={{ position: "relative", display: "inline-flex" }}>
+          {/* Festive Santa Cap perched jauntily on top-left of the circular RN logo */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/festive/santa-cap.webp"
+            alt=""
+            aria-hidden="true"
+            width={320}
+            height={297}
+            decoding="async"
+            className="rn-logo-santa-cap"
+          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img 
             src={logoSrc} 
@@ -786,7 +797,7 @@ export default function Header({ data }: HeaderProps) {
       >
         {/* Category Mega Menu Navigation Tabs */}
         <nav
-          className="rn-header-nav-tabs hidden lg:flex items-center mr-auto"
+          className="rn-header-nav-tabs hidden md:flex items-center mr-auto"
           style={{
             marginLeft: isCompactHeaderLogo
               ? "clamp(82px, 8.5vw, 128px)"
@@ -1345,7 +1356,28 @@ export default function Header({ data }: HeaderProps) {
           }
 
           .rn-floating-brand-logo.is-logo-compact {
-            top: 3px !important;
+            top: 9px !important;
+          }
+
+          .rn-logo-santa-cap {
+            position: absolute;
+            top: -23%;
+            left: -13%;
+            width: 66%;
+            height: auto;
+            aspect-ratio: 320 / 297;
+            pointer-events: none;
+            user-select: none;
+            z-index: 4;
+            transform: rotate(-4deg);
+            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.32));
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+          }
+
+          .rn-floating-brand-logo.is-logo-compact .rn-logo-santa-cap {
+            top: -19%;
+            left: -11%;
+            width: 62%;
           }
 
           .rn-header-logo-img {
@@ -1423,8 +1455,12 @@ export default function Header({ data }: HeaderProps) {
           /* Tablet & Desktop-Site-on-Mobile Range (max-width: 1080px) */
           @media (max-width: 1080px) {
             .rn-header-nav-tabs {
-              margin-left: clamp(78px, 10vw, 118px) !important;
-              gap: 12px !important;
+              margin-left: clamp(72px, 9.5vw, 114px) !important;
+              gap: 10px !important;
+              margin-right: 10px !important;
+            }
+            .rn-nav-tab-btn {
+              font-size: 12.5px !important;
             }
             .rn-header-right-group {
               gap: 10px !important;
@@ -1440,12 +1476,12 @@ export default function Header({ data }: HeaderProps) {
             }
 
             .rn-floating-brand-logo {
-              top: 2px !important;
+              top: 15px !important;
               left: 12px !important;
             }
 
             .rn-floating-brand-logo.is-logo-compact {
-              top: 3px !important;
+              top: 8px !important;
             }
 
             .rn-header-logo-img {

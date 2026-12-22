@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Header from "@/components/Header";
@@ -107,6 +107,16 @@ export default function BlogDetailsPage() {
     .slice(0, 3);
   const sidebarRecentPosts = recentPosts.length > 0 ? recentPosts : allBlogs.slice(0, 3);
 
+  // Wrap any HTML tables in a responsive horizontal-scroll container so wide tables never overflow mobile viewports
+  const responsiveContentHtml = useMemo(() => {
+    const raw = blog?.content || "";
+    if (!raw) return "";
+    return raw.replace(
+      /<table\b[^>]*>[\s\S]*?<\/table>/gi,
+      (tableHtml) => `<div class="rn-table-scroll">${tableHtml}</div>`
+    );
+  }, [blog?.content]);
+
   return (
     <main
       style={{
@@ -133,8 +143,42 @@ export default function BlogDetailsPage() {
         }
         @media (max-width: 768px) {
           .rn-blog-detail-section {
-            padding: 104px 16px 52px;
+            padding: 112px 16px 48px;
           }
+        }
+        @media (max-width: 480px) {
+          .rn-blog-detail-section {
+            padding: 108px 14px 44px;
+          }
+        }
+
+        .rn-blog-top-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-bottom: 28px;
+          padding-bottom: 16px;
+          border-bottom: 1px solid #f1f5f9;
+        }
+        .rn-blog-breadcrumb {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 13px;
+          color: #64748b;
+          flex-wrap: wrap;
+          min-width: 0;
+          max-width: 100%;
+        }
+        .rn-blog-breadcrumb-current {
+          color: #0f172a;
+          font-weight: 600;
+          max-width: 280px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         .rn-blog-detail-grid {
@@ -143,10 +187,15 @@ export default function BlogDetailsPage() {
           gap: 48px;
           align-items: start;
         }
+        .blog-details-wrap {
+          min-width: 0;
+          width: 100%;
+          padding-bottom: 20px;
+        }
         @media (max-width: 992px) {
           .rn-blog-detail-grid {
-            grid-template-columns: 1fr;
-            gap: 40px;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 36px;
           }
         }
 
@@ -156,6 +205,8 @@ export default function BlogDetailsPage() {
           top: 110px;
           padding-left: 36px;
           border-left: 1px solid #eeeeee;
+          min-width: 0;
+          width: 100%;
         }
         @media (max-width: 992px) {
           .rn-blog-right-sidebar {
@@ -163,7 +214,7 @@ export default function BlogDetailsPage() {
             padding-left: 0;
             border-left: none;
             border-top: 1px solid #eeeeee;
-            padding-top: 32px;
+            padding-top: 28px;
           }
         }
 
@@ -288,6 +339,11 @@ export default function BlogDetailsPage() {
           font-size: 15.5px;
           line-height: 1.82;
           color: #334155;
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+          overflow-wrap: break-word;
+          word-wrap: break-word;
         }
         .rn-article-body p {
           margin: 0 0 20px 0;
@@ -330,8 +386,10 @@ export default function BlogDetailsPage() {
           color: #0f172a;
           font-weight: 700;
         }
-        .rn-article-body img {
-          max-width: 100%;
+        .rn-article-body img,
+        .rn-article-body iframe,
+        .rn-article-body video {
+          max-width: 100% !important;
           height: auto;
           border-radius: 10px;
           margin: 20px 0;
@@ -339,6 +397,22 @@ export default function BlogDetailsPage() {
         .rn-article-body a {
           color: #0077b6;
           text-decoration: underline;
+          overflow-wrap: anywhere;
+        }
+        .rn-table-scroll {
+          width: 100%;
+          max-width: 100%;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          margin: 20px 0;
+          border: 1px solid #e2e8f0;
+          border-radius: 10px;
+          background: #ffffff;
+        }
+        .rn-table-scroll table {
+          margin: 0 !important;
+          border: none;
+          min-width: 520px;
         }
         .rn-article-body table {
           width: 100%;
@@ -351,29 +425,181 @@ export default function BlogDetailsPage() {
           border: 1px solid #e2e8f0;
           padding: 10px 14px;
           text-align: left;
+          vertical-align: top;
         }
         .rn-article-body th {
           background: #f8fafc;
           font-weight: 700;
           color: #0f172a;
+          white-space: nowrap;
+        }
+
+        .rn-blog-hero-img-wrap {
+          width: 100%;
+          border-radius: 14px;
+          overflow: hidden;
+          margin-bottom: 26px;
+          border: 1px solid #e2e8f0;
+          background: #f8fafc;
+          max-height: 460px;
+        }
+        .rn-blog-hero-img {
+          width: 100%;
+          height: auto;
+          max-height: 460px;
+          object-fit: cover;
+          display: block;
+        }
+        .rn-blog-summary-quote {
+          font-size: 16px;
+          font-weight: 500;
+          color: #1e293b;
+          line-height: 1.68;
+          border-left: 3.5px solid #00a0e3;
+          padding: 12px 16px 12px 18px;
+          margin: 0 0 26px 0;
+          background: #f8fafc;
+          border-radius: 0 8px 8px 0;
+        }
+        .rn-blog-meta-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-size: 13px;
+          color: #64748b;
+          margin-bottom: 14px;
+          flex-wrap: wrap;
+        }
+        .rn-blog-title-h1 {
+          font-size: clamp(22px, 3vw, 34px);
+          font-weight: 800;
+          color: #0f172a;
+          line-height: 1.26;
+          letter-spacing: -0.02em;
+          margin: 0 0 20px 0;
+          overflow-wrap: break-word;
+        }
+        .rn-blog-bottom-back {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          padding: 11px 20px;
+          border-radius: 8px;
+          background: #0f172a;
+          color: #ffffff;
+          font-size: 13.5px;
+          font-weight: 600;
+          text-decoration: none;
+        }
+
+        /* Mobile View Refinements (<= 640px) */
+        @media (max-width: 640px) {
+          .rn-blog-top-bar {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+          }
+          .rn-blog-breadcrumb {
+            font-size: 12px;
+            gap: 5px;
+          }
+          .rn-blog-breadcrumb-current {
+            max-width: 190px;
+          }
+          .rn-blog-meta-row {
+            gap: 8px;
+            font-size: 12px;
+            margin-bottom: 10px;
+          }
+          .rn-blog-meta-dot {
+            display: none;
+          }
+          .rn-blog-title-h1 {
+            font-size: 22px;
+            line-height: 1.28;
+            margin-bottom: 16px;
+          }
+          .rn-blog-hero-img-wrap {
+            border-radius: 10px;
+            margin-bottom: 18px;
+            max-height: 240px;
+          }
+          .rn-blog-hero-img {
+            max-height: 240px;
+          }
+          .rn-blog-summary-quote {
+            font-size: 14.5px;
+            line-height: 1.62;
+            padding: 10px 12px 10px 14px;
+            margin-bottom: 20px;
+          }
+          .rn-article-body,
+          .rn-article-body p {
+            font-size: 14.5px;
+            line-height: 1.74;
+          }
+          .rn-article-body p {
+            margin-bottom: 15px;
+          }
+          .rn-article-body h2 {
+            font-size: 18.5px;
+            margin: 22px 0 10px 0;
+          }
+          .rn-article-body h3 {
+            font-size: 16.5px;
+            margin: 18px 0 8px 0;
+          }
+          .rn-article-body h4,
+          .rn-article-body h5,
+          .rn-article-body h6 {
+            font-size: 15.5px;
+            margin: 16px 0 8px 0;
+          }
+          .rn-article-body ul,
+          .rn-article-body ol {
+            margin: 0 0 16px 16px;
+            padding-left: 6px;
+            line-height: 1.68;
+          }
+          .rn-article-body li {
+            margin-bottom: 6px;
+          }
+          .rn-table-scroll {
+            margin: 16px 0;
+            border-radius: 8px;
+          }
+          .rn-table-scroll table {
+            min-width: 460px;
+            font-size: 13px;
+          }
+          .rn-article-body th,
+          .rn-article-body td {
+            padding: 8px 10px;
+          }
+          .rn-recent-thumb {
+            width: 72px;
+            height: 56px;
+          }
+          .rn-recent-item-title {
+            font-size: 13.5px;
+          }
+          .rn-cat-link {
+            padding: 12px 4px;
+            font-size: 14px;
+          }
+          .rn-blog-bottom-back {
+            width: 100%;
+          }
         }
       `}</style>
 
       <section data-header-theme="light" className="rn-blog-detail-section">
         <div style={{ maxWidth: "1280px", margin: "0 auto", width: "100%" }}>
           {/* Top Breadcrumb + Back to Blog List (Matches Laravel .brdcrm_menu) */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: "12px",
-              marginBottom: "28px",
-              paddingBottom: "16px",
-              borderBottom: "1px solid #F1F5F9",
-            }}
-          >
+          <div className="rn-blog-top-bar">
             <Link
               href="/blogs"
               style={{
@@ -395,17 +621,7 @@ export default function BlogDetailsPage() {
               Back to Blog List
             </Link>
 
-            <nav
-              aria-label="Breadcrumb"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                fontSize: "13px",
-                color: "#64748B",
-                flexWrap: "wrap",
-              }}
-            >
+            <nav aria-label="Breadcrumb" className="rn-blog-breadcrumb">
               <Link href="/" style={{ color: "#64748B", textDecoration: "none" }}>
                 Home
               </Link>
@@ -416,16 +632,7 @@ export default function BlogDetailsPage() {
               {blog?.title && (
                 <>
                   <ChevronRight size={13} />
-                  <span
-                    style={{
-                      color: "#0F172A",
-                      fontWeight: 600,
-                      maxWidth: "280px",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
+                  <span className="rn-blog-breadcrumb-current">
                     {blog.title}
                   </span>
                 </>
@@ -541,19 +748,9 @@ export default function BlogDetailsPage() {
             /* 2-Column Layout matching Laravel blog_details.blade.php (col-lg-8 + col-lg-4) */
             <div className="rn-blog-detail-grid">
               {/* Left 8-Column Article Content Area */}
-              <article className="blog-details-wrap" style={{ paddingBottom: "20px" }}>
+              <article className="blog-details-wrap">
                 {/* Meta Row: Category Badge, Published Date, Author */}
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    fontSize: "13px",
-                    color: "#64748B",
-                    marginBottom: "14px",
-                    flexWrap: "wrap",
-                  }}
-                >
+                <div className="rn-blog-meta-row">
                   <Link
                     href={`/blogs?category=${encodeURIComponent(blog.category || "Bath Design & Care")}`}
                     style={{
@@ -569,12 +766,12 @@ export default function BlogDetailsPage() {
                   >
                     {blog.category || "Bath Design & Care"}
                   </Link>
-                  <span>•</span>
+                  <span className="rn-blog-meta-dot">•</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
                     <Calendar size={13.5} />
                     {blog.publishedAt}
                   </span>
-                  <span>•</span>
+                  <span className="rn-blog-meta-dot">•</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
                     <User size={13.5} />
                     By {blog.author || "Admin"}
@@ -582,45 +779,20 @@ export default function BlogDetailsPage() {
                 </div>
 
                 {/* H1 Article Title (Matches Laravel <h1 class="title" style="font-size:30px">) */}
-                <h1
-                  style={{
-                    fontSize: "clamp(24px, 3vw, 34px)",
-                    fontWeight: 800,
-                    color: "#0F172A",
-                    lineHeight: 1.28,
-                    letterSpacing: "-0.02em",
-                    margin: "0 0 22px 0",
-                  }}
-                >
+                <h1 className="rn-blog-title-h1">
                   {blog.title}
                 </h1>
 
                 {/* Featured Hero Image */}
                 {blog.image && (
-                  <div
-                    style={{
-                      width: "100%",
-                      borderRadius: "14px",
-                      overflow: "hidden",
-                      marginBottom: "28px",
-                      border: "1px solid #E2E8F0",
-                      background: "#F8FAFC",
-                      maxHeight: "460px",
-                    }}
-                  >
+                  <div className="rn-blog-hero-img-wrap">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={blog.image}
                       alt={blog.title}
                       width={860}
                       height={460}
-                      style={{
-                        width: "100%",
-                        height: "auto",
-                        maxHeight: "460px",
-                        objectFit: "cover",
-                        display: "block",
-                      }}
+                      className="rn-blog-hero-img"
                       onError={(e) => {
                         const target = e.currentTarget;
                         const originalSrc = blog.image || "";
@@ -643,37 +815,22 @@ export default function BlogDetailsPage() {
 
                 {/* Summary Lead Quote */}
                 {blog.summary && (
-                  <p
-                    style={{
-                      fontSize: "16px",
-                      fontWeight: 500,
-                      color: "#1E293B",
-                      lineHeight: 1.68,
-                      borderLeft: "3.5px solid #00A0E3",
-                      paddingLeft: "18px",
-                      margin: "0 0 28px 0",
-                      background: "#F8FAFC",
-                      paddingTop: "12px",
-                      paddingBottom: "12px",
-                      paddingRight: "16px",
-                      borderRadius: "0 8px 8px 0",
-                    }}
-                  >
+                  <p className="rn-blog-summary-quote">
                     {blog.summary}
                   </p>
                 )}
 
-                {/* Full HTML Article Content */}
+                {/* Full HTML Article Content (tables wrapped in horizontal touch scroll) */}
                 <div
                   className="rn-article-body"
-                  dangerouslySetInnerHTML={{ __html: blog.content }}
+                  dangerouslySetInnerHTML={{ __html: responsiveContentHtml }}
                 />
 
                 {/* Bottom Footer Navigation */}
                 <div
                   style={{
-                    marginTop: "44px",
-                    paddingTop: "24px",
+                    marginTop: "36px",
+                    paddingTop: "20px",
                     borderTop: "1px solid #E2E8F0",
                     display: "flex",
                     alignItems: "center",
@@ -682,21 +839,7 @@ export default function BlogDetailsPage() {
                     gap: "12px",
                   }}
                 >
-                  <Link
-                    href="/blogs"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      padding: "10px 20px",
-                      borderRadius: "8px",
-                      background: "#0F172A",
-                      color: "#FFFFFF",
-                      fontSize: "13.5px",
-                      fontWeight: 600,
-                      textDecoration: "none",
-                    }}
-                  >
+                  <Link href="/blogs" className="rn-blog-bottom-back">
                     <ChevronLeft size={16} />
                     Back to Blog List
                   </Link>

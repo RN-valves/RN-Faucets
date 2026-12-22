@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Header from "@/components/Header";
 import { ChevronDown } from "lucide-react";
 import ProductShowcaseSection from "@/components/ProductShowcaseSection";
+import ChristmasSaleHeroSection from "@/components/ChristmasSaleHeroSection";
 import CategoriesSection from "@/components/CategoriesSection";
 import BestSellerCategoriesSection from "@/components/BestSellerCategoriesSection";
 import AvailableAtSection from "@/components/AvailableAtSection";
@@ -762,9 +763,10 @@ export default function HomeClient({
         </button>
       </section>
 
-      {/* ── 2. Product Showcase Section ── */}
+      {/* ── 2. Second Hero Section: Crazy Christmas Sale Banner (Current Bathroom showcase commented out temporarily) ── */}
       <div ref={snapSec2Ref} style={{ width: "100%" }}>
-        <ProductShowcaseSection data={homeSetting?.spaceShowcase} />
+        <ChristmasSaleHeroSection />
+        {/* <ProductShowcaseSection data={homeSetting?.spaceShowcase} /> */}
       </div>
 
       {/* ── 3. Categories Storytelling Section ── */}
