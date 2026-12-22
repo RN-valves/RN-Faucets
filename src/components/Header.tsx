@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Search, ShoppingBag, User, X, Shield, LogOut } from "lucide-react";
 import SearchModal from "./SearchModal";
 import RNSearchBar from "./RNSearchBar";
+import HeaderFestiveGarland from "./HeaderFestiveGarland";
 import HeaderMegaMenu, { MegaMenuType } from "./HeaderMegaMenu";
 import { getCartItems } from "@/utils/cart";
 import { getCustomerSession, clearCustomerSession, CustomerSession } from "@/utils/customerAuth";
@@ -1288,6 +1289,9 @@ export default function Header({ data }: HeaderProps) {
             </span>
           </button>
         </div>
+
+        {/* ── Festive Frosted Pine Garland, Twinkling Lights, Bows & Swinging Ornaments (only on scrolled header) ── */}
+        <HeaderFestiveGarland visible={isScrolled} />
       </header>
 
       {/* ── Category Mega Menu Dropdown ── */}

@@ -249,10 +249,10 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
       className="luxury-categories-section rn-section-portrait-cap"
       style={{
         width: "100%",
-        minHeight: "min(100vh, 68vw)",
+        minHeight: "auto",
         backgroundColor: "#000000",
         color: "#FFFFFF",
-        padding: "clamp(122px, 12.5vh, 140px) 0 clamp(76px, 9vh, 100px)",
+        padding: "clamp(118px, 12.5vh, 136px) 0 0",
         overflow: "hidden",
         position: "relative",
         display: "flex",
@@ -435,7 +435,7 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
 
         @media (max-height: 900px) and (min-width: 1024px) {
           .luxury-categories-section {
-            padding: 112px 0 74px !important;
+            padding: 108px 0 0 !important;
           }
           .luxury-card.stagger-mid {
             margin-top: 10px !important;
@@ -447,8 +447,8 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
 
         @media (max-width: 1023px) and (min-width: 768px) {
           .luxury-categories-section {
-            padding: 106px 0 68px !important;
-            --track-pad: 32px;
+            padding: 104px 0 0 !important;
+            --track-pad: 28px;
             --track-gap: 22px;
             min-height: auto !important;
           }
@@ -472,7 +472,7 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
 
         @media (max-width: 767px) {
           .luxury-categories-section {
-            padding: 96px 0 58px !important;
+            padding: 96px 0 0 !important;
             min-height: auto !important;
             --track-pad: 26px;
             --track-gap: 16px;

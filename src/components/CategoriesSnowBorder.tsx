@@ -173,15 +173,15 @@ export default function CategoriesSnowBorder() {
 
       <style>{`
         .rn-cat-snow-border {
-          position: absolute;
-          left: 0;
-          right: 0;
-          bottom: -1px;
+          position: relative;
           width: 100%;
-          height: 68px;
+          height: 62px;
+          margin-top: clamp(32px, 4.5vh, 56px);
+          margin-bottom: -1px;
           z-index: 6;
           pointer-events: none;
           user-select: none;
+          flex-shrink: 0;
         }
 
         .rn-cat-snow-border__svg {
@@ -196,8 +196,8 @@ export default function CategoriesSnowBorder() {
           position: absolute;
           left: 0;
           right: 0;
-          bottom: 28px;
-          height: 140px;
+          bottom: 26px;
+          height: 132px;
           overflow: hidden;
           z-index: 2;
           pointer-events: none;
@@ -207,7 +207,7 @@ export default function CategoriesSnowBorder() {
           position: absolute;
           left: 0;
           bottom: 0;
-          width: clamp(165px, 13vw, 215px);
+          width: clamp(165px, 13.5vw, 215px);
           height: auto;
           pointer-events: none;
           user-select: none;
@@ -234,7 +234,8 @@ export default function CategoriesSnowBorder() {
 
         @media (max-width: 1024px) {
           .rn-cat-snow-border {
-            height: 54px;
+            height: 52px;
+            margin-top: 32px;
           }
           .rn-cat-snow-santa-track {
             bottom: 22px;
@@ -249,6 +250,7 @@ export default function CategoriesSnowBorder() {
         @media (max-width: 640px) {
           .rn-cat-snow-border {
             height: 42px;
+            margin-top: 26px;
           }
           .rn-cat-snow-santa-track {
             bottom: 16px;
