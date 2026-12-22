@@ -5,11 +5,16 @@ export interface IDiscount extends Document {
   legacyId?: number;
   name: string;
   code?: string;
+  aliases?: string[];
   type: string;
   value: number;
   startValue: number;
   endValue: number;
+  startsAt?: Date | string;
   expiredAt?: Date | string;
+  prepaidOnly?: boolean;
+  freeShipping?: boolean;
+  manualOnly?: boolean;
   status: "Active" | "Inactive" | "InActive" | (string & {});
 }
 
@@ -19,11 +24,16 @@ const DiscountSchema = new Schema<IDiscount>(
     legacyId: { type: Number },
     name: { type: String, required: true },
     code: { type: String },
+    aliases: { type: [String], default: [] },
     type: { type: String, default: "Percentage" },
     value: { type: Number, required: true },
     startValue: { type: Number, default: 0 },
     endValue: { type: Number, default: 999999 },
+    startsAt: { type: Schema.Types.Mixed },
     expiredAt: { type: Schema.Types.Mixed },
+    prepaidOnly: { type: Boolean, default: false },
+    freeShipping: { type: Boolean, default: false },
+    manualOnly: { type: Boolean, default: false },
     status: { type: String, default: "Active" },
   },
   { timestamps: true, strict: false }

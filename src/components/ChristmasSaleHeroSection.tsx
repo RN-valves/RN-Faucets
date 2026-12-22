@@ -3,20 +3,35 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-function computeRemainingToDec24() {
+function computeChristmasSaleTimer() {
   const now = new Date();
   const year = now.getFullYear();
-  // Sale countdown target: 24 December 23:59:59 IST
-  let target = new Date(`${year}-12-24T23:59:59+05:30`);
-  if (now.getTime() > target.getTime()) {
-    target = new Date(`${year + 1}-12-24T23:59:59+05:30`);
+  // Sale starts on 23 December 00:00:00 IST and runs through 25 December 23:59:59 IST
+  const saleStart = new Date(`${year}-12-23T00:00:00+05:30`);
+  const saleEnd = new Date(`${year}-12-25T23:59:59+05:30`);
+
+  let isLive = false;
+  let target = saleStart;
+
+  if (now.getTime() < saleStart.getTime()) {
+    isLive = false;
+    target = saleStart;
+  } else if (now.getTime() <= saleEnd.getTime()) {
+    isLive = true;
+    target = saleEnd;
+  } else {
+    isLive = false;
+    target = new Date(`${year + 1}-12-23T00:00:00+05:30`);
   }
+
   const diff = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
   const days = Math.floor(diff / 86400);
   const hrs = Math.floor((diff % 86400) / 3600);
   const mins = Math.floor((diff % 3600) / 60);
   const secs = diff % 60;
   return {
+    isLive,
+    hasDays: days > 0,
     d: String(days).padStart(2, "0"),
     h: String(hrs).padStart(2, "0"),
     m: String(mins).padStart(2, "0"),
@@ -26,19 +41,35 @@ function computeRemainingToDec24() {
 
 /**
  * Second Hero Section — Full-bleed Crazy Christmas Sale Theater Banner (1024x480, 2.13:1 original quality)
- * + BellaVita-inspired snowy bottom festive strip with animated Santa Sleigh, live countdown till 24 Dec,
- * and animated Christmas Tree.
+ * + BellaVita-inspired snowy bottom festive strip with animated Santa Sleigh, live countdown starting 23 Dec,
+ * clickable CHRISTMAS10 coupon badge, and animated Christmas Tree.
  */
 export default function ChristmasSaleHeroSection() {
-  const [timeLeft, setTimeLeft] = useState({ d: "02", h: "00", m: "00", s: "00" });
+  const [timeLeft, setTimeLeft] = useState({
+    isLive: false,
+    hasDays: false,
+    d: "00",
+    h: "05",
+    m: "00",
+    s: "00",
+  });
+  const [copiedCode, setCopiedCode] = useState(false);
 
   useEffect(() => {
-    setTimeLeft(computeRemainingToDec24());
+    setTimeLeft(computeChristmasSaleTimer());
     const id = setInterval(() => {
-      setTimeLeft(computeRemainingToDec24());
+      setTimeLeft(computeChristmasSaleTimer());
     }, 1000);
     return () => clearInterval(id);
   }, []);
+
+  const handleCopyCode = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText("CHRISTMAS10").catch(() => {});
+    }
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2000);
+  };
 
   return (
     <section
@@ -93,14 +124,20 @@ export default function ChristmasSaleHeroSection() {
           />
         </div>
 
-        <div className="rn-xmas-bar-center" role="timer" aria-label="Christmas Sale Countdown till 24 Dec">
-          <span className="rn-xmas-highlight-pill">Christmas Day</span>
-          <span className="rn-xmas-live-text">Sale Live Till 24 Dec</span>
+        <div className="rn-xmas-bar-center" role="timer" aria-label="Christmas Sale Countdown Starting 23 Dec">
+          <span className="rn-xmas-highlight-pill">Christmas Sale</span>
+          <span className="rn-xmas-live-text">
+            {timeLeft.isLive ? "Live Now • Ends In" : "Starts 23 Dec In"}
+          </span>
           <div className="rn-xmas-timer-boxes">
-            <span className="rn-xmas-time-chip">
-              <strong>{timeLeft.d}</strong> {timeLeft.d === "01" ? "Day" : "Days"}
-            </span>
-            <span className="rn-xmas-time-sep">:</span>
+            {timeLeft.hasDays && (
+              <>
+                <span className="rn-xmas-time-chip">
+                  <strong>{timeLeft.d}</strong> {timeLeft.d === "01" ? "Day" : "Days"}
+                </span>
+                <span className="rn-xmas-time-sep">:</span>
+              </>
+            )}
             <span className="rn-xmas-time-chip">
               <strong>{timeLeft.h}</strong> Hrs
             </span>
@@ -113,6 +150,14 @@ export default function ChristmasSaleHeroSection() {
               <strong>{timeLeft.s}</strong> Sec
             </span>
           </div>
+          <button
+            type="button"
+            onClick={handleCopyCode}
+            className="rn-xmas-coupon-pill"
+            title="Click to copy coupon code CHRISTMAS10 — Extra 10% OFF + Free Shipping on Prepaid orders ₹999+"
+          >
+            <span>{copiedCode ? "✓ Copied CHRISTMAS10!" : "Use CHRISTMAS10 • Extra 10% OFF + Free Prepaid Shipping ₹999+"}</span>
+          </button>
         </div>
 
         <div className="rn-xmas-bar-tree" aria-hidden="true">
@@ -292,6 +337,28 @@ export default function ChristmasSaleHeroSection() {
           font-size: 13px;
         }
 
+        .rn-xmas-coupon-pill {
+          margin-left: 6px;
+          background: #B91C1C;
+          color: #FFFFFF;
+          border: 1px dashed rgba(255, 255, 255, 0.78);
+          border-radius: 6px;
+          padding: 4px 10px;
+          font-family: 'Manrope', system-ui, sans-serif;
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: -0.01em;
+          cursor: pointer;
+          box-shadow: 0 2px 8px rgba(185, 28, 28, 0.24);
+          transition: transform 0.2s ease, background-color 0.2s ease;
+          white-space: nowrap;
+        }
+
+        .rn-xmas-coupon-pill:hover {
+          background: #991B1B;
+          transform: translateY(-1px);
+        }
+
         @media (max-width: 1024px) {
           .rn-xmas-hero-section {
             height: auto;
@@ -355,6 +422,13 @@ export default function ChristmasSaleHeroSection() {
             font-size: 10px;
             padding: 2px 5px;
             white-space: nowrap;
+          }
+          .rn-xmas-coupon-pill {
+            margin-left: 0;
+            font-size: 10px;
+            padding: 3px 7px;
+            white-space: normal;
+            text-align: center;
           }
         }
       `}</style>

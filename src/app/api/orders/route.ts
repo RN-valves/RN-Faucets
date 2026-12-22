@@ -7,7 +7,7 @@ import Discount from "@/models/Discount";
 import { getNextAtomicOrderIdentity, getNextAtomicPaymentIdentity } from "@/models/Counter";
 import { requireAdminAuth, requireAuth, escapeRegex, checkRateLimit, getClientIp, sanitizeObject } from "@/lib/security";
 import { sendOrderInvoiceEmail } from "@/lib/email";
-import { calculateShippingFee } from "@/lib/shippingFee";
+import { calculateShippingFee, isCashOnDelivery } from "@/lib/shippingFee";
 
 function resolveAuthoritativeProductPrice(rawProduct: any, fallbackPrice: number): number {
   if (!rawProduct) return Math.max(1, Number(fallbackPrice) || 1018);
@@ -325,24 +325,44 @@ export async function POST(request: Request) {
     // ── 2. Authoritative Server-Side Coupon / Slab Discount Validation ──
     let serverDiscountAmount = 0;
     let verifiedDiscountCode: string | undefined = undefined;
+    let couponGrantsFreeShipping = false;
     const requestedCoupon = String(body.discountCode || body.couponCode || "").trim();
 
     if (requestedCoupon) {
-      const safeCouponRegex = new RegExp(`^${escapeRegex(requestedCoupon)}$`, "i");
+      const cleanReq = requestedCoupon.toUpperCase();
+      const strippedReq = cleanReq.replace(/%+$/, "");
+      const couponPatterns = Array.from(new Set([cleanReq, strippedReq].filter(Boolean))).map(
+        (c) => new RegExp(`^${escapeRegex(c)}$`, "i")
+      );
       const discountDoc: any = await Discount.findOne({
-        name: { $regex: safeCouponRegex },
-        status: "Active",
+        $or: [
+          { name: { $in: couponPatterns } },
+          { code: { $in: couponPatterns } },
+          { aliases: { $in: couponPatterns } },
+        ],
+        status: { $in: ["Active", "active"] as any },
       }).lean();
 
       if (discountDoc) {
+        const isNotStarted =
+          discountDoc.startsAt &&
+          !isNaN(new Date(discountDoc.startsAt).getTime()) &&
+          new Date(discountDoc.startsAt).getTime() > Date.now();
         const isExpired =
           discountDoc.expiredAt &&
           !isNaN(new Date(discountDoc.expiredAt).getTime()) &&
           new Date(discountDoc.expiredAt).getTime() < Date.now();
+        const isCodDisallowed = Boolean(discountDoc.prepaidOnly) && isCashOnDelivery(body.paymentMethod);
         const minAmt = Number(discountDoc.startValue) || 0;
         const maxAmt = Number(discountDoc.endValue) || 999999999;
 
-        if (!isExpired && serverSubtotal >= minAmt && (maxAmt <= minAmt || serverSubtotal <= maxAmt)) {
+        if (
+          !isNotStarted &&
+          !isExpired &&
+          !isCodDisallowed &&
+          serverSubtotal >= minAmt &&
+          (maxAmt <= minAmt || serverSubtotal <= maxAmt)
+        ) {
           const dType = String(discountDoc.type || "").toLowerCase();
           if (dType === "amount" || dType === "flat" || dType === "fixed") {
             serverDiscountAmount = Math.round(Number(discountDoc.value) || 0);
@@ -352,16 +372,21 @@ export async function POST(request: Request) {
           }
           serverDiscountAmount = Math.min(serverDiscountAmount, serverSubtotal);
           verifiedDiscountCode = discountDoc.name;
+          if (discountDoc.freeShipping && !isCashOnDelivery(body.paymentMethod)) {
+            couponGrantsFreeShipping = true;
+          }
         }
       }
     }
 
     // ── 2b. Authoritative Shipping Fee Calculation ──
-    // Rule: Online Payment charges ₹79 below ₹499 (FREE at ₹499+).
+    // Rule: Online Payment charges ₹79 below ₹499 (FREE at ₹499+, or FREE via prepaid free-shipping coupon).
     // Cash on Delivery (COD) charges ₹79 below ₹999 (FREE at ₹999+).
     const serverShippingFee =
       adminSession && typeof body.shippingAmount === "number"
         ? Math.max(0, Number(body.shippingAmount))
+        : couponGrantsFreeShipping
+        ? 0
         : calculateShippingFee(serverSubtotal, body.paymentMethod);
 
     const serverTotalAmount = Math.max(1, serverSubtotal - serverDiscountAmount + serverShippingFee);

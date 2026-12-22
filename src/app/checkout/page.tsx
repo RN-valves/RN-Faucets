@@ -116,6 +116,9 @@ export default function CheckoutPage() {
   const [availableDiscounts, setAvailableDiscounts] = useState<any[]>([]);
   const [couponFeedback, setCouponFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [userManuallyRemovedCoupon, setUserManuallyRemovedCoupon] = useState(false);
+  const [isManualCouponApplied, setIsManualCouponApplied] = useState(false);
+  const [appliedCouponPrepaidOnly, setAppliedCouponPrepaidOnly] = useState(false);
+  const [appliedCouponFreeShipping, setAppliedCouponFreeShipping] = useState(false);
 
   // Dynamic delivery date states
   const [minDeliveryDate, setMinDeliveryDate] = useState("");
@@ -239,6 +242,9 @@ export default function CheckoutPage() {
   const handleApplyCoupon = async (specificCode?: string) => {
     if (isCouponApplied && !specificCode) {
       setUserManuallyRemovedCoupon(true);
+      setIsManualCouponApplied(false);
+      setAppliedCouponPrepaidOnly(false);
+      setAppliedCouponFreeShipping(false);
       setIsCouponApplied(false);
       setCouponCode("");
       setDiscountPercent(0);
@@ -258,15 +264,19 @@ export default function CheckoutPage() {
     setIsCheckingCoupon(true);
     setCouponFeedback(null);
     try {
+      const activePayLabel = paymentMethod === "cod" ? "Cash on Delivery" : "Online Payment";
       const res = await fetch("/api/discounts/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, cartTotal: totalMRP }),
+        body: JSON.stringify({ code, cartTotal: totalMRP, paymentMethod: activePayLabel }),
       });
 
       const data = await res.json();
       if (res.ok && data.valid) {
         setIsCouponApplied(true);
+        setIsManualCouponApplied(true);
+        setAppliedCouponPrepaidOnly(Boolean(data.prepaidOnly));
+        setAppliedCouponFreeShipping(Boolean(data.freeShipping));
         setAppliedCouponName(data.code);
         setCouponCode(data.code);
         if (data.type === "Amount" || data.type === "Flat" || data.type === "Fixed") {
@@ -279,6 +289,9 @@ export default function CheckoutPage() {
         setCouponFeedback({ type: "success", message: data.message });
       } else {
         setIsCouponApplied(false);
+        setIsManualCouponApplied(false);
+        setAppliedCouponPrepaidOnly(false);
+        setAppliedCouponFreeShipping(false);
         setAppliedCouponName("");
         setDiscountFixedAmount(0);
         setDiscountPercent(0);
@@ -701,26 +714,53 @@ export default function CheckoutPage() {
   const discountAmount = isCouponApplied ? calculatedDiscount : 0;
   const activePaymentLabel = paymentMethod === "cod" ? "Cash on Delivery" : "Online Payment";
   const activeFreeThreshold = getFreeShippingThreshold(activePaymentLabel);
-  const shippingFee = calculateShippingFee(totalMRP, activePaymentLabel);
+  const shippingFee =
+    isCouponApplied && appliedCouponFreeShipping && paymentMethod === "online"
+      ? 0
+      : calculateShippingFee(totalMRP, activePaymentLabel);
   const amountNeededForFreeShipping = Math.max(0, activeFreeThreshold - totalMRP);
   const finalTotal = Math.max(0, totalMRP - discountAmount) + shippingFee;
   const progressToDiscount = Math.max(0, 1500 - totalMRP);
 
-  // Auto-Apply matching eligible slab discount
+  // If user switches to COD while a prepaid-only coupon (e.g. CHRISTMAS10) is applied, clear it with a clear message
   useEffect(() => {
-    if (availableDiscounts.length === 0 || totalMRP <= 0 || userManuallyRemovedCoupon) {
+    if (isCouponApplied && appliedCouponPrepaidOnly && paymentMethod === "cod") {
+      const removedCode = appliedCouponName || "CHRISTMAS10";
+      setIsCouponApplied(false);
+      setIsManualCouponApplied(false);
+      setAppliedCouponPrepaidOnly(false);
+      setAppliedCouponFreeShipping(false);
+      setAppliedCouponName("");
+      setDiscountPercent(0);
+      setDiscountFixedAmount(0);
+      setCouponFeedback({
+        type: "error",
+        message: `${removedCode} is valid only on Prepaid (Online Payment) orders of ₹999+. Switch to Online Payment to get Extra 10% OFF + Free Shipping!`,
+      });
+    }
+  }, [paymentMethod, isCouponApplied, appliedCouponPrepaidOnly, appliedCouponName]);
+
+  // Auto-Apply matching eligible slab discount (never overrides manual/prepaid-only promo codes like CHRISTMAS10)
+  useEffect(() => {
+    if (availableDiscounts.length === 0 || totalMRP <= 0 || userManuallyRemovedCoupon || isManualCouponApplied) {
       return;
     }
 
-    const eligibleSlab = availableDiscounts.find((d) => {
+    const autoSlabDiscounts = availableDiscounts.filter(
+      (d) => !d.manualOnly && !d.prepaidOnly
+    );
+
+    const eligibleSlab = autoSlabDiscounts.find((d) => {
       const start = Number(d.startValue || 0);
       const end = d.endValue ? Number(d.endValue) : 999999999;
       return totalMRP >= start && totalMRP <= end;
     });
 
     if (eligibleSlab) {
-      if (!isCouponApplied || (appliedCouponName !== eligibleSlab.name && availableDiscounts.some((d) => d.name === appliedCouponName))) {
+      if (!isCouponApplied || (appliedCouponName !== eligibleSlab.name && autoSlabDiscounts.some((d) => d.name === appliedCouponName))) {
         setIsCouponApplied(true);
+        setAppliedCouponPrepaidOnly(false);
+        setAppliedCouponFreeShipping(false);
         setAppliedCouponName(eligibleSlab.name);
         setCouponCode(eligibleSlab.name);
         if (eligibleSlab.type === "Amount" || eligibleSlab.type === "Flat" || eligibleSlab.type === "Fixed") {
@@ -737,9 +777,11 @@ export default function CheckoutPage() {
       }
     } else {
       // If current applied coupon was an auto-applied slab and cart total is no longer eligible
-      const wasAutoSlab = availableDiscounts.some((d) => d.name === appliedCouponName);
+      const wasAutoSlab = autoSlabDiscounts.some((d) => d.name === appliedCouponName);
       if (wasAutoSlab && isCouponApplied) {
         setIsCouponApplied(false);
+        setAppliedCouponPrepaidOnly(false);
+        setAppliedCouponFreeShipping(false);
         setAppliedCouponName("");
         setCouponCode("");
         setDiscountPercent(0);
@@ -747,7 +789,7 @@ export default function CheckoutPage() {
         setCouponFeedback(null);
       }
     }
-  }, [availableDiscounts, totalMRP, userManuallyRemovedCoupon, isCouponApplied, appliedCouponName]);
+  }, [availableDiscounts, totalMRP, userManuallyRemovedCoupon, isManualCouponApplied, isCouponApplied, appliedCouponName]);
 
   if (!isMounted || isAuthChecking) {
     return (
@@ -1594,7 +1636,7 @@ export default function CheckoutPage() {
                 <div style={{ display: "flex", gap: "8px" }}>
                   <input
                     type="text"
-                    placeholder="e.g. RN05OFF"
+                    placeholder="e.g. CHRISTMAS10"
                     value={couponCode}
                     onChange={(e) => {
                       setCouponCode(e.target.value);
@@ -1640,6 +1682,67 @@ export default function CheckoutPage() {
                     {isCheckingCoupon ? "CHECKING..." : isCouponApplied ? "REMOVE" : "APPLY"}
                   </button>
                 </div>
+
+                {/* Festive Christmas Offer Quick-Apply Chip (Live from 23 Dec 00:00 IST) */}
+                {appliedCouponName !== "CHRISTMAS10" && (() => {
+                  const isChristmasLive = Date.now() >= new Date(`${new Date().getFullYear()}-12-23T00:00:00+05:30`).getTime();
+                  return (
+                    <div
+                      style={{
+                        marginTop: "10px",
+                        padding: "8px 10px",
+                        borderRadius: "6px",
+                        background: "linear-gradient(90deg, #fef2f2 0%, #fff7ed 100%)",
+                        border: "1px dashed #dc2626",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "8px",
+                      }}
+                    >
+                      <div style={{ fontSize: "11.5px", color: "#7f1d1d", lineHeight: 1.35 }}>
+                        <strong style={{ color: "#b91c1c" }}>CHRISTMAS10</strong> — Extra 10% OFF + Free Shipping on Prepaid orders ₹999+{isChristmasLive ? "" : " (Live from 23 Dec)"}
+                      </div>
+                      {isChristmasLive ? (
+                        <button
+                          type="button"
+                          onClick={() => handleApplyCoupon("CHRISTMAS10")}
+                          disabled={isCheckingCoupon}
+                          style={{
+                            backgroundColor: "#b91c1c",
+                            color: "#ffffff",
+                            border: "none",
+                            borderRadius: "5px",
+                            padding: "5px 10px",
+                            fontSize: "11px",
+                            fontWeight: 700,
+                            cursor: isCheckingCoupon ? "not-allowed" : "pointer",
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                          }}
+                        >
+                          APPLY
+                        </button>
+                      ) : (
+                        <span
+                          style={{
+                            backgroundColor: "#fee2e2",
+                            color: "#991b1b",
+                            border: "1px solid #fecaca",
+                            borderRadius: "5px",
+                            padding: "4px 8px",
+                            fontSize: "10.5px",
+                            fontWeight: 700,
+                            whiteSpace: "nowrap",
+                            flexShrink: 0,
+                          }}
+                        >
+                          LIVE 23 DEC
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {/* Feedback Message */}
                 {couponFeedback && (

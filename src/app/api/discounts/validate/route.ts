@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Discount from "@/models/Discount";
+import { isCashOnDelivery } from "@/lib/shippingFee";
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 export async function POST(request: Request) {
   try {
     await connectDB();
     const body = await request.json();
-    const { code, cartTotal } = body;
+    const { code, cartTotal, paymentMethod } = body;
 
     const numericCartTotal = Number(cartTotal) || 0;
 
@@ -18,11 +23,19 @@ export async function POST(request: Request) {
     }
 
     const cleanCode = code.trim().toUpperCase();
+    const strippedCode = cleanCode.replace(/%+$/, "");
+    const candidatePatterns = Array.from(new Set([cleanCode, strippedCode].filter(Boolean))).map(
+      (c) => new RegExp(`^${escapeRegex(c)}$`, "i")
+    );
 
-    // Query active discount by code
-    const discount = await Discount.findOne({
-      name: { $regex: new RegExp(`^${cleanCode}$`, "i") },
-      status: "Active",
+    // Query active discount by name, code, or aliases
+    const discount: any = await Discount.findOne({
+      $or: [
+        { name: { $in: candidatePatterns } },
+        { code: { $in: candidatePatterns } },
+        { aliases: { $in: candidatePatterns } },
+      ],
+      status: { $in: ["Active", "active"] as any },
     }).lean();
 
     if (!discount) {
@@ -30,6 +43,24 @@ export async function POST(request: Request) {
         valid: false,
         message: "Invalid or inactive coupon code.",
       });
+    }
+
+    // Check scheduled start date if present (e.g. Christmas Sale goes live 23 Dec 00:00 IST)
+    if (discount.startsAt) {
+      const startDt = new Date(discount.startsAt);
+      if (!isNaN(startDt.getTime()) && startDt.getTime() > Date.now()) {
+        const formattedStart = startDt.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          timeZone: "Asia/Kolkata",
+        });
+        return NextResponse.json({
+          valid: false,
+          notStarted: true,
+          startsAt: startDt.toISOString(),
+          message: `Coupon ${discount.name} goes live on ${formattedStart} at 12:00 AM IST when the Christmas Sale begins!`,
+        });
+      }
     }
 
     // Check expiration date if present
@@ -43,6 +74,17 @@ export async function POST(request: Request) {
       }
     }
 
+    // Check prepaid-only condition if applicable
+    const isPrepaidOnly = Boolean(discount.prepaidOnly);
+    const grantsFreeShipping = Boolean(discount.freeShipping);
+    if (isPrepaidOnly && isCashOnDelivery(paymentMethod)) {
+      return NextResponse.json({
+        valid: false,
+        prepaidOnly: true,
+        message: `Coupon ${discount.name} is valid only on Prepaid (Online Payment) orders. Switch to Online Payment to get ${discount.value}% OFF${grantsFreeShipping ? " + Free Shipping" : ""}!`,
+      });
+    }
+
     const minAmount = Number(discount.startValue) || 0;
     const maxAmount = Number(discount.endValue) || 999999999;
 
@@ -50,7 +92,7 @@ export async function POST(request: Request) {
     if (numericCartTotal < minAmount) {
       return NextResponse.json({
         valid: false,
-        message: `Coupon ${cleanCode} requires a minimum cart value of ₹${minAmount.toLocaleString("en-IN")}. Add ₹${(minAmount - numericCartTotal).toLocaleString("en-IN")} more to apply.`,
+        message: `Coupon ${discount.name} requires a minimum order value of ₹${minAmount.toLocaleString("en-IN")}. Add ₹${(minAmount - numericCartTotal).toLocaleString("en-IN")} more to apply.`,
         minAmount,
         neededAmount: Math.max(0, minAmount - numericCartTotal),
       });
@@ -59,7 +101,7 @@ export async function POST(request: Request) {
     if (maxAmount > minAmount && numericCartTotal > maxAmount) {
       return NextResponse.json({
         valid: false,
-        message: `Coupon ${cleanCode} is valid for orders up to ₹${maxAmount.toLocaleString("en-IN")}.`,
+        message: `Coupon ${discount.name} is valid for orders up to ₹${maxAmount.toLocaleString("en-IN")}.`,
         maxAmount,
       });
     }
@@ -80,6 +122,11 @@ export async function POST(request: Request) {
     discountAmount = Math.min(discountAmount, numericCartTotal);
     const finalTotal = Math.max(0, numericCartTotal - discountAmount);
 
+    const shippingSuffix =
+      grantsFreeShipping && !isCashOnDelivery(paymentMethod)
+        ? " + FREE Shipping on Prepaid order!"
+        : ".";
+
     return NextResponse.json({
       valid: true,
       code: discount.name,
@@ -87,7 +134,9 @@ export async function POST(request: Request) {
       value: discount.value,
       discountAmount,
       finalTotal,
-      message: `Coupon ${discount.name} applied successfully! You saved ₹${discountAmount.toLocaleString("en-IN")}.`,
+      prepaidOnly: isPrepaidOnly,
+      freeShipping: grantsFreeShipping,
+      message: `Coupon ${discount.name} applied! You saved ₹${discountAmount.toLocaleString("en-IN")}${shippingSuffix}`,
     });
   } catch (error: any) {
     console.error("POST /api/discounts/validate error:", error);

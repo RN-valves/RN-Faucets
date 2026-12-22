@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Discount from "@/models/Discount";
+import { isCashOnDelivery } from "@/lib/shippingFee";
 
 export async function POST(request: Request) {
   try {
     await connectDB();
     const body = await request.json();
-    const { code, cartTotal } = body;
+    const { code, cartTotal, paymentMethod } = body;
 
     const subtotal = Number(cartTotal) || 0;
     if (subtotal <= 0) {
@@ -23,8 +24,14 @@ export async function POST(request: Request) {
     // 1. If coupon code is explicitly submitted by user
     if (code && typeof code === "string" && code.trim()) {
       const cleanCode = code.trim().toUpperCase();
-      const discount = await Discount.findOne({
-        $or: [{ code: cleanCode }, { name: cleanCode }],
+      const strippedCode = cleanCode.replace(/%+$/, "");
+      const candidates = Array.from(new Set([cleanCode, strippedCode].filter(Boolean)));
+      const discount: any = await Discount.findOne({
+        $or: [
+          { code: { $in: candidates } },
+          { name: { $in: candidates } },
+          { aliases: { $in: candidates } },
+        ],
         status: { $in: ["Active", "active"] as any },
       }).lean();
 
@@ -33,6 +40,27 @@ export async function POST(request: Request) {
           { valid: false, message: "Invalid or inactive discount code." },
           { status: 400 }
         );
+      }
+
+      if (discount.prepaidOnly && isCashOnDelivery(paymentMethod)) {
+        return NextResponse.json(
+          {
+            valid: false,
+            message: `Coupon ${discount.name} is valid only on Prepaid (Online Payment) orders.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      // Check start date if present
+      if (discount.startsAt) {
+        const startDt = new Date(discount.startsAt);
+        if (!isNaN(startDt.getTime()) && startDt > now) {
+          return NextResponse.json(
+            { valid: false, message: `Coupon ${discount.name} goes live on 23 Dec at 12:00 AM IST!` },
+            { status: 400 }
+          );
+        }
       }
 
       // Check expiration if present
@@ -96,6 +124,8 @@ export async function POST(request: Request) {
     // 2. Automatic Slab Discount Check (if no manual coupon was applied)
     const activeDiscounts = await Discount.find({
       status: { $in: ["Active", "active"] as any },
+      manualOnly: { $ne: true },
+      prepaidOnly: { $ne: true },
       startValue: { $lte: subtotal },
     }).lean();
 
