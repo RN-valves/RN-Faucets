@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { AlertCircle, RefreshCw, Home } from "lucide-react";
 import Link from "next/link";
-import { attemptChunkErrorAutoReload, isChunkLoadError } from "@/lib/chunkRecovery";
+import { attemptChunkErrorAutoReload, forceCacheBustedReload, isChunkLoadError } from "@/lib/chunkRecovery";
 
 export default function AdminError({
   error,
@@ -71,7 +71,7 @@ export default function AdminError({
         <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
           <button
             type="button"
-            onClick={() => (isChunkErr ? window.location.reload() : reset())}
+            onClick={() => (isChunkErr ? forceCacheBustedReload() : reset())}
             style={{
               padding: "10px 18px",
               background: "#0077B6",

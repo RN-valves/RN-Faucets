@@ -151,13 +151,21 @@ export async function middleware(request: NextRequest) {
 
     if (!isAuthorizedAdmin) {
       const loginUrl = new URL("/login-user", request.url);
-      loginUrl.searchParams.set("redirect", pathname);
+      loginUrl.searchParams.set("redirect", `${pathname}${search}`);
       return NextResponse.redirect(loginUrl);
     }
   }
 
   // ── 2. Response with Production Security Headers ────────────────────────────
   const response = NextResponse.next();
+
+  // Never cache admin HTML or RSC payloads across deployments (prevents stale ChunkLoadError)
+  if (pathname.startsWith("/admin")) {
+    response.headers.set("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
+    response.headers.set("Pragma", "no-cache");
+    response.headers.set("CDN-Cache-Control", "no-store");
+    response.headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+  }
 
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "SAMEORIGIN");

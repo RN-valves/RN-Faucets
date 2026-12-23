@@ -16,7 +16,22 @@ export function isChunkLoadError(error: unknown): boolean {
 }
 
 /**
- * Triggers at most one hard reload within a 15s window on ChunkLoadError
+ * Forces a cache-bypassing navigation to the current URL so stale browser/CDN
+ * HTML or RSC caches cannot serve deleted chunk references on reload.
+ */
+export function forceCacheBustedReload(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("_v", String(Date.now()));
+    window.location.replace(url.toString());
+  } catch {
+    window.location.reload();
+  }
+}
+
+/**
+ * Triggers at most one cache-busted reload within a 15s window on ChunkLoadError
  * so users on stale pre-deploy tabs recover automatically without reload loops.
  */
 export function attemptChunkErrorAutoReload(error: unknown): boolean {
@@ -30,7 +45,7 @@ export function attemptChunkErrorAutoReload(error: unknown): boolean {
       return false;
     }
     window.sessionStorage.setItem(RELOAD_STORAGE_KEY, String(now));
-    window.location.reload();
+    forceCacheBustedReload();
     return true;
   } catch {
     return false;
