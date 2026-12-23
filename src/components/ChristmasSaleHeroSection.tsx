@@ -40,7 +40,7 @@ function computeChristmasSaleTimer() {
 }
 
 /**
- * Second Hero Section — Full-bleed Crazy Christmas Sale Theater Banner (1024x546 original quality)
+ * Second Hero Section — Full-bleed Crazy Christmas Sale Theater Banner (1717x916 lossless original PNG)
  * + BellaVita-inspired snowy bottom festive strip with animated Santa Sleigh, live countdown starting 23 Dec,
  * clickable CHRISTMAS10 / CHRISTMAS20 coupon badges, and animated Christmas Tree.
  */
@@ -86,10 +86,10 @@ export default function ChristmasSaleHeroSection() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/festive/crazy-christmas-sale-banner.jpg?v=5"
+            src="/festive/crazy-christmas-sale-banner.png"
             alt="RN Valves & Faucets Crazy Christmas Sale - Shop Now"
-            width={1024}
-            height={546}
+            width={1717}
+            height={916}
             loading="eager"
             decoding="async"
             className="rn-xmas-banner-img"
@@ -230,7 +230,6 @@ export default function ChristmasSaleHeroSection() {
           height: 100%;
           object-fit: cover;
           object-position: center center;
-          image-rendering: -webkit-optimize-contrast;
         }
 
         /* ── Bottom Snowy Festive Bar ── */
@@ -399,7 +398,7 @@ export default function ChristmasSaleHeroSection() {
           }
           .rn-xmas-banner-img {
             height: auto;
-            aspect-ratio: 1024 / 546;
+            aspect-ratio: 1717 / 916;
           }
           .rn-xmas-bottom-bar {
             min-height: 54px;
