@@ -376,7 +376,7 @@ export default function HeaderFestiveGarland({ visible = true }: HeaderFestiveGa
         className={`rn-kx-gar${visible ? " rn-kx-gar--visible" : ""}`}
         aria-hidden="true"
       />
-      <style jsx global>{`
+      <style>{`
         .rn-kx-gar {
           position: absolute;
           left: 0;

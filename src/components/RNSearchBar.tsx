@@ -459,6 +459,7 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
             background: inputBg,
             color: textColor,
             paddingLeft: "16px",
+            paddingRight: !query ? "108px" : "40px",
             fontSize: "13.5px",
             fontWeight: 400,
             outline: "none",
@@ -482,6 +483,19 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
             loading="lazy"
             decoding="async"
             className="rn-search-santa-gif"
+            style={{
+              position: "absolute",
+              right: "36px",
+              top: "50%",
+              transform: "translateY(-50%)",
+              height: "24px",
+              width: "auto",
+              aspectRatio: "228 / 84",
+              objectFit: "contain",
+              pointerEvents: "none",
+              userSelect: "none",
+              zIndex: 2,
+            }}
           />
         )}
 
@@ -576,7 +590,7 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
         </div>
       )}
 
-      <style jsx>{`
+      <style>{`
         .rn-search-input-with-santa {
           padding-right: 108px;
         }
@@ -598,10 +612,10 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
         }
         @media (max-width: 1120px) {
           .rn-search-santa-gif {
-            display: none;
+            display: none !important;
           }
           .rn-search-input-with-santa {
-            padding-right: 40px;
+            padding-right: 40px !important;
           }
         }
         @keyframes fadeInDropdown {
