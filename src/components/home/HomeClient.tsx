@@ -86,14 +86,9 @@ function ProgressRing({
         }
       };
 
-      const handleEnded = () => {
-        if (active) onComplete();
-      };
-
       const attachToVideo = (vid: HTMLVideoElement) => {
         attachedVid = vid;
         vid.addEventListener("timeupdate", updateProgress, { passive: true });
-        vid.addEventListener("ended", handleEnded);
         vid.addEventListener("loadedmetadata", updateProgress);
         updateProgress();
 
@@ -147,7 +142,6 @@ function ProgressRing({
         if (pollInterval) clearInterval(pollInterval);
         if (attachedVid) {
           attachedVid.removeEventListener("timeupdate", updateProgress);
-          attachedVid.removeEventListener("ended", handleEnded);
           attachedVid.removeEventListener("loadedmetadata", updateProgress);
         }
       };
@@ -269,11 +263,14 @@ export default function HomeClient({
 }: HomeClientProps) {
   const [homeSetting, setHomeSetting] = useState<any>(initialHomeSetting || null);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [visible, setVisible] = useState(true);
+  const [prevIdx, setPrevIdx] = useState<number | null>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
 
+  const activeIdxRef = useRef(0);
+  activeIdxRef.current = activeIdx;
   const videoRef = useRef<HTMLVideoElement>(null);
   const advancingRef = useRef(false);
+  const lastErrorAdvanceRef = useRef(0);
   const heroSectionRef = useRef<HTMLElement>(null);
   const snapSec2Ref = useRef<HTMLDivElement>(null);
   const snapSec3Ref = useRef<HTMLDivElement>(null);
@@ -350,32 +347,51 @@ export default function HomeClient({
     };
   }, []);
 
-  /* ── Crossfade to next item ── */
+  /* ── Seamless zero-black crossfade to next item (never fades hero to black on MacBook) ── */
   const advance = useCallback(() => {
-    if (advancingRef.current || heroSequence.length === 0) return;
+    if (advancingRef.current || heroSequence.length <= 1) return;
     advancingRef.current = true;
-    setVisible(false);
+
+    const curr = activeIdxRef.current;
+    const next = (curr + 1) % heroSequence.length;
+    setPrevIdx(curr);
+    setActiveIdx(next);
 
     if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     transitionTimerRef.current = setTimeout(() => {
-      setActiveIdx((prev) => (prev + 1) % heroSequence.length);
-      setVisible(true);
+      setPrevIdx(null);
       advancingRef.current = false;
-    }, 450);
+    }, 650);
   }, [heroSequence.length]);
 
-  /* ── Jump directly to target item on click ── */
+  /* ── Jump directly to target item on click (seamless crossfade) ── */
   const jumpTo = useCallback((targetIdx: number) => {
+    const curr = activeIdxRef.current;
+    if (targetIdx === curr) return;
     if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
     advancingRef.current = true;
-    setVisible(false);
+    setPrevIdx(curr);
+    setActiveIdx(targetIdx);
 
     transitionTimerRef.current = setTimeout(() => {
-      setActiveIdx(targetIdx);
-      setVisible(true);
+      setPrevIdx(null);
       advancingRef.current = false;
-    }, 280);
+    }, 650);
   }, []);
+
+  /* ── Guard video error so transient Safari range aborts NEVER trigger a rapid blink loop ── */
+  const handleVideoError = useCallback(
+    (e: React.SyntheticEvent<HTMLVideoElement>) => {
+      const err = e.currentTarget.error;
+      // Ignore harmless aborted range requests (MEDIA_ERR_ABORTED = 1)
+      if (!err || err.code === 1) return;
+      const now = Date.now();
+      if (now - lastErrorAdvanceRef.current < 4000) return;
+      lastErrorAdvanceRef.current = now;
+      advance();
+    },
+    [advance]
+  );
 
   const getOptimizedVideoSrc = (src?: string) => {
     if (!src) return "";
@@ -494,6 +510,19 @@ export default function HomeClient({
             min-height: 100vh;
             overflow: hidden;
             background: #020914;
+            isolation: isolate;
+            contain: layout paint;
+          }
+          @keyframes rnHeroCrossfadeIn {
+            from {
+              opacity: 0;
+            }
+            to {
+              opacity: 1;
+            }
+          }
+          .rn-hero-slide-crossfade {
+            animation: rnHeroCrossfadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
           }
           @media (min-width: 1025px) {
             .rn-desktop-snap-4 {
@@ -516,6 +545,10 @@ export default function HomeClient({
             text-align: center;
             gap: 0;
             pointer-events: none;
+            transform: translate3d(0, 0, 0);
+            -webkit-transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
           }
           @media (max-width: 1024px) and (min-width: 769px) {
             .rn-hero-section {
@@ -558,23 +591,70 @@ export default function HomeClient({
           />
         )}
 
-        {/* ── Background layers directly from database (Virtualized for zero GPU lag) ── */}
-        {heroSequence.map((item, i) => {
-          if (activeIdx !== i) return null;
-          const isVid = isVideoSlide(item);
-          const posterUrl = getPosterSrc(item, i);
-
+        {/* ── Previous slide backdrop during crossfade so hero NEVER flashes black ── */}
+        {prevIdx !== null && prevIdx !== activeIdx && heroSequence[prevIdx] && (() => {
+          const prevItem = heroSequence[prevIdx];
+          const prevPoster = getPosterSrc(prevItem, prevIdx);
+          if (!prevPoster) return null;
           return (
             <div
-              key={item.id || i}
+              key={`prev-${prevItem.id || prevIdx}`}
+              aria-hidden="true"
               style={{
                 position: "absolute",
                 inset: 0,
                 width: "100%",
                 height: "100%",
-                opacity: visible ? 1 : 0,
-                transition: "opacity 0.4s ease",
+                zIndex: 0,
+                pointerEvents: "none",
+                transform: "translate3d(0, 0, 0)",
+                WebkitTransform: "translate3d(0, 0, 0)",
+                backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={prevPoster}
+                alt=""
+                width={1920}
+                height={1080}
+                decoding="async"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center center",
+                  pointerEvents: "none",
+                }}
+              />
+            </div>
+          );
+        })()}
+
+        {/* ── Active background layer directly from database (GPU-isolated for flicker-free MacBook playback) ── */}
+        {heroSequence.map((item, i) => {
+          if (activeIdx !== i) return null;
+          const isVid = isVideoSlide(item);
+          const posterUrl = getPosterSrc(item, i);
+          const isCrossfading = prevIdx !== null && prevIdx !== activeIdx;
+
+          return (
+            <div
+              key={item.id || i}
+              className={isCrossfading ? "rn-hero-slide-crossfade" : undefined}
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
                 zIndex: 1,
+                transform: "translate3d(0, 0, 0)",
+                WebkitTransform: "translate3d(0, 0, 0)",
+                backfaceVisibility: "hidden",
+                WebkitBackfaceVisibility: "hidden",
               }}
             >
               {/* Immediate Poster/Image backdrop so user NEVER sees black/blank screen while video is buffering */}
@@ -597,33 +677,34 @@ export default function HomeClient({
                     objectPosition: "center center",
                     zIndex: 1,
                     pointerEvents: "none",
+                    transform: "translate3d(0, 0, 0)",
+                    WebkitTransform: "translate3d(0, 0, 0)",
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
                   }}
                 />
               )}
 
-              {/* Video layer on top — stays transparent until actually playing so poster NEVER gets covered by a black box */}
+              {/* Video layer on top — stable ref + isolated GPU layer prevents macOS Metal/Safari video plane blink */}
               {isVid && hasMounted && !isBot && (
                 <video
-                  ref={(el) => {
-                    (videoRef as any).current = el;
-                    if (el) {
-                      el.muted = true;
-                      el.defaultMuted = true;
-                    }
-                  }}
+                  ref={videoRef}
                   src={getOptimizedVideoSrc(item.src)}
                   autoPlay
                   muted
+                  loop={heroSequence.length === 1}
                   playsInline
                   preload="auto"
                   disablePictureInPicture
                   disableRemotePlayback
                   onPlaying={() => setVideoPlaying(true)}
-                  onLoadedData={(e) => {
-                    if (!e.currentTarget.paused) setVideoPlaying(true);
+                  onTimeUpdate={(e) => {
+                    if (!videoPlaying && e.currentTarget.currentTime > 0) {
+                      setVideoPlaying(true);
+                    }
                   }}
-                  onEnded={advance}
-                  onError={advance}
+                  onEnded={heroSequence.length > 1 ? advance : undefined}
+                  onError={handleVideoError}
                   style={{
                     position: "absolute",
                     inset: 0,
@@ -636,6 +717,10 @@ export default function HomeClient({
                     transition: "opacity 0.35s ease",
                     background: "transparent",
                     pointerEvents: "none",
+                    transform: "translate3d(0, 0, 0)",
+                    WebkitTransform: "translate3d(0, 0, 0)",
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
                   }}
                 />
               )}
@@ -652,6 +737,10 @@ export default function HomeClient({
               "linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 50%, transparent 100%)",
             zIndex: 2,
             pointerEvents: "none",
+            transform: "translate3d(0, 0, 0)",
+            WebkitTransform: "translate3d(0, 0, 0)",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
           }}
         />
 
@@ -740,7 +829,10 @@ export default function HomeClient({
             position: "absolute",
             bottom: "clamp(12px, 2.5vh, 28px)",
             left: "50%",
-            transform: "translateX(-50%)",
+            transform: "translate3d(-50%, 0, 0)",
+            WebkitTransform: "translate3d(-50%, 0, 0)",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
             zIndex: 10,
             color: "rgba(255, 255, 255, 0.8)",
             background: "transparent",

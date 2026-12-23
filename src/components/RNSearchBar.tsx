@@ -418,8 +418,10 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
     );
   };
 
-  const inputBorder = isDarkBg ? "rgba(255, 255, 255, 0.25)" : "#cbd5e1";
-  const inputBg = isDarkBg ? "rgba(255, 255, 255, 0.08)" : "#FFFFFF";
+  const inputBorder = isDarkBg ? "rgba(255, 255, 255, 0.28)" : "#cbd5e1";
+  // Translucent dark tint without backdrop-filter over hero <video> prevents macOS Metal
+  // compositor flicker caused by the animated Santa GIF forcing 12fps backdrop re-sampling.
+  const inputBg = isDarkBg ? "rgba(8, 15, 28, 0.42)" : "#FFFFFF";
   const textColor = isDarkBg ? "#FFFFFF" : "#1e293b";
   const iconColor = isDarkBg ? "rgba(255, 255, 255, 0.8)" : "#64748b";
 
@@ -461,8 +463,9 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
             fontWeight: 400,
             outline: "none",
             boxSizing: "border-box",
-            transition: "all 0.25s ease",
-            backdropFilter: isDarkBg ? "blur(8px)" : "none",
+            transition: "background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease",
+            backdropFilter: "none",
+            WebkitBackdropFilter: "none",
             boxShadow: isOpen ? "0 4px 16px rgba(0,0,0,0.08)" : "none",
           }}
         />

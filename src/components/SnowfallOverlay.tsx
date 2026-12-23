@@ -364,7 +364,12 @@ export default function SnowfallOverlay() {
       rafId = window.requestAnimationFrame(render);
       if (paused) return;
 
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      // Cap canvas repaints to ~60fps so 120Hz MacBook ProMotion displays never thrash
+      // the hardware-decoded hero <video> Metal compositor plane underneath.
+      const elapsedMs = now - lastTime;
+      if (elapsedMs < 15.5) return;
+
+      const dt = Math.min(elapsedMs / 1000, 0.05);
       lastTime = now;
       elapsedTotal += dt;
 
@@ -446,6 +451,11 @@ export default function SnowfallOverlay() {
         pointerEvents: "none",
         zIndex: 45,
         contain: "strict",
+        transform: "translate3d(0, 0, 0)",
+        WebkitTransform: "translate3d(0, 0, 0)",
+        backfaceVisibility: "hidden",
+        WebkitBackfaceVisibility: "hidden",
+        willChange: "transform",
       }}
     />
   );

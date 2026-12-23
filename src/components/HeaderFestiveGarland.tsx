@@ -417,6 +417,9 @@ export default function HeaderFestiveGarland({ visible = true }: HeaderFestiveGa
           animation: rn-kx-tw 3.2s ease-in-out infinite;
           pointer-events: none;
         }
+        .rn-kx-gar:not(.rn-kx-gar--visible) i.rn-kx-light {
+          animation-play-state: paused;
+        }
         @keyframes rn-kx-tw {
           0%,
           100% {
