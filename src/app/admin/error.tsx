@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { AlertCircle, RefreshCw, Home } from "lucide-react";
 import Link from "next/link";
+import { attemptChunkErrorAutoReload, isChunkLoadError } from "@/lib/chunkRecovery";
 
 export default function AdminError({
   error,
@@ -11,8 +12,11 @@ export default function AdminError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const isChunkErr = isChunkLoadError(error);
+
   useEffect(() => {
     console.error("Admin Section Error:", error);
+    attemptChunkErrorAutoReload(error);
   }, [error]);
 
   return (
@@ -59,13 +63,15 @@ export default function AdminError({
         </h2>
 
         <p style={{ fontSize: "13.5px", color: "#6B7280", margin: "0 0 20px", lineHeight: "1.5" }}>
-          {error?.message || "An unexpected error occurred while loading this admin panel view."}
+          {isChunkErr
+            ? "A new update was just deployed. Click Refresh Page to load the latest admin view."
+            : error?.message || "An unexpected error occurred while loading this admin panel view."}
         </p>
 
         <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
           <button
             type="button"
-            onClick={() => reset()}
+            onClick={() => (isChunkErr ? window.location.reload() : reset())}
             style={{
               padding: "10px 18px",
               background: "#0077B6",
@@ -80,7 +86,7 @@ export default function AdminError({
               gap: "6px",
             }}
           >
-            <RefreshCw size={14} /> Try Again
+            <RefreshCw size={14} /> {isChunkErr ? "Refresh Page" : "Try Again"}
           </button>
 
           <Link

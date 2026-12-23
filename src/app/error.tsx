@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { AlertCircle, RefreshCw, Home } from "lucide-react";
 import Link from "next/link";
+import { attemptChunkErrorAutoReload, isChunkLoadError } from "@/lib/chunkRecovery";
 
 export default function RootError({
   error,
@@ -11,8 +12,11 @@ export default function RootError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const isChunkErr = isChunkLoadError(error);
+
   useEffect(() => {
     console.error("Root Application Error:", error);
+    attemptChunkErrorAutoReload(error);
   }, [error]);
 
   return (
@@ -60,13 +64,15 @@ export default function RootError({
         </h2>
 
         <p style={{ fontSize: "14px", color: "#6B7280", margin: "0 0 24px", lineHeight: "1.5" }}>
-          {error?.message || "An unexpected error occurred while loading this page."}
+          {isChunkErr
+            ? "A newer version of the site is live. Refreshing to load the latest files."
+            : error?.message || "An unexpected error occurred while loading this page."}
         </p>
 
         <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
           <button
             type="button"
-            onClick={() => reset()}
+            onClick={() => (isChunkErr ? window.location.reload() : reset())}
             style={{
               padding: "10px 20px",
               background: "#0077B6",
@@ -81,7 +87,7 @@ export default function RootError({
               gap: "6px",
             }}
           >
-            <RefreshCw size={14} /> Try Again
+            <RefreshCw size={14} /> {isChunkErr ? "Refresh Page" : "Try Again"}
           </button>
 
           <Link
