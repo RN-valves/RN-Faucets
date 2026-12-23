@@ -53,7 +53,7 @@ export default function ChristmasSaleHeroSection() {
     m: "00",
     s: "00",
   });
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   useEffect(() => {
     setTimeLeft(computeChristmasSaleTimer());
@@ -63,12 +63,12 @@ export default function ChristmasSaleHeroSection() {
     return () => clearInterval(id);
   }, []);
 
-  const handleCopyCode = () => {
+  const handleCopyCode = (code: string) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText("CHRISTMAS10").catch(() => {});
+      navigator.clipboard.writeText(code).catch(() => {});
     }
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
+    setCopiedCode(code);
+    setTimeout(() => setCopiedCode(null), 2000);
   };
 
   return (
@@ -152,11 +152,27 @@ export default function ChristmasSaleHeroSection() {
           </div>
           <button
             type="button"
-            onClick={handleCopyCode}
+            onClick={() => handleCopyCode("CHRISTMAS10")}
             className="rn-xmas-coupon-pill"
             title="Click to copy coupon code CHRISTMAS10 — Extra 10% OFF + Free Shipping on Prepaid orders ₹999+"
           >
-            <span>{copiedCode ? "✓ Copied CHRISTMAS10!" : "Use CHRISTMAS10 • Extra 10% OFF + Free Prepaid Shipping ₹999+"}</span>
+            <span>
+              {copiedCode === "CHRISTMAS10"
+                ? "✓ Copied CHRISTMAS10!"
+                : "CHRISTMAS10 • 10% OFF (₹999+)"}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleCopyCode("CHRISTMAS20")}
+            className="rn-xmas-coupon-pill rn-xmas-coupon-pill--vip"
+            title="Click to copy coupon code CHRISTMAS20 — 20% OFF + Free Shipping on Prepaid orders ₹10,000+"
+          >
+            <span>
+              {copiedCode === "CHRISTMAS20"
+                ? "✓ Copied CHRISTMAS20!"
+                : "CHRISTMAS20 • 20% OFF (₹10,000+)"}
+            </span>
           </button>
         </div>
 
@@ -357,6 +373,17 @@ export default function ChristmasSaleHeroSection() {
         .rn-xmas-coupon-pill:hover {
           background: #991B1B;
           transform: translateY(-1px);
+        }
+
+        .rn-xmas-coupon-pill--vip {
+          background: #111827;
+          border-color: rgba(251, 191, 36, 0.85);
+          color: #FEF08A;
+          box-shadow: 0 2px 8px rgba(17, 24, 39, 0.28);
+        }
+
+        .rn-xmas-coupon-pill--vip:hover {
+          background: #000000;
         }
 
         @media (max-width: 1024px) {
