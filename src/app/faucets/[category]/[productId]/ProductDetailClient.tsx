@@ -686,10 +686,17 @@ export default function ProductDetailClient({
     }
 
     // 4. Base name match (e.g. "Edge Single Lever Basin Mixer - Chrome" vs "Edge Single Lever Basin Mixer - Matte Black")
-    const currentBaseName = (currentProd.name || "").split("-")[0].trim().toLowerCase();
-    const itemBaseName = (item.name || "").split("-")[0].trim().toLowerCase();
-    if (currentBaseName && itemBaseName && currentBaseName.length > 3 && currentBaseName === itemBaseName) {
-      return true;
+    // Skip fallback when both items already belong to distinct explicit color groups.
+    const hasExplicitDiffColorGroup =
+      Boolean(item.colorGroupId) &&
+      Boolean(currentProd.colorGroupId) &&
+      item.colorGroupId !== currentProd.colorGroupId;
+    if (!hasExplicitDiffColorGroup) {
+      const currentBaseName = (currentProd.name || "").split("-")[0].trim().toLowerCase();
+      const itemBaseName = (item.name || "").split("-")[0].trim().toLowerCase();
+      if (currentBaseName && itemBaseName && currentBaseName.length > 3 && currentBaseName === itemBaseName) {
+        return true;
+      }
     }
 
     return false;

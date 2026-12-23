@@ -86,10 +86,10 @@ export default function ChristmasSaleHeroSection() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/festive/crazy-christmas-sale-banner.png"
-            alt="RN Valves & Faucets Crazy Christmas Sale - Shop Now"
-            width={1717}
-            height={916}
+            src="/festive/christmas-sale-banner-v2.webp"
+            alt="RN Valves & Faucets Christmas Sale — 10% OFF ₹999+ (CHRISTMAS10), 20% OFF ₹10,000+ (CHRISTMAS20)"
+            width={2048}
+            height={830}
             loading="eager"
             decoding="async"
             className="rn-xmas-banner-img"
@@ -194,19 +194,19 @@ export default function ChristmasSaleHeroSection() {
         .rn-xmas-hero-section {
           position: relative;
           width: 100%;
-          height: 100vh;
-          min-height: 600px;
+          height: auto;
+          min-height: 0;
           display: flex;
           flex-direction: column;
           justify-content: flex-end;
-          background: #140203;
+          background: #072210;
           overflow: hidden;
           box-sizing: border-box;
           font-family: 'Manrope', system-ui, sans-serif;
         }
 
         .rn-xmas-banner-stage {
-          flex: 1;
+          flex: none;
           width: 100%;
           min-height: 0;
           padding-top: 56px;
@@ -218,7 +218,7 @@ export default function ChristmasSaleHeroSection() {
         .rn-xmas-banner-link {
           display: block;
           width: 100%;
-          height: 100%;
+          height: auto;
           position: relative;
           text-decoration: none;
           overflow: hidden;
@@ -227,7 +227,8 @@ export default function ChristmasSaleHeroSection() {
         .rn-xmas-banner-img {
           display: block;
           width: 100%;
-          height: 100%;
+          height: auto;
+          aspect-ratio: 2048 / 830;
           object-fit: cover;
           object-position: center center;
         }
@@ -433,7 +434,7 @@ export default function ChristmasSaleHeroSection() {
           }
           .rn-xmas-banner-img {
             height: auto;
-            aspect-ratio: 1717 / 916;
+            aspect-ratio: 2048 / 830;
           }
           .rn-xmas-bottom-bar {
             min-height: 54px;
