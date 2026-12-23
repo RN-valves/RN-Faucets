@@ -7,6 +7,7 @@ import NetworkSection from "@/components/network/NetworkSection";
 import AwardsSection from "@/components/awards/AwardsSection";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { getAdminAboutSetting } from "@/utils/adminStore";
 
 const ACCENT = "#00AEEF";
@@ -27,6 +28,41 @@ const MANUFACTURING_FEATURES = [
   "In-house precision tooling, valve core engineering, and automated leak-proof pressure testing.",
   "100% virgin engineering polymers and lead-free brass alloys meeting rigorous national quality standards.",
   "Energy-efficient, sustainable operations with dedicated zero-defect quality control protocols.",
+] as const;
+
+const ABOUT_SWITCHER_LINKS = [
+  { label: "About Us", href: "/about-us", active: true },
+  { label: "R&D", href: "/r-and-d", active: false },
+  { label: "Quality Assurance", href: "/quality", active: false },
+] as const;
+
+const QUALITY_METRICS = [
+  {
+    value: "ISO 9001:2015",
+    label: "Certified Quality System",
+    detail: "End-to-end traceable QC across tooling, moulding & assembly.",
+  },
+  {
+    value: "100%",
+    label: "Piece-by-Piece Pressure Test",
+    detail: "Every faucet verified at 10–16 Bar proof & 0.5 Bar low-head shutoff.",
+  },
+  {
+    value: "5,00,000+",
+    label: "Endurance Cycle Life",
+    detail: "Ceramic disc & spindle life validation under hot/cold cycles.",
+  },
+  {
+    value: "200+ Hrs",
+    label: "Salt-Spray Finish Shield",
+    detail: "Corrosion chamber testing on chrome, matte & dual-tone finishes.",
+  },
+] as const;
+
+const QUALITY_PILLARS = [
+  "100% virgin engineering-grade PTMT granules & spectrometer-verified low-lead brass alloys — zero regrind fillers.",
+  "±0.02mm cartridge seat tolerance and 100% GO / NO-GO BSP thread gauging on every inlet and outlet port.",
+  "Automated hydraulic & pneumatic zero-drip inspection before white-glove cosmetic audit and transit-safe packaging.",
 ] as const;
 
 function MissionTargetIcon() {
@@ -269,7 +305,7 @@ export default function AboutUsPage() {
                       position: "absolute",
                       right: 0,
                       top: "calc(100% + 8px)",
-                      width: "210px",
+                      width: "220px",
                       background: "#FFFFFF",
                       borderRadius: "14px",
                       padding: "6px",
@@ -278,42 +314,33 @@ export default function AboutUsPage() {
                       zIndex: 50,
                     }}
                   >
-                    <a
-                      href="/about-us"
-                      onClick={() => setAboutPageDropdownOpen(false)}
-                      style={{
-                        display: "block",
-                        padding: "10px 14px",
-                        borderRadius: "10px",
-                        textDecoration: "none",
-                        background: "rgba(0, 174, 239, 0.08)",
-                        fontSize: "14px",
-                        fontWeight: 700,
-                        color: "#0077B6",
-                      }}
-                    >
-                      About Us
-                    </a>
-
-                    <a
-                      href="/r-and-d"
-                      onClick={() => setAboutPageDropdownOpen(false)}
-                      style={{
-                        display: "block",
-                        padding: "10px 14px",
-                        borderRadius: "10px",
-                        textDecoration: "none",
-                        marginTop: "2px",
-                        fontSize: "14px",
-                        fontWeight: 700,
-                        color: "#0F172A",
-                        transition: "background 0.15s ease",
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "#F1F5F9")}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                    >
-                      R&amp;D
-                    </a>
+                    {ABOUT_SWITCHER_LINKS.map((item, idx) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setAboutPageDropdownOpen(false)}
+                        style={{
+                          display: "block",
+                          padding: "10px 14px",
+                          borderRadius: "10px",
+                          textDecoration: "none",
+                          marginTop: idx > 0 ? "2px" : 0,
+                          background: item.active ? "rgba(0, 174, 239, 0.08)" : "transparent",
+                          fontSize: "14px",
+                          fontWeight: 700,
+                          color: item.active ? "#0077B6" : "#0F172A",
+                          transition: "background 0.15s ease",
+                        }}
+                        onMouseEnter={(e) => {
+                          if (!item.active) e.currentTarget.style.background = "#F1F5F9";
+                        }}
+                        onMouseLeave={(e) => {
+                          if (!item.active) e.currentTarget.style.background = "transparent";
+                        }}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
                   </div>
                 )}
               </div>
@@ -666,6 +693,271 @@ export default function AboutUsPage() {
           </div>
         </section>
       )}
+
+      {/* Section 4: Quality Assurance */}
+      <section
+        id="quality-assurance"
+        data-header-theme="light"
+        style={{
+          background: "#F8FAFC",
+          borderTop: "1px solid #E2E8F0",
+          borderBottom: "1px solid #E2E8F0",
+          padding: "clamp(52px, 7vh, 88px) clamp(24px, 5vw, 80px)",
+          boxSizing: "border-box",
+          fontFamily: "'Manrope', system-ui, sans-serif",
+        }}
+      >
+        <style>{`
+          .rn-qa-split {
+            display: grid;
+            grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+            gap: clamp(28px, 4vw, 52px);
+            align-items: center;
+          }
+          .rn-qa-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+          }
+          @media (max-width: 960px) {
+            .rn-qa-metrics {
+              grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+          }
+          @media (max-width: 860px) {
+            .rn-qa-split {
+              grid-template-columns: 1fr;
+            }
+          }
+          @media (max-width: 560px) {
+            .rn-qa-metrics {
+              grid-template-columns: 1fr;
+            }
+          }
+        `}</style>
+        <div
+          style={{
+            maxWidth: "1180px",
+            width: "100%",
+            margin: "0 auto",
+            display: "flex",
+            flexDirection: "column",
+            gap: "clamp(32px, 5vh, 48px)",
+          }}
+        >
+          {/* Top Grid: Intro + QC Lab Image */}
+          <div className="rn-qa-split">
+            <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  alignSelf: "flex-start",
+                  gap: "8px",
+                  padding: "6px 14px",
+                  borderRadius: "999px",
+                  background: "rgba(0, 174, 239, 0.1)",
+                  border: "1px solid rgba(0, 174, 239, 0.28)",
+                  color: "#0077B6",
+                  fontSize: "11.5px",
+                  fontWeight: 800,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                }}
+              >
+                Quality Assurance • ISO 9001:2015
+              </span>
+
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: "clamp(26px, 3vw, 38px)",
+                  fontWeight: 800,
+                  lineHeight: 1.18,
+                  letterSpacing: "-0.03em",
+                  color: "#111111",
+                }}
+              >
+                Zero-Defect Engineering.{" "}
+                <span style={{ color: ACCENT }}>Tested Piece by Piece.</span>
+              </h2>
+
+              <p
+                style={{
+                  margin: 0,
+                  color: "#6B6B6B",
+                  fontSize: "clamp(14px, 1.1vw, 16px)",
+                  lineHeight: 1.75,
+                }}
+              >
+                Every RN PTMT faucet, chrome-plated brass mixer, overhead shower, and forged valve
+                passes through a strict multi-stage Quality Assurance gate at our Sahibabad facility
+                before dispatch — combining virgin material purity, precision gauging, and 100%
+                individual hydraulic leak testing.
+              </p>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "4px" }}>
+                {QUALITY_PILLARS.map((pillar, idx) => (
+                  <div
+                    key={idx}
+                    style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}
+                  >
+                    <CheckIcon />
+                    <p
+                      style={{
+                        margin: 0,
+                        color: "#334155",
+                        fontSize: "13.5px",
+                        fontWeight: 500,
+                        lineHeight: 1.55,
+                      }}
+                    >
+                      {pillar}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "8px" }}>
+                <Link
+                  href="/quality"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "12px 22px",
+                    borderRadius: "999px",
+                    background: "#0F172A",
+                    color: "#FFFFFF",
+                    fontSize: "13.5px",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                  }}
+                >
+                  <span>Explore 6-Stage Quality Process</span>
+                  <span aria-hidden>→</span>
+                </Link>
+                <Link
+                  href="/certificates"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "12px 22px",
+                    borderRadius: "999px",
+                    background: "#FFFFFF",
+                    color: "#0F172A",
+                    border: "1px solid #CBD5E1",
+                    fontSize: "13.5px",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                  }}
+                >
+                  <span>View ISO Certifications</span>
+                </Link>
+              </div>
+            </div>
+
+            <div>
+              <div
+                style={{
+                  position: "relative",
+                  borderRadius: "16px",
+                  overflow: "hidden",
+                  background: "#0A1D2D",
+                  boxShadow: "0 18px 44px rgba(7, 19, 29, 0.14)",
+                  aspectRatio: "4 / 3",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/r-and-d/quality-assurance-ptmt-lab.webp?v=3"
+                  alt="RN Valves & Faucets multi-station hydraulic pressure & leak testing lab"
+                  loading="lazy"
+                  decoding="async"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    display: "block",
+                  }}
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    left: "14px",
+                    right: "14px",
+                    bottom: "14px",
+                    padding: "10px 14px",
+                    borderRadius: "10px",
+                    background: "rgba(15, 23, 42, 0.82)",
+                    backdropFilter: "blur(6px)",
+                    color: "#FFFFFF",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                  }}
+                >
+                  <span>RN Quality Control Lab • Sahibabad</span>
+                  <span style={{ color: "#38BDF8", fontWeight: 800 }}>100% Tested</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom 4-Card Quality Benchmark Strip */}
+          <div className="rn-qa-metrics">
+            {QUALITY_METRICS.map((metric) => (
+              <div
+                key={metric.label}
+                style={{
+                  background: "#FFFFFF",
+                  border: "1px solid #E2E8F0",
+                  borderRadius: "14px",
+                  padding: "20px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
+                  boxShadow: "0 4px 16px rgba(15, 23, 42, 0.04)",
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: "24px",
+                    fontWeight: 800,
+                    letterSpacing: "-0.03em",
+                    color: ACCENT,
+                    lineHeight: 1.15,
+                  }}
+                >
+                  {metric.value}
+                </span>
+                <span
+                  style={{
+                    fontSize: "13.5px",
+                    fontWeight: 700,
+                    color: "#111111",
+                  }}
+                >
+                  {metric.label}
+                </span>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "12.5px",
+                    lineHeight: 1.55,
+                    color: "#64748B",
+                  }}
+                >
+                  {metric.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <HistoryTimelineSection data={aboutSetting?.timelineSection} />
 

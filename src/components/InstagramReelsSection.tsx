@@ -218,16 +218,25 @@ function ReelCard({
         playActiveVideo();
       };
 
-      if (el.readyState >= 2) {
-        startOnce();
-      } else {
-        el.addEventListener("loadeddata", startOnce, { once: true });
-        el.addEventListener("canplay", startOnce, { once: true });
+      // Trigger play() immediately on macOS Safari so preload never deadlocks waiting for loadeddata
+      startOnce();
+      if (el.readyState < 2) {
+        const retryPlay = () => {
+          if (videoRef.current && shouldPlay && videoRef.current.paused) {
+            playActiveVideo();
+          }
+        };
+        el.addEventListener("loadeddata", retryPlay, { once: true });
+        el.addEventListener("canplay", retryPlay, { once: true });
+        return () => {
+          el.removeEventListener("loadeddata", retryPlay);
+          el.removeEventListener("canplay", retryPlay);
+          clearFallback();
+          stopProgress();
+        };
       }
 
       return () => {
-        el.removeEventListener("loadeddata", startOnce);
-        el.removeEventListener("canplay", startOnce);
         clearFallback();
         stopProgress();
       };
@@ -291,6 +300,8 @@ function ReelCard({
           : "0 6px 20px rgba(0,0,0,0.3)",
         opacity: isZoomed ? 1 : 0.88,
         zIndex: isZoomed ? 10 : 1,
+        isolation: "isolate",
+        WebkitMaskImage: "-webkit-radial-gradient(white, black)",
       }}
     >
       {shouldPlay ? (
@@ -300,7 +311,9 @@ function ReelCard({
           autoPlay
           muted
           playsInline
-          preload="metadata"
+          preload="auto"
+          disablePictureInPicture
+          disableRemotePlayback
           poster={poster || undefined}
           loop={false}
           onEnded={handleCompleteAndNext}
@@ -311,6 +324,10 @@ function ReelCard({
             objectFit: "cover",
             display: "block",
             pointerEvents: "none",
+            transform: "translate3d(0, 0, 0)",
+            WebkitTransform: "translate3d(0, 0, 0)",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
           }}
         />
       ) : poster ? (
@@ -370,9 +387,8 @@ function ReelCard({
           width: "48px",
           height: "48px",
           borderRadius: "50%",
-          background: "rgba(0,0,0,0.45)",
-          border: "1.5px solid rgba(255,255,255,0.55)",
-          backdropFilter: "blur(8px)",
+          background: "rgba(0,0,0,0.58)",
+          border: "1.5px solid rgba(255,255,255,0.65)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

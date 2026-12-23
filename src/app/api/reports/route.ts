@@ -56,7 +56,7 @@ export async function GET(request: Request) {
     const isExport = searchParams.get("export") === "true";
     const q = (searchParams.get("q") || "").trim();
     const pageNum = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
-    const limitNum = isExport ? 10000 : Math.min(200, Math.max(10, parseInt(searchParams.get("limit") || "50", 10)));
+    const limitNum = isExport ? 50000 : Math.min(200, Math.max(10, parseInt(searchParams.get("limit") || "50", 10)));
     const skip = (pageNum - 1) * limitNum;
 
     // Fast global metrics
@@ -240,12 +240,39 @@ export async function GET(request: Request) {
           const catNames = catDocs.map((c: any) => c.name).filter(Boolean);
           const catIds = catDocs.map((c: any) => c.id).filter(Boolean);
           const catSlugs = catDocs.map((c: any) => c.slug).filter(Boolean);
-          productAnd.push({
-            $or: [
-              { category: { $in: [...catNames, ...catIds, ...catSlugs] } },
-              { categoryId: { $in: catIds } },
-            ],
-          });
+
+          // Also include linked subcategories & legacy categoryName aliases (e.g. "Jet Spray,Health Faucets & Hygiene")
+          const linkedSubs =
+            catIds.length > 0
+              ? await db
+                  .collection("subcategories")
+                  .find(
+                    { categoryId: { $in: catIds } },
+                    { projection: { id: 1, name: 1, categoryName: 1 } }
+                  )
+                  .toArray()
+              : [];
+          const linkedSubIds = linkedSubs.map((s: any) => s.id).filter(Boolean);
+          const linkedSubNames = linkedSubs.map((s: any) => s.name).filter(Boolean);
+          const linkedSubAliases = linkedSubs.map((s: any) => s.categoryName).filter(Boolean);
+          const catNameRegexes = catNames.map((n: string) => new RegExp(escapeRegex(n), "i"));
+
+          const catOrConditions: any[] = [
+            { category: { $in: [...catNames, ...catIds, ...catSlugs, ...linkedSubAliases] } },
+            ...catNameRegexes.map((rx: RegExp) => ({ category: rx })),
+            { categoryId: { $in: catIds } },
+          ];
+          if (linkedSubIds.length > 0) {
+            catOrConditions.push({ subcategoryId: { $in: linkedSubIds } });
+          }
+          if (linkedSubNames.length > 0) {
+            catOrConditions.push(
+              { subcategoryName: { $in: linkedSubNames } },
+              { subcategory: { $in: linkedSubNames } }
+            );
+          }
+
+          productAnd.push({ $or: catOrConditions });
         } else {
           productAnd.push({
             category: { $in: selectedCatTokens.map((t) => new RegExp(escapeRegex(t), "i")) },
@@ -290,7 +317,11 @@ export async function GET(request: Request) {
 
       // Status Filter
       if (statusParam && statusParam !== "All") {
-        productAnd.push({ status: { $regex: new RegExp(`^${escapeRegex(statusParam)}$`, "i") } });
+        if (statusParam.toLowerCase() === "active") {
+          productAnd.push({ status: { $not: /^inactive$/i } });
+        } else {
+          productAnd.push({ status: { $regex: new RegExp(`^${escapeRegex(statusParam)}$`, "i") } });
+        }
       }
 
       // Stock Filter

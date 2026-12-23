@@ -771,6 +771,10 @@ function AdminReportsContent() {
         });
       } else if (activeTab === "products") {
         const rawProducts: any[] = data.products || [];
+        if (rawProducts.length === 0) {
+          alert("No products found for the selected category/filters.");
+          return;
+        }
         const rows = rawProducts.map((p: any) => ({
           id: p.id,
           category: p.category || "",

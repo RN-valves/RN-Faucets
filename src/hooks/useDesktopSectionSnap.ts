@@ -124,6 +124,9 @@ export function useDesktopSectionSnap({
 
       isAnimatingRef.current = true;
       isInInertiaRef.current = true;
+      // Temporarily disable CSS scroll-behavior: smooth so macOS Safari never fights rAF snap frames
+      const prevScrollBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
       const startTime = performance.now();
 
       const step = (now: number) => {
@@ -138,6 +141,7 @@ export function useDesktopSectionSnap({
           rafIdRef.current = requestAnimationFrame(step);
         } else {
           window.scrollTo({ top: clampedTarget, behavior: "instant" as ScrollBehavior });
+          document.documentElement.style.scrollBehavior = prevScrollBehavior;
           rafIdRef.current = null;
           isAnimatingRef.current = false;
           // Minimum cooldown; trailing macOS trackpad inertia is filtered dynamically below
@@ -387,6 +391,7 @@ export function useDesktopSectionSnap({
       window.clearTimeout(settleTimer2);
       if (rafIdRef.current !== null) {
         cancelAnimationFrame(rafIdRef.current);
+        document.documentElement.style.scrollBehavior = "";
       }
     };
   }, [animateScrollTo, measurePositions]);

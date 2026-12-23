@@ -15,7 +15,6 @@ import { getAdminAuth, logoutAdmin } from "@/utils/adminStore";
 const USER_MENU_LINKS = [
   "About Us",
   "Our Products",
-  "Quality Assurance",
   "Become a Dealer",
   "Blogs",
   "Contact Us",
@@ -23,11 +22,16 @@ const USER_MENU_LINKS = [
 
 const USER_MENU_ROUTES: Partial<Record<(typeof USER_MENU_LINKS)[number], string>> = {
   "About Us": "/about-us",
-  "Quality Assurance": "/quality",
   "Become a Dealer": "/business-user-registration",
   "Blogs": "/blogs",
   "Contact Us": "/contact-us",
 };
+
+const ABOUT_SUB_MENU_LINKS = [
+  { label: "About Us", href: "/about-us" },
+  { label: "R&D", href: "/r-and-d" },
+  { label: "Quality Assurance", href: "/quality" },
+] as const;
 
 interface DynamicCategory {
   _id?: string;
@@ -2330,67 +2334,43 @@ export default function Header({ data }: HeaderProps) {
                         gap: "12px",
                       }}
                     >
-                      <a
-                        href="/about-us"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setActiveUserMenuLink(null);
-                          setUserMenuOpen(false);
-                          router.push("/about-us");
-                        }}
-                        style={{
-                          textDecoration: "none",
-                          fontSize: "15.5px",
-                          fontWeight: pathname === "/about-us" ? 700 : 400,
-                          color: pathname === "/about-us" ? "#38BDF8" : "rgba(255,255,255,0.78)",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                          transition: "color 0.2s ease, transform 0.2s ease",
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.color = "#FFFFFF";
-                          e.currentTarget.style.transform = "translateX(4px)";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.color =
-                            pathname === "/about-us" ? "#38BDF8" : "rgba(255,255,255,0.78)";
-                          e.currentTarget.style.transform = "translateX(0)";
-                        }}
-                      >
-                        <span>About Us</span>
-                      </a>
-
-                      <a
-                        href="/r-and-d"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setActiveUserMenuLink(null);
-                          setUserMenuOpen(false);
-                          router.push("/r-and-d");
-                        }}
-                        style={{
-                          textDecoration: "none",
-                          fontSize: "15.5px",
-                          fontWeight: pathname === "/r-and-d" ? 700 : 400,
-                          color: pathname === "/r-and-d" ? "#38BDF8" : "rgba(255,255,255,0.78)",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                          transition: "color 0.2s ease, transform 0.2s ease",
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.color = "#FFFFFF";
-                          e.currentTarget.style.transform = "translateX(4px)";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.color =
-                            pathname === "/r-and-d" ? "#38BDF8" : "rgba(255,255,255,0.78)";
-                          e.currentTarget.style.transform = "translateX(0)";
-                        }}
-                      >
-                        <span>R&amp;D</span>
-                      </a>
+                      {ABOUT_SUB_MENU_LINKS.map((subLink) => {
+                        const isActiveSub = pathname === subLink.href;
+                        return (
+                          <a
+                            key={subLink.href}
+                            href={subLink.href}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setActiveUserMenuLink(null);
+                              setUserMenuOpen(false);
+                              router.push(subLink.href);
+                            }}
+                            style={{
+                              textDecoration: "none",
+                              fontSize: "15.5px",
+                              fontWeight: isActiveSub ? 700 : 400,
+                              color: isActiveSub ? "#38BDF8" : "rgba(255,255,255,0.78)",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                              transition: "color 0.2s ease, transform 0.2s ease",
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.color = "#FFFFFF";
+                              e.currentTarget.style.transform = "translateX(4px)";
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.color = isActiveSub
+                                ? "#38BDF8"
+                                : "rgba(255,255,255,0.78)";
+                              e.currentTarget.style.transform = "translateX(0)";
+                            }}
+                          >
+                            <span>{subLink.label}</span>
+                          </a>
+                        );
+                      })}
                     </div>
                   )}
                 </li>
@@ -2413,12 +2393,23 @@ export default function Header({ data }: HeaderProps) {
                   loop
                   muted
                   playsInline
-                  preload="metadata"
+                  preload="auto"
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  onLoadedMetadata={(e) => {
+                    e.currentTarget.muted = true;
+                    e.currentTarget.defaultMuted = true;
+                    e.currentTarget.play().catch(() => {});
+                  }}
                   style={{
                     width: "100%",
                     height: "100%",
                     objectFit: "cover",
                     objectPosition: "right top",
+                    transform: "translate3d(0, 0, 0)",
+                    WebkitTransform: "translate3d(0, 0, 0)",
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
                   }}
                 />
               ) : userMenuOpen ? (

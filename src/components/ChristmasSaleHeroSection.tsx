@@ -385,6 +385,41 @@ export default function ChristmasSaleHeroSection() {
           background: #000000;
         }
 
+        /* MacBook Air / Pro (1025px–1520px): keep festive bar compact on 1 crisp row with clean clearance */
+        @media (max-width: 1520px) and (min-width: 1025px) {
+          .rn-xmas-bottom-bar {
+            min-height: 54px;
+            padding: 8px clamp(118px, 10.5vw, 156px);
+          }
+          .rn-xmas-bar-santa {
+            width: clamp(82px, 7vw, 104px);
+            left: clamp(10px, 1.8vw, 28px);
+          }
+          .rn-xmas-bar-tree {
+            width: clamp(44px, 3.8vw, 56px);
+            right: clamp(54px, 5vw, 84px);
+          }
+          .rn-xmas-bar-center {
+            gap: 6px 7px;
+          }
+          .rn-xmas-highlight-pill {
+            font-size: 12px;
+            padding: 3px 9px;
+          }
+          .rn-xmas-live-text {
+            font-size: 12.5px;
+          }
+          .rn-xmas-time-chip {
+            font-size: 11.5px;
+            padding: 2px 6px;
+          }
+          .rn-xmas-coupon-pill {
+            margin-left: 2px;
+            font-size: 11px;
+            padding: 3px 8px;
+          }
+        }
+
         @media (max-width: 1024px) {
           .rn-xmas-hero-section {
             height: auto;
