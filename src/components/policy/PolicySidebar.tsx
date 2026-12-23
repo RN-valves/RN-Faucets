@@ -49,6 +49,12 @@ const POLICY_LINKS: PolicyItem[] = [
     icon: FileText,
   },
   {
+    name: "Quality Assurance",
+    href: "/quality",
+    subtitle: "6-stage lab testing & 5 Lakh+ cycles",
+    icon: ShieldCheck,
+  },
+  {
     name: "Our Certifications",
     href: "/certificates",
     subtitle: "ISO, BIS, CE & quality badges",

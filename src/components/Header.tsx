@@ -15,6 +15,7 @@ import { getAdminAuth, logoutAdmin } from "@/utils/adminStore";
 const USER_MENU_LINKS = [
   "About Us",
   "Our Products",
+  "Quality Assurance",
   "Become a Dealer",
   "Blogs",
   "Contact Us",
@@ -22,6 +23,7 @@ const USER_MENU_LINKS = [
 
 const USER_MENU_ROUTES: Partial<Record<(typeof USER_MENU_LINKS)[number], string>> = {
   "About Us": "/about-us",
+  "Quality Assurance": "/quality",
   "Become a Dealer": "/business-user-registration",
   "Blogs": "/blogs",
   "Contact Us": "/contact-us",
