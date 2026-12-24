@@ -30,6 +30,7 @@ import {
   RotateCcw,
   Eye,
   EyeOff,
+  ArrowLeft,
 } from "lucide-react";
 
 interface AdminUserItem {
@@ -255,6 +256,12 @@ export default function UsersClient() {
     }
   };
 
+  const scrollPageTop = () => {
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   // ── Staff Modal Handlers ──
   const handleOpenAddStaff = () => {
     const defaultRole = roles.find((r) => r.name === "Catalogue Manager") || roles[0];
@@ -280,7 +287,10 @@ export default function UsersClient() {
       address: "",
       permissions: defaultRole?.permissions ? [...defaultRole.permissions] : [],
     });
+    setShowRoleModal(false);
+    setShowPermModal(false);
     setShowStaffModal(true);
+    scrollPageTop();
   };
 
   const handleOpenEditStaff = (u: AdminUserItem) => {
@@ -314,7 +324,10 @@ export default function UsersClient() {
           ? [...matchedRole.permissions]
           : [],
     });
+    setShowRoleModal(false);
+    setShowPermModal(false);
     setShowStaffModal(true);
+    scrollPageTop();
   };
 
   const handleRoleSelectInStaffForm = (roleName: string) => {
@@ -475,7 +488,10 @@ export default function UsersClient() {
       permissions: ["product-list", "order-list"],
       syncToStaff: true,
     });
+    setShowStaffModal(false);
+    setShowPermModal(false);
     setShowRoleModal(true);
+    scrollPageTop();
   };
 
   const handleOpenEditRole = (r: RoleItem) => {
@@ -489,7 +505,10 @@ export default function UsersClient() {
       permissions: r.permissions.includes("all") ? ["all"] : [...r.permissions],
       syncToStaff: true,
     });
+    setShowStaffModal(false);
+    setShowPermModal(false);
     setShowRoleModal(true);
+    scrollPageTop();
   };
 
   const toggleRolePermission = (permName: string) => {
@@ -593,7 +612,10 @@ export default function UsersClient() {
       module: "Products & Catalogue",
       action: "list",
     });
+    setShowStaffModal(false);
+    setShowRoleModal(false);
     setShowPermModal(true);
+    scrollPageTop();
   };
 
   const handleOpenEditPerm = (p: PermissionItem) => {
@@ -605,7 +627,10 @@ export default function UsersClient() {
       module: p.module,
       action: p.action || "special",
     });
+    setShowStaffModal(false);
+    setShowRoleModal(false);
     setShowPermModal(true);
+    scrollPageTop();
   };
 
   const handleSavePerm = async (e: React.FormEvent) => {
@@ -1060,15 +1085,13 @@ export default function UsersClient() {
           </div>
         </div>
 
-        {/* Module Groups */}
+        {/* Module Groups (Full-page flow — zero nested scroll trap & zero flexbox shrink!) */}
         <div
           style={{
-            maxHeight: "300px",
-            overflowY: "auto",
-            padding: "14px",
+            padding: "16px",
             display: "flex",
             flexDirection: "column",
-            gap: "12px",
+            gap: "14px",
           }}
         >
           {permissionModules.map(({ moduleName, items }) => {
@@ -1093,13 +1116,14 @@ export default function UsersClient() {
                 style={{
                   background: cardBg,
                   border: `1px solid ${border}`,
-                  borderRadius: "8px",
+                  borderRadius: "10px",
                   overflow: "hidden",
+                  flexShrink: 0,
                 }}
               >
                 <div
                   style={{
-                    padding: "9px 12px",
+                    padding: "11px 16px",
                     background: isDark ? "#161B22" : "#F1F5F9",
                     borderBottom: `1px solid ${border}`,
                     display: "flex",
@@ -1109,10 +1133,10 @@ export default function UsersClient() {
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span style={{ fontSize: "12.5px", fontWeight: 800, color: textMain }}>
+                    <span style={{ fontSize: "13.5px", fontWeight: 800, color: textMain }}>
                       {moduleName}
                     </span>
-                    <span style={{ fontSize: "11px", color: textMuted, fontWeight: 600 }}>
+                    <span style={{ fontSize: "12px", color: textMuted, fontWeight: 600 }}>
                       ({modSelectedCount}/{visibleItems.length})
                     </span>
                   </div>
@@ -1123,10 +1147,10 @@ export default function UsersClient() {
                       background: "transparent",
                       border: "none",
                       color: accent,
-                      fontSize: "11.5px",
+                      fontSize: "12px",
                       fontWeight: 700,
                       cursor: "pointer",
-                      padding: "2px 6px",
+                      padding: "3px 8px",
                     }}
                   >
                     {modAllChecked ? "Unselect Module" : "Select Module"}
@@ -1135,10 +1159,10 @@ export default function UsersClient() {
 
                 <div
                   style={{
-                    padding: "10px 12px",
+                    padding: "14px 16px",
                     display: "grid",
-                    gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))",
-                    gap: "8px",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+                    gap: "10px",
                   }}
                 >
                   {visibleItems.map((perm) => {
@@ -1271,7 +1295,7 @@ export default function UsersClient() {
 
       <main
         style={{
-          padding: "24px 28px 40px",
+          padding: "24px 28px 48px",
           maxWidth: "1440px",
           margin: "0 auto",
           width: "100%",
@@ -1281,6 +1305,8 @@ export default function UsersClient() {
           gap: "20px",
         }}
       >
+        {!showStaffModal && !showRoleModal && !showPermModal && (
+          <>
         {/* Top Summary KPI Strip */}
         <div
           style={{
@@ -1933,147 +1959,172 @@ export default function UsersClient() {
               })}
           </div>
         )}
-      </main>
+          </>
+        )}
 
-      {/* ═══════════════════════════════════════════════════════════════════════
-          MODAL 1: ADD / EDIT ADMIN STAFF MEMBER (Laravel admin/users/create.blade.php)
-      ═══════════════════════════════════════════════════════════════════════ */}
-      {showStaffModal && (
-        <div
-          onClick={() => setShowStaffModal(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            background: "rgba(15, 23, 42, 0.62)",
-            backdropFilter: "blur(4px)",
-            WebkitBackdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "20px",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
+        {/* ═══════════════════════════════════════════════════════════════════════
+            FULL PAGE 1: ADD / EDIT ADMIN STAFF MEMBER (Laravel admin/users/create.blade.php)
+        ═══════════════════════════════════════════════════════════════════════ */}
+        {showStaffModal && (
+          <form
+            onSubmit={handleSaveStaff}
             style={{
-              background: cardBg,
-              border: `1px solid ${border}`,
-              borderRadius: "16px",
-              width: "100%",
-              maxWidth: "860px",
-              maxHeight: "92vh",
               display: "flex",
               flexDirection: "column",
-              overflow: "hidden",
-              boxShadow: "0 24px 64px rgba(0, 0, 0, 0.28)",
+              gap: "20px",
+              width: "100%",
             }}
           >
-            {/* Modal Header */}
+            {/* Full-Page Top Action Header */}
             <div
               style={{
-                padding: "18px 24px",
-                borderBottom: `1px solid ${border}`,
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: "14px",
+                padding: "18px 22px",
                 display: "flex",
+                flexWrap: "wrap",
                 alignItems: "center",
                 justifyContent: "space-between",
-                background: surfaceBg,
+                gap: "14px",
+                boxShadow: isDark ? "none" : "0 1px 4px rgba(15, 23, 42, 0.05)",
               }}
             >
-              <div>
-                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 800, color: textMain }}>
-                  {selectedUser
-                    ? `Edit Staff Member — ${selectedUser.name}`
-                    : "Add Admin Staff Member"}
-                </h3>
-                <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: textMuted }}>
-                  Configure employee profile, designation, reporting managers, location, and granular access rights.
-                </p>
+              <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowStaffModal(false);
+                    scrollPageTop();
+                  }}
+                  style={{
+                    height: "38px",
+                    padding: "0 14px",
+                    borderRadius: "8px",
+                    border: `1px solid ${inputBorder}`,
+                    background: surfaceBg,
+                    color: textMain,
+                    fontSize: "13px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "7px",
+                  }}
+                >
+                  <ArrowLeft size={15} />
+                  <span>Back to Staff List</span>
+                </button>
+                <div>
+                  <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 800, color: textMain }}>
+                    {selectedUser
+                      ? `Edit Staff Member — ${selectedUser.name}`
+                      : "Create New Admin Staff Member"}
+                  </h2>
+                  <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: textMuted }}>
+                    Home &rsaquo; Users &rsaquo; {selectedUser ? "Edit Staff" : "Create Staff"}
+                  </p>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowStaffModal(false)}
-                aria-label="Close modal"
-                style={{
-                  width: "34px",
-                  height: "34px",
-                  borderRadius: "8px",
-                  border: `1px solid ${border}`,
-                  background: cardBg,
-                  color: textMuted,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  flexShrink: 0,
-                }}
-              >
-                <X size={17} />
-              </button>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowStaffModal(false);
+                    scrollPageTop();
+                  }}
+                  style={{
+                    height: "40px",
+                    padding: "0 18px",
+                    borderRadius: "8px",
+                    border: `1px solid ${inputBorder}`,
+                    background: cardBg,
+                    color: textMain,
+                    fontSize: "13.5px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingStaff}
+                  style={{
+                    height: "40px",
+                    padding: "0 22px",
+                    borderRadius: "8px",
+                    border: "none",
+                    background: "#0077B6",
+                    color: "#FFFFFF",
+                    fontSize: "13.5px",
+                    fontWeight: 700,
+                    cursor: savingStaff ? "wait" : "pointer",
+                    opacity: savingStaff ? 0.75 : 1,
+                    boxShadow: "0 4px 12px rgba(0, 119, 182, 0.25)",
+                  }}
+                >
+                  {savingStaff
+                    ? "Saving..."
+                    : selectedUser
+                    ? "Update Staff Member"
+                    : "Save Staff Member"}
+                </button>
+              </div>
             </div>
 
-            {/* Modal Scrollable Form Body */}
-            <form
-              onSubmit={handleSaveStaff}
+            {staffError && (
+              <div
+                style={{
+                  padding: "13px 16px",
+                  borderRadius: "10px",
+                  background: "rgba(239, 68, 68, 0.1)",
+                  border: "1px solid rgba(239, 68, 68, 0.35)",
+                  color: "#DC2626",
+                  fontSize: "13.5px",
+                  fontWeight: 600,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "9px",
+                }}
+              >
+                <AlertCircle size={17} />
+                <span>{staffError}</span>
+              </div>
+            )}
+
+            {/* Card 1: Basic & Account Credentials */}
+            <div
               style={{
-                display: "flex",
-                flexDirection: "column",
-                flex: 1,
-                minHeight: 0,
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: "14px",
+                padding: "22px 24px",
+                boxShadow: isDark ? "none" : "0 1px 4px rgba(15, 23, 42, 0.04)",
               }}
             >
               <div
                 style={{
-                  padding: "22px 24px",
-                  overflowY: "auto",
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "22px",
+                  fontSize: "13px",
+                  fontWeight: 800,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.06em",
+                  color: accent,
+                  marginBottom: "16px",
+                  paddingBottom: "10px",
+                  borderBottom: `1px solid ${border}`,
                 }}
               >
-                {staffError && (
-                  <div
-                    style={{
-                      padding: "11px 14px",
-                      borderRadius: "8px",
-                      background: "rgba(239, 68, 68, 0.1)",
-                      border: "1px solid rgba(239, 68, 68, 0.35)",
-                      color: "#DC2626",
-                      fontSize: "13px",
-                      fontWeight: 600,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
-                    }}
-                  >
-                    <AlertCircle size={16} />
-                    <span>{staffError}</span>
-                  </div>
-                )}
-
-                {/* Section 1: Basic & Account Credentials */}
-                <div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      fontWeight: 800,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.06em",
-                      color: accent,
-                      marginBottom: "12px",
-                    }}
-                  >
-                    1. Employee Identity & Account
-                  </div>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                      gap: "14px",
-                    }}
-                  >
+                1. Employee Identity &amp; Account Credentials
+              </div>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                  gap: "16px",
+                }}
+              >
                     <div>
                       <label style={labelStyle}>Full Name *</label>
                       <input
@@ -2180,26 +2231,36 @@ export default function UsersClient() {
                   </div>
                 </div>
 
-                {/* Section 2: Role, Department & Reporting Hierarchy */}
-                <div style={{ paddingTop: "16px", borderTop: `1px solid ${border}` }}>
+                {/* Card 2: Role, Department & Reporting Hierarchy */}
+                <div
+                  style={{
+                    background: cardBg,
+                    border: `1px solid ${border}`,
+                    borderRadius: "14px",
+                    padding: "22px 24px",
+                    boxShadow: isDark ? "none" : "0 1px 4px rgba(15, 23, 42, 0.04)",
+                  }}
+                >
                   <div
                     style={{
-                      fontSize: "12px",
+                      fontSize: "13px",
                       fontWeight: 800,
                       textTransform: "uppercase",
                       letterSpacing: "0.06em",
                       color: accent,
-                      marginBottom: "12px",
+                      marginBottom: "16px",
+                      paddingBottom: "10px",
+                      borderBottom: `1px solid ${border}`,
                     }}
                   >
-                    2. Role, Department & Reporting Hierarchy
+                    2. Role, Department &amp; Reporting Hierarchy
                   </div>
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                      gap: "14px",
-                      marginBottom: "14px",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                      gap: "16px",
+                      marginBottom: "16px",
                     }}
                   >
                     <div>
@@ -2312,26 +2373,36 @@ export default function UsersClient() {
                   </div>
                 </div>
 
-                {/* Section 3: Location & Address (Laravel Pincode/City/State/Address) */}
-                <div style={{ paddingTop: "16px", borderTop: `1px solid ${border}` }}>
+                {/* Card 3: Location & Address (Laravel Pincode/City/State/Address) */}
+                <div
+                  style={{
+                    background: cardBg,
+                    border: `1px solid ${border}`,
+                    borderRadius: "14px",
+                    padding: "22px 24px",
+                    boxShadow: isDark ? "none" : "0 1px 4px rgba(15, 23, 42, 0.04)",
+                  }}
+                >
                   <div
                     style={{
-                      fontSize: "12px",
+                      fontSize: "13px",
                       fontWeight: 800,
                       textTransform: "uppercase",
                       letterSpacing: "0.06em",
                       color: accent,
-                      marginBottom: "12px",
+                      marginBottom: "16px",
+                      paddingBottom: "10px",
+                      borderBottom: `1px solid ${border}`,
                     }}
                   >
-                    3. Location & Address
+                    3. Location &amp; Address
                   </div>
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                      gap: "14px",
-                      marginBottom: "14px",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                      gap: "16px",
+                      marginBottom: "16px",
                     }}
                   >
                     <div>
@@ -2392,16 +2463,24 @@ export default function UsersClient() {
                   </div>
                 </div>
 
-                {/* Section 4: Granular Module-Wise Permissions Matrix */}
-                <div style={{ paddingTop: "16px", borderTop: `1px solid ${border}` }}>
+                {/* Card 4: Granular Module-Wise Permissions Matrix */}
+                <div
+                  style={{
+                    background: cardBg,
+                    border: `1px solid ${border}`,
+                    borderRadius: "14px",
+                    padding: "22px 24px",
+                    boxShadow: isDark ? "none" : "0 1px 4px rgba(15, 23, 42, 0.04)",
+                  }}
+                >
                   <div
                     style={{
-                      fontSize: "12px",
+                      fontSize: "13px",
                       fontWeight: 800,
                       textTransform: "uppercase",
                       letterSpacing: "0.06em",
                       color: accent,
-                      marginBottom: "10px",
+                      marginBottom: "14px",
                     }}
                   >
                     4. Configurable Granular Permissions (Laravel Spatie Matrix)
@@ -2435,282 +2514,148 @@ export default function UsersClient() {
                     </button>
                   )}
                 </div>
-              </div>
 
-              {/* Sticky Modal Footer */}
+              {/* Sticky Bottom Action Bar */}
               <div
                 style={{
-                  padding: "16px 24px",
-                  borderTop: `1px solid ${border}`,
-                  background: surfaceBg,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setShowStaffModal(false)}
-                  style={{
-                    height: "40px",
-                    padding: "0 20px",
-                    borderRadius: "8px",
-                    border: `1px solid ${inputBorder}`,
-                    background: cardBg,
-                    color: textMain,
-                    fontSize: "13.5px",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingStaff}
-                  style={{
-                    height: "40px",
-                    padding: "0 24px",
-                    borderRadius: "8px",
-                    border: "none",
-                    background: "#0077B6",
-                    color: "#FFFFFF",
-                    fontSize: "13.5px",
-                    fontWeight: 700,
-                    cursor: savingStaff ? "wait" : "pointer",
-                    opacity: savingStaff ? 0.75 : 1,
-                    boxShadow: "0 4px 12px rgba(0, 119, 182, 0.25)",
-                  }}
-                >
-                  {savingStaff
-                    ? "Saving..."
-                    : selectedUser
-                    ? "Update Staff Member"
-                    : "Save Staff Member"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ═══════════════════════════════════════════════════════════════════════
-          MODAL 2: CREATE / EDIT ROLE & SYNC PERMISSIONS (Laravel RoleController)
-      ═══════════════════════════════════════════════════════════════════════ */}
-      {showRoleModal && (
-        <div
-          onClick={() => setShowRoleModal(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            background: "rgba(15, 23, 42, 0.62)",
-            backdropFilter: "blur(4px)",
-            WebkitBackdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "20px",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background: cardBg,
-              border: `1px solid ${border}`,
-              borderRadius: "16px",
-              width: "100%",
-              maxWidth: "820px",
-              maxHeight: "92vh",
-              display: "flex",
-              flexDirection: "column",
-              overflow: "hidden",
-              boxShadow: "0 24px 64px rgba(0, 0, 0, 0.28)",
-            }}
-          >
-            <div
-              style={{
-                padding: "18px 24px",
-                borderBottom: `1px solid ${border}`,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                background: surfaceBg,
-              }}
-            >
-              <div>
-                <h3 style={{ margin: 0, fontSize: "18px", fontWeight: 800, color: textMain }}>
-                  {editingRole
-                    ? `Edit Role / Designation — ${editingRole.name}`
-                    : "Create New Role / Designation"}
-                </h3>
-                <p style={{ margin: "3px 0 0", fontSize: "12.5px", color: textMuted }}>
-                  Assign at least 1 permission to define access scope for this designation.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowRoleModal(false)}
-                style={{
-                  width: "34px",
-                  height: "34px",
-                  borderRadius: "8px",
+                  position: "sticky",
+                  bottom: "16px",
+                  zIndex: 30,
+                  padding: "14px 22px",
+                  borderRadius: "12px",
                   border: `1px solid ${border}`,
                   background: cardBg,
-                  color: textMuted,
+                  boxShadow: "0 12px 32px rgba(15, 23, 42, 0.14)",
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
+                  justifyContent: "space-between",
+                  gap: "12px",
+                  flexWrap: "wrap",
                 }}
               >
-                <X size={17} />
-              </button>
-            </div>
-
-            <form
-              onSubmit={handleSaveRole}
-              style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
-            >
-              <div
-                style={{
-                  padding: "22px 24px",
-                  overflowY: "auto",
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "18px",
-                }}
-              >
-                {roleError && (
-                  <div
-                    style={{
-                      padding: "11px 14px",
-                      borderRadius: "8px",
-                      background: "rgba(239, 68, 68, 0.1)",
-                      border: "1px solid rgba(239, 68, 68, 0.35)",
-                      color: "#DC2626",
-                      fontSize: "13px",
-                      fontWeight: 600,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
+                <span style={{ fontSize: "13px", color: textMuted, fontWeight: 600 }}>
+                  {selectedUser
+                    ? `Editing ${selectedUser.name} (${selectedUser.mobile})`
+                    : "Review details and permissions before saving staff member."}
+                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowStaffModal(false);
+                      scrollPageTop();
                     }}
-                  >
-                    <AlertCircle size={16} />
-                    <span>{roleError}</span>
-                  </div>
-                )}
-
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                    gap: "14px",
-                  }}
-                >
-                  <div>
-                    <label style={labelStyle}>Role / Designation Name *</label>
-                    <input
-                      type="text"
-                      required
-                      disabled={editingRole?.name === "Super Admin"}
-                      placeholder="e.g. Warehouse Supervisor"
-                      value={roleForm.name}
-                      onChange={(e) => setRoleForm({ ...roleForm, name: e.target.value })}
-                      style={fieldStyle}
-                    />
-                  </div>
-                  <div>
-                    <label style={labelStyle}>Department</label>
-                    <select
-                      value={roleForm.department}
-                      onChange={(e) => setRoleForm({ ...roleForm, department: e.target.value })}
-                      style={fieldStyle}
-                    >
-                      {ADMIN_DEPARTMENTS.map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label style={labelStyle}>Role Description</label>
-                  <input
-                    type="text"
-                    placeholder="Short summary of responsibilities..."
-                    value={roleForm.description}
-                    onChange={(e) => setRoleForm({ ...roleForm, description: e.target.value })}
-                    style={fieldStyle}
-                  />
-                </div>
-
-                {editingRole && (
-                  <label
                     style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "9px",
-                      padding: "10px 14px",
+                      height: "40px",
+                      padding: "0 20px",
                       borderRadius: "8px",
-                      background: surfaceBg,
-                      border: `1px solid ${border}`,
-                      fontSize: "13px",
-                      fontWeight: 600,
+                      border: `1px solid ${inputBorder}`,
+                      background: cardBg,
                       color: textMain,
+                      fontSize: "13.5px",
+                      fontWeight: 700,
                       cursor: "pointer",
                     }}
                   >
-                    <input
-                      type="checkbox"
-                      checked={roleForm.syncToStaff}
-                      onChange={(e) =>
-                        setRoleForm({ ...roleForm, syncToStaff: e.target.checked })
-                      }
-                      style={{ width: "16px", height: "16px", accentColor: accent }}
-                    />
-                    <span>
-                      Sync updated permissions automatically to all staff assigned to &ldquo;{editingRole.name}&rdquo;
-                    </span>
-                  </label>
-                )}
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingStaff}
+                    style={{
+                      height: "40px",
+                      padding: "0 24px",
+                      borderRadius: "8px",
+                      border: "none",
+                      background: "#0077B6",
+                      color: "#FFFFFF",
+                      fontSize: "13.5px",
+                      fontWeight: 700,
+                      cursor: savingStaff ? "wait" : "pointer",
+                      opacity: savingStaff ? 0.75 : 1,
+                      boxShadow: "0 4px 12px rgba(0, 119, 182, 0.25)",
+                    }}
+                  >
+                    {savingStaff
+                      ? "Saving..."
+                      : selectedUser
+                      ? "Update Staff Member"
+                      : "Save Staff Member"}
+                  </button>
+                </div>
+              </div>
+          </form>
+        )}
 
+        {/* ═══════════════════════════════════════════════════════════════════════
+            FULL PAGE 2: CREATE / EDIT ROLE & SYNC PERMISSIONS (Laravel RoleController)
+        ═══════════════════════════════════════════════════════════════════════ */}
+        {showRoleModal && (
+          <form
+            onSubmit={handleSaveRole}
+            style={{ display: "flex", flexDirection: "column", gap: "20px", width: "100%" }}
+          >
+            <div
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: "14px",
+                padding: "18px 22px",
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "14px",
+                boxShadow: isDark ? "none" : "0 1px 4px rgba(15, 23, 42, 0.05)",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowRoleModal(false);
+                    scrollPageTop();
+                  }}
+                  style={{
+                    height: "38px",
+                    padding: "0 14px",
+                    borderRadius: "8px",
+                    border: `1px solid ${inputBorder}`,
+                    background: surfaceBg,
+                    color: textMain,
+                    fontSize: "13px",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "7px",
+                  }}
+                >
+                  <ArrowLeft size={15} />
+                  <span>Back to Roles</span>
+                </button>
                 <div>
-                  <label style={labelStyle}>Assigned Permissions (Select at least 1) *</label>
-                  {renderPermissionMatrixPicker(
-                    roleForm.permissions,
-                    rolePermSearch,
-                    setRolePermSearch,
-                    toggleRolePermission,
-                    toggleRoleModulePermissions,
-                    () => setRoleForm((p) => ({ ...p, permissions: ["all"] })),
-                    () => setRoleForm((p) => ({ ...p, permissions: [] }))
-                  )}
+                  <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 800, color: textMain }}>
+                    {editingRole
+                      ? `Edit Role / Designation — ${editingRole.name}`
+                      : "Create New Role / Designation"}
+                  </h2>
+                  <p style={{ margin: "2px 0 0", fontSize: "12.5px", color: textMuted }}>
+                    Select at least 1 permission to define the access scope for this role.
+                  </p>
                 </div>
               </div>
 
-              <div
-                style={{
-                  padding: "16px 24px",
-                  borderTop: `1px solid ${border}`,
-                  background: surfaceBg,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "flex-end",
-                  gap: "12px",
-                }}
-              >
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <button
                   type="button"
-                  onClick={() => setShowRoleModal(false)}
+                  onClick={() => {
+                    setShowRoleModal(false);
+                    scrollPageTop();
+                  }}
                   style={{
                     height: "40px",
-                    padding: "0 20px",
+                    padding: "0 18px",
                     borderRadius: "8px",
                     border: `1px solid ${inputBorder}`,
                     background: cardBg,
@@ -2727,7 +2672,7 @@ export default function UsersClient() {
                   disabled={savingRole}
                   style={{
                     height: "40px",
-                    padding: "0 24px",
+                    padding: "0 22px",
                     borderRadius: "8px",
                     border: "none",
                     background: "#0077B6",
@@ -2741,174 +2686,358 @@ export default function UsersClient() {
                   {savingRole ? "Saving..." : editingRole ? "Update Role" : "Create Role"}
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+            </div>
 
-      {/* ═══════════════════════════════════════════════════════════════════════
-          MODAL 3: CREATE / EDIT PERMISSION (Laravel PermissionController)
-      ═══════════════════════════════════════════════════════════════════════ */}
-      {showPermModal && (
-        <div
-          onClick={() => setShowPermModal(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            background: "rgba(15, 23, 42, 0.62)",
-            backdropFilter: "blur(4px)",
-            WebkitBackdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "20px",
-            boxSizing: "border-box",
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
+            {roleError && (
+              <div
+                style={{
+                  padding: "13px 16px",
+                  borderRadius: "10px",
+                  background: "rgba(239, 68, 68, 0.1)",
+                  border: "1px solid rgba(239, 68, 68, 0.35)",
+                  color: "#DC2626",
+                  fontSize: "13.5px",
+                  fontWeight: 600,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "9px",
+                }}
+              >
+                <AlertCircle size={17} />
+                <span>{roleError}</span>
+              </div>
+            )}
+
+            <div
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: "14px",
+                padding: "22px 24px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "16px",
+              }}
+            >
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                  gap: "16px",
+                }}
+              >
+                <div>
+                  <label style={labelStyle}>Role / Designation Name *</label>
+                  <input
+                    type="text"
+                    required
+                    disabled={editingRole?.name === "Super Admin"}
+                    placeholder="e.g. Warehouse Supervisor"
+                    value={roleForm.name}
+                    onChange={(e) => setRoleForm({ ...roleForm, name: e.target.value })}
+                    style={fieldStyle}
+                  />
+                </div>
+                <div>
+                  <label style={labelStyle}>Department</label>
+                  <select
+                    value={roleForm.department}
+                    onChange={(e) => setRoleForm({ ...roleForm, department: e.target.value })}
+                    style={fieldStyle}
+                  >
+                    {ADMIN_DEPARTMENTS.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label style={labelStyle}>Role Description</label>
+                <input
+                  type="text"
+                  placeholder="Short summary of responsibilities..."
+                  value={roleForm.description}
+                  onChange={(e) => setRoleForm({ ...roleForm, description: e.target.value })}
+                  style={fieldStyle}
+                />
+              </div>
+
+              {editingRole && (
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "9px",
+                    padding: "11px 14px",
+                    borderRadius: "8px",
+                    background: surfaceBg,
+                    border: `1px solid ${border}`,
+                    fontSize: "13px",
+                    fontWeight: 600,
+                    color: textMain,
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={roleForm.syncToStaff}
+                    onChange={(e) =>
+                      setRoleForm({ ...roleForm, syncToStaff: e.target.checked })
+                    }
+                    style={{ width: "16px", height: "16px", accentColor: accent }}
+                  />
+                  <span>
+                    Sync updated permissions automatically to all staff assigned to &ldquo;{editingRole.name}&rdquo;
+                  </span>
+                </label>
+              )}
+            </div>
+
+            <div
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: "14px",
+                padding: "22px 24px",
+              }}
+            >
+              <label style={{ ...labelStyle, fontSize: "13px", color: accent, textTransform: "uppercase", marginBottom: "14px" }}>
+                Assigned Permissions (Select at least 1) *
+              </label>
+              {renderPermissionMatrixPicker(
+                roleForm.permissions,
+                rolePermSearch,
+                setRolePermSearch,
+                toggleRolePermission,
+                toggleRoleModulePermissions,
+                () => setRoleForm((p) => ({ ...p, permissions: ["all"] })),
+                () => setRoleForm((p) => ({ ...p, permissions: [] }))
+              )}
+            </div>
+
+            <div
+              style={{
+                position: "sticky",
+                bottom: "16px",
+                zIndex: 30,
+                padding: "14px 22px",
+                borderRadius: "12px",
+                border: `1px solid ${border}`,
+                background: cardBg,
+                boxShadow: "0 12px 32px rgba(15, 23, 42, 0.14)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "flex-end",
+                gap: "12px",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setShowRoleModal(false);
+                  scrollPageTop();
+                }}
+                style={{
+                  height: "40px",
+                  padding: "0 20px",
+                  borderRadius: "8px",
+                  border: `1px solid ${inputBorder}`,
+                  background: cardBg,
+                  color: textMain,
+                  fontSize: "13.5px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingRole}
+                style={{
+                  height: "40px",
+                  padding: "0 24px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "#0077B6",
+                  color: "#FFFFFF",
+                  fontSize: "13.5px",
+                  fontWeight: 700,
+                  cursor: savingRole ? "wait" : "pointer",
+                  opacity: savingRole ? 0.75 : 1,
+                }}
+              >
+                {savingRole ? "Saving..." : editingRole ? "Update Role" : "Create Role"}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════════════════
+            FULL PAGE 3: CREATE / EDIT PERMISSION (Laravel PermissionController)
+        ═══════════════════════════════════════════════════════════════════════ */}
+        {showPermModal && (
+          <form
+            onSubmit={handleSavePerm}
             style={{
-              background: cardBg,
-              border: `1px solid ${border}`,
-              borderRadius: "16px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "20px",
+              maxWidth: "760px",
               width: "100%",
-              maxWidth: "500px",
-              overflow: "hidden",
-              boxShadow: "0 24px 64px rgba(0, 0, 0, 0.28)",
             }}
           >
             <div
               style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: "14px",
                 padding: "18px 22px",
-                borderBottom: `1px solid ${border}`,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "space-between",
-                background: surfaceBg,
+                gap: "14px",
               }}
             >
-              <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 800, color: textMain }}>
-                {editingPerm ? "Edit Permission" : "Add New Permission"}
-              </h3>
               <button
                 type="button"
-                onClick={() => setShowPermModal(false)}
+                onClick={() => {
+                  setShowPermModal(false);
+                  scrollPageTop();
+                }}
                 style={{
-                  width: "32px",
-                  height: "32px",
+                  height: "38px",
+                  padding: "0 14px",
                   borderRadius: "8px",
-                  border: `1px solid ${border}`,
-                  background: cardBg,
-                  color: textMuted,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  border: `1px solid ${inputBorder}`,
+                  background: surfaceBg,
+                  color: textMain,
+                  fontSize: "13px",
+                  fontWeight: 700,
                   cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "7px",
                 }}
               >
-                <X size={16} />
+                <ArrowLeft size={15} />
+                <span>Back to Permissions</span>
               </button>
+              <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 800, color: textMain }}>
+                {editingPerm ? "Edit Permission" : "Create New Permission"}
+              </h2>
             </div>
 
-            <form onSubmit={handleSavePerm}>
-              <div style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: "14px" }}>
-                {permError && (
-                  <div
-                    style={{
-                      padding: "10px 12px",
-                      borderRadius: "8px",
-                      background: "rgba(239, 68, 68, 0.1)",
-                      border: "1px solid rgba(239, 68, 68, 0.35)",
-                      color: "#DC2626",
-                      fontSize: "12.5px",
-                      fontWeight: 600,
-                    }}
-                  >
-                    {permError}
-                  </div>
-                )}
-
-                <div>
-                  <label style={labelStyle}>Permission Key (Spatie slug) *</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. report-export or dealer-approve"
-                    value={permForm.name}
-                    onChange={(e) => setPermForm({ ...permForm, name: e.target.value })}
-                    style={{ ...fieldStyle, fontFamily: "monospace" }}
-                  />
+            <div
+              style={{
+                background: cardBg,
+                border: `1px solid ${border}`,
+                borderRadius: "14px",
+                padding: "24px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "16px",
+              }}
+            >
+              {permError && (
+                <div
+                  style={{
+                    padding: "11px 14px",
+                    borderRadius: "8px",
+                    background: "rgba(239, 68, 68, 0.1)",
+                    border: "1px solid rgba(239, 68, 68, 0.35)",
+                    color: "#DC2626",
+                    fontSize: "13px",
+                    fontWeight: 600,
+                  }}
+                >
+                  {permError}
                 </div>
+              )}
 
+              <div>
+                <label style={labelStyle}>Permission Key (Spatie slug) *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. report-export or dealer-approve"
+                  value={permForm.name}
+                  onChange={(e) => setPermForm({ ...permForm, name: e.target.value })}
+                  style={{ ...fieldStyle, fontFamily: "monospace" }}
+                />
+              </div>
+
+              <div>
+                <label style={labelStyle}>Display Label *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Export Sales Reports"
+                  value={permForm.label}
+                  onChange={(e) => setPermForm({ ...permForm, label: e.target.value })}
+                  style={fieldStyle}
+                />
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
                 <div>
-                  <label style={labelStyle}>Display Label *</label>
+                  <label style={labelStyle}>Module Group</label>
                   <input
                     type="text"
-                    required
-                    placeholder="e.g. Export Sales Reports"
-                    value={permForm.label}
-                    onChange={(e) => setPermForm({ ...permForm, label: e.target.value })}
+                    list="rn-perm-module-list"
+                    value={permForm.module}
+                    onChange={(e) => setPermForm({ ...permForm, module: e.target.value })}
                     style={fieldStyle}
                   />
+                  <datalist id="rn-perm-module-list">
+                    {permissionModules.map((m) => (
+                      <option key={m.moduleName} value={m.moduleName} />
+                    ))}
+                  </datalist>
                 </div>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                  <div>
-                    <label style={labelStyle}>Module Group</label>
-                    <input
-                      type="text"
-                      list="rn-perm-module-list"
-                      value={permForm.module}
-                      onChange={(e) => setPermForm({ ...permForm, module: e.target.value })}
-                      style={fieldStyle}
-                    />
-                    <datalist id="rn-perm-module-list">
-                      {permissionModules.map((m) => (
-                        <option key={m.moduleName} value={m.moduleName} />
-                      ))}
-                    </datalist>
-                  </div>
-
-                  <div>
-                    <label style={labelStyle}>Action Type</label>
-                    <select
-                      value={permForm.action}
-                      onChange={(e) => setPermForm({ ...permForm, action: e.target.value })}
-                      style={fieldStyle}
-                    >
-                      <option value="list">List / View</option>
-                      <option value="create">Create</option>
-                      <option value="edit">Edit</option>
-                      <option value="delete">Delete</option>
-                      <option value="excel">Excel / Bulk</option>
-                      <option value="special">Special</option>
-                    </select>
-                  </div>
+                <div>
+                  <label style={labelStyle}>Action Type</label>
+                  <select
+                    value={permForm.action}
+                    onChange={(e) => setPermForm({ ...permForm, action: e.target.value })}
+                    style={fieldStyle}
+                  >
+                    <option value="list">List / View</option>
+                    <option value="create">Create</option>
+                    <option value="edit">Edit</option>
+                    <option value="delete">Delete</option>
+                    <option value="excel">Excel / Bulk</option>
+                    <option value="special">Special</option>
+                  </select>
                 </div>
               </div>
 
               <div
                 style={{
-                  padding: "14px 22px",
+                  paddingTop: "16px",
                   borderTop: `1px solid ${border}`,
-                  background: surfaceBg,
                   display: "flex",
                   justifyContent: "flex-end",
-                  gap: "10px",
+                  gap: "12px",
                 }}
               >
                 <button
                   type="button"
-                  onClick={() => setShowPermModal(false)}
+                  onClick={() => {
+                    setShowPermModal(false);
+                    scrollPageTop();
+                  }}
                   style={{
-                    height: "38px",
-                    padding: "0 18px",
+                    height: "40px",
+                    padding: "0 20px",
                     borderRadius: "8px",
                     border: `1px solid ${inputBorder}`,
                     background: cardBg,
                     color: textMain,
-                    fontSize: "13px",
+                    fontSize: "13.5px",
                     fontWeight: 700,
                     cursor: "pointer",
                   }}
@@ -2919,13 +3048,13 @@ export default function UsersClient() {
                   type="submit"
                   disabled={savingPerm}
                   style={{
-                    height: "38px",
-                    padding: "0 20px",
+                    height: "40px",
+                    padding: "0 24px",
                     borderRadius: "8px",
                     border: "none",
                     background: "#0077B6",
                     color: "#FFFFFF",
-                    fontSize: "13px",
+                    fontSize: "13.5px",
                     fontWeight: 700,
                     cursor: savingPerm ? "wait" : "pointer",
                   }}
@@ -2933,10 +3062,10 @@ export default function UsersClient() {
                   {savingPerm ? "Saving..." : editingPerm ? "Update Permission" : "Create Permission"}
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+            </div>
+          </form>
+        )}
+      </main>
     </div>
   );
 }
