@@ -1,13 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 interface RNSupportSectionProps {
   data?: {
@@ -23,31 +16,42 @@ interface RNSupportSectionProps {
   };
 }
 
+const DEFAULT_DEALER_IMG = "/uploads/support/store-locator.webp?v=3";
+const DEFAULT_CARE_IMG = "/uploads/support/rn-care.webp?v=3";
+
+const DEFAULT_DEALER_OVERLAY =
+  "linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.58) 28%, rgba(0,0,0,0.14) 60%, rgba(0,0,0,0.06) 100%)";
+const DEFAULT_CARE_OVERLAY =
+  "linear-gradient(90deg, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.7) 34%, rgba(0,0,0,0.2) 68%, rgba(0,0,0,0.08) 100%)";
+
 export default function RNSupportSection({ data }: RNSupportSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const cardsRef = useRef<(HTMLAnchorElement | null)[]>([]);
   const isVisible = data?.visible !== false;
 
   const defaultCards = [
     {
       title: "Become a Dealer",
-      description: "Join our pan-India network and partner with India's trusted bath fittings manufacturer.",
+      description:
+        "Join our pan-India network and partner with India's trusted bath fittings manufacturer.",
       cta: "Apply Now",
       href: "/business-user-registration",
-      image: "/uploads/support/store-locator.webp?v=2",
-      overlay: "linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.58) 28%, rgba(0,0,0,0.14) 60%, rgba(0,0,0,0.06) 100%)",
+      image: DEFAULT_DEALER_IMG,
+      overlay: DEFAULT_DEALER_OVERLAY,
     },
     {
       title: "RN Care",
       description: "Expert support. Trusted service. Industry-leading warranty.",
       cta: "Let's Connect",
       href: "/contact-us",
-      image: "/uploads/support/rn-care.webp?v=2",
-      overlay: "linear-gradient(90deg, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.7) 34%, rgba(0,0,0,0.2) 68%, rgba(0,0,0,0.08) 100%)",
+      image: DEFAULT_CARE_IMG,
+      overlay: DEFAULT_CARE_OVERLAY,
     },
   ];
 
-  const rawCards = data?.cards && Array.isArray(data.cards) && data.cards.length > 0 ? data.cards : defaultCards;
+  const rawCards =
+    data?.cards && Array.isArray(data.cards) && data.cards.length > 0
+      ? data.cards
+      : defaultCards;
+
   const cardsList = rawCards
     .filter((c: any) => Boolean(c.title))
     .map((c: any) => {
@@ -61,6 +65,9 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
         /dealer|distributor|channel\s*partner/i.test(String(c.title || "")) ||
         c.href === "/business-user-registration";
 
+      const isCareCard =
+        !isDealerCard && String(c.title || "").toLowerCase().includes("care");
+
       const title = isDealerCard ? "Become a Dealer" : String(c.title || "");
       const description = isDealerCard
         ? "Join our pan-India network and partner with India's trusted bath fittings manufacturer."
@@ -70,9 +77,22 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
         ? "/business-user-registration"
         : c.href && c.href !== "#" && c.href !== "/store-locator"
         ? c.href
-        : c.title?.toLowerCase().includes("care")
+        : isCareCard
         ? "/contact-us"
         : "/business-user-registration";
+
+      const fallbackImg = isCareCard ? DEFAULT_CARE_IMG : DEFAULT_DEALER_IMG;
+      const rawImg = String(c.image || "").trim();
+      const resolvedImage =
+        !rawImg ||
+        rawImg.includes("jaquar.com") ||
+        rawImg.includes("localhost") ||
+        rawImg === "/uploads/support/rn-care.webp" ||
+        rawImg === "/uploads/support/rn-care.webp?v=2" ||
+        rawImg === "/uploads/support/store-locator.webp" ||
+        rawImg === "/uploads/support/store-locator.webp?v=2"
+          ? fallbackImg
+          : rawImg;
 
       return {
         ...c,
@@ -80,52 +100,18 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
         description,
         cta,
         href,
-        image:
-          c.image === "/uploads/support/rn-care.webp"
-            ? "/uploads/support/rn-care.webp?v=2"
-            : c.image === "/uploads/support/store-locator.webp"
-            ? "/uploads/support/store-locator.webp?v=2"
-            : c.image && !c.image.includes("jaquar.com")
-            ? c.image
-            : title?.toLowerCase().includes("care")
-            ? "/uploads/support/rn-care.webp?v=2"
-            : "/uploads/support/store-locator.webp?v=2",
+        isCareCard,
+        fallbackImg,
+        image: resolvedImage,
+        overlay:
+          c.overlay || (isCareCard ? DEFAULT_CARE_OVERLAY : DEFAULT_DEALER_OVERLAY),
       };
     });
-
-  useEffect(() => {
-    if (!isVisible || !sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      const validCards = cardsRef.current.filter(Boolean);
-      if (validCards.length > 0) {
-        gsap.fromTo(
-          validCards,
-          { y: 44, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1,
-            stagger: 0.15,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 78%",
-              toggleActions: "play none none reverse",
-            },
-          }
-        );
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, [isVisible]);
 
   if (!isVisible || cardsList.length === 0) return null;
 
   return (
     <section
-      ref={sectionRef}
       data-header-theme="dark"
       className="rn-support-section"
       style={{
@@ -135,7 +121,7 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
         boxSizing: "border-box",
         overflow: "hidden",
       }}
-      aria-label="Store locator and RN Care"
+      aria-label="Become a Dealer and RN Care"
     >
       <style>{`
         .rn-support-grid {
@@ -156,23 +142,36 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
           overflow: hidden;
           text-decoration: none;
           color: #FFFFFF;
+          background: #090D12;
           isolation: isolate;
-          contain: layout paint;
         }
-        .rn-support-card::before {
-          content: "";
+        .rn-support-card__img {
           position: absolute;
           inset: 0;
-          background-image: var(--card-image);
-          background-size: cover;
-          background-position: 60% 20%;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: 60% 20%;
+          display: block;
+          z-index: 1;
+          pointer-events: none;
           transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+          transform: translate3d(0, 0, 0);
+          -webkit-transform: translate3d(0, 0, 0);
           backface-visibility: hidden;
           -webkit-backface-visibility: hidden;
-          z-index: -3;
         }
-        .rn-support-card--care::before {
-          background-position: 78% 15%;
+        .rn-support-card--care .rn-support-card__img {
+          object-position: 78% 15%;
+        }
+        .rn-support-card:hover .rn-support-card__img {
+          transform: scale(1.03);
+        }
+        .rn-support-card__overlay {
+          position: absolute;
+          inset: 0;
+          z-index: 2;
+          pointer-events: none;
         }
         @media (min-width: 1025px) {
           .rn-support-section {
@@ -200,20 +199,12 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
             padding: 0 clamp(32px, 4vw, 64px) clamp(38px, 5.5vh, 68px);
           }
         }
-        .rn-support-card::after {
-          content: "";
-          position: absolute;
-          inset: 0;
-          background: var(--card-overlay);
-          z-index: -2;
-        }
-        .rn-support-card:hover::before {
-          transform: scale(1.02);
-        }
         .rn-support-card + .rn-support-card {
           border-left: 1px solid rgba(255,255,255,0.06);
         }
         .rn-support-content {
+          position: relative;
+          z-index: 3;
           width: 100%;
           max-width: 360px;
           padding: 0 clamp(28px, 3.2vw, 56px) clamp(28px, 3.2vw, 52px);
@@ -283,8 +274,8 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
             aspect-ratio: 3 / 2;
             min-height: 340px;
           }
-          .rn-support-card--care::before {
-            background-position: 72% 20%;
+          .rn-support-card--care .rn-support-card__img {
+            object-position: 72% 20%;
           }
           .rn-support-card + .rn-support-card {
             border-left: none;
@@ -305,24 +296,36 @@ export default function RNSupportSection({ data }: RNSupportSectionProps) {
       `}</style>
 
       <div className="rn-support-grid">
-        {cardsList.map((card, index) => {
+        {cardsList.map((card) => {
           const targetHref = card.href || "/business-user-registration";
 
           return (
             <Link
               key={card.title}
-              ref={(node) => {
-                cardsRef.current[index] = node as unknown as HTMLAnchorElement;
-              }}
               href={targetHref}
-              className={`rn-support-card${card.title?.toLowerCase().includes("care") ? " rn-support-card--care" : ""}`}
-              style={
-                {
-                  "--card-image": `url("${card.image}")`,
-                  "--card-overlay": card.overlay,
-                } as CSSProperties
-              }
+              className={`rn-support-card${card.isCareCard ? " rn-support-card--care" : ""}`}
             >
+              {/* Real <img> at positive z-index so Safari, Chrome, mobile & all devices ALWAYS render both images reliably */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={card.image}
+                alt={card.title}
+                loading="eager"
+                decoding="async"
+                className="rn-support-card__img"
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  if (!target.dataset.fallbackApplied) {
+                    target.dataset.fallbackApplied = "1";
+                    target.src = card.fallbackImg;
+                  }
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="rn-support-card__overlay"
+                style={{ background: card.overlay }}
+              />
               <div className="rn-support-content">
                 <h2 className="rn-support-title">{card.title}</h2>
                 <p className="rn-support-description">{card.description}</p>
