@@ -91,17 +91,52 @@ export async function POST(request: Request) {
       );
     }
 
-    const cleanMobile = body.mobile.trim();
-    const userCode = body.userCode || `RN-${(body.userType || "CUST").toUpperCase().substring(0, 3)}-${Date.now().toString().slice(-4)}`;
+    const cleanMobile = String(body.mobile).replace(/\D/g, "").slice(-10);
+    if (cleanMobile.length !== 10) {
+      return NextResponse.json(
+        { error: "Please enter a valid 10-digit mobile number." },
+        { status: 400 }
+      );
+    }
+
+    const existingMobile = await User.findOne({
+      $or: [{ mobile: cleanMobile }, { mobile: `+91${cleanMobile}` }, { mobile: `91${cleanMobile}` }],
+    }).lean();
+    if (existingMobile) {
+      return NextResponse.json(
+        { error: `Mobile number ${cleanMobile} is already registered to "${existingMobile.name || existingMobile.userCode}".` },
+        { status: 409 }
+      );
+    }
+
+    const cleanEmail = String(body.email || "").trim().toLowerCase();
+    const userCode =
+      String(body.userCode || "").trim() ||
+      `RN-${(body.userType || "EMP").toUpperCase().substring(0, 3)}-${Date.now().toString().slice(-5)}`;
+
+    const rawPassword = String(body.password || "").trim() || cleanMobile;
 
     const newUser = await User.create({
       ...body,
+      name: String(body.name).trim(),
+      email: cleanEmail,
       mobile: cleanMobile,
       userCode,
+      password: rawPassword,
+      local_password: rawPassword,
+      status: body.status === "InActive" ? "InActive" : "Active",
+      reportingIds: Array.isArray(body.reportingIds) ? body.reportingIds : [],
+      department: String(body.department || "").trim(),
+      permissions: Array.isArray(body.permissions) ? body.permissions : [],
+      createdBy: adminSession.name || "Admin",
       approvalStatus: body.approvalStatus || (body.userType === "Business" ? "Pending" : "Approved"),
     });
 
-    return NextResponse.json(newUser, { status: 201 });
+    const safeUser = newUser.toObject();
+    delete (safeUser as any).password;
+    delete (safeUser as any).local_password;
+
+    return NextResponse.json(safeUser, { status: 201 });
   } catch (error: any) {
     console.error("POST /api/customers error:", error);
     return NextResponse.json(

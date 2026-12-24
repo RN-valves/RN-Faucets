@@ -84,14 +84,41 @@ export async function PUT(
     await connectDB();
     const { id } = await params;
     const body = await request.json();
+    const updatePayload: Record<string, any> = { ...body };
+
+    // Never wipe password with empty string on edit; update both password & local_password when provided
+    if (typeof updatePayload.password === "string") {
+      const trimmedPass = updatePayload.password.trim();
+      if (trimmedPass) {
+        updatePayload.password = trimmedPass;
+        updatePayload.local_password = trimmedPass;
+      } else {
+        delete updatePayload.password;
+        delete updatePayload.local_password;
+      }
+    }
+
+    if (typeof updatePayload.mobile === "string" && updatePayload.mobile.trim()) {
+      updatePayload.mobile = updatePayload.mobile.replace(/\D/g, "").slice(-10);
+    }
 
     let updatedUser: any = null;
     if (id.match(/^[0-9a-fA-F]{24}$/)) {
-      updatedUser = await User.findByIdAndUpdate(id, body, { new: true }).lean();
+      updatedUser = await User.findByIdAndUpdate(id, updatePayload, { new: true })
+        .select("-password -local_password")
+        .lean();
     } else if (!isNaN(Number(id))) {
-      updatedUser = await User.findOneAndUpdate({ legacyId: Number(id) }, body, { new: true }).lean();
+      updatedUser = await User.findOneAndUpdate({ legacyId: Number(id) }, updatePayload, { new: true })
+        .select("-password -local_password")
+        .lean();
     } else {
-      updatedUser = await User.findOneAndUpdate({ $or: [{ userCode: id }, { uuid: id }] }, body, { new: true }).lean();
+      updatedUser = await User.findOneAndUpdate(
+        { $or: [{ userCode: id }, { uuid: id }] },
+        updatePayload,
+        { new: true }
+      )
+        .select("-password -local_password")
+        .lean();
     }
 
     if (!updatedUser) {
