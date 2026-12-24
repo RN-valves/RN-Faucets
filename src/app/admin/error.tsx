@@ -62,11 +62,29 @@ export default function AdminError({
           Admin View Error
         </h2>
 
-        <p style={{ fontSize: "13.5px", color: "#6B7280", margin: "0 0 20px", lineHeight: "1.5" }}>
+        <p style={{ fontSize: "13.5px", color: "#6B7280", margin: "0 0 16px", lineHeight: "1.5" }}>
           {isChunkErr
             ? "A new update was just deployed. Click Refresh Page to load the latest admin view."
             : error?.message || "An unexpected error occurred while loading this admin panel view."}
         </p>
+
+        {isChunkErr && error?.message && (
+          <p
+            style={{
+              fontSize: "11px",
+              color: "#9CA3AF",
+              background: "#F9FAFB",
+              border: "1px solid #F3F4F6",
+              borderRadius: "6px",
+              padding: "6px 10px",
+              margin: "0 0 18px",
+              wordBreak: "break-word",
+              fontFamily: "monospace",
+            }}
+          >
+            {error.message}
+          </p>
+        )}
 
         <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
           <button

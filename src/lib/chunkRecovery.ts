@@ -22,6 +22,11 @@ export function isChunkLoadError(error: unknown): boolean {
 export function forceCacheBustedReload(): void {
   if (typeof window === "undefined") return;
   try {
+    if ("caches" in window && typeof window.caches?.keys === "function") {
+      window.caches.keys().then((keys) => {
+        keys.forEach((k) => window.caches.delete(k).catch(() => {}));
+      }).catch(() => {});
+    }
     const url = new URL(window.location.href);
     url.searchParams.set("_v", String(Date.now()));
     window.location.replace(url.toString());

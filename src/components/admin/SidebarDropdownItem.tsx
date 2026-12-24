@@ -173,6 +173,7 @@ function SidebarDropdownItemInner({
               <Link
                 key={child.id}
                 href={child.href}
+                prefetch={false}
                 onClick={() => {
                   if (onCloseMobile) onCloseMobile();
                 }}
