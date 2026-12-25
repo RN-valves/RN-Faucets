@@ -2,15 +2,21 @@ import type { Metadata } from "next";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/mongodb";
 import Blog from "@/models/Blog";
+import { escapeRegex } from "@/lib/security";
 
 async function findBlogByParam(rawSlug: string) {
   const decodedSlug = decodeURIComponent(rawSlug).trim();
   await connectDB();
-  const orConditions: any[] = [{ slug: decodedSlug }, { id: decodedSlug }];
-  if (mongoose.Types.ObjectId.isValid(decodedSlug)) {
-    orConditions.push({ _id: decodedSlug });
+  const escaped = escapeRegex(decodedSlug);
+  const orConditions: any[] = [
+    { slug: decodedSlug },
+    { slug: new RegExp(`^${escaped}$`, "i") },
+    { id: decodedSlug },
+  ];
+  if (mongoose.Types.ObjectId.isValid(decodedSlug) && decodedSlug.length === 24) {
+    orConditions.push({ _id: new mongoose.Types.ObjectId(decodedSlug) });
   }
-  return (await Blog.findOne({ $or: orConditions }).lean()) as any;
+  return (await Blog.findOne({ $or: orConditions, status: "Published" }).lean()) as any;
 }
 
 export async function generateMetadata({

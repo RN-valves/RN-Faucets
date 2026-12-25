@@ -20,9 +20,13 @@ export async function generateMetadata({
 
     if (!product) {
       return {
-        title: `Product Details | ${BRAND_NAME}`,
+        title: `Product Not Found | ${BRAND_NAME}`,
         description:
           "Explore premium bath fittings, faucets, showers, and sanitaryware by RN Valves & Faucets.",
+        robots: {
+          index: false,
+          follow: false,
+        },
       };
     }
 

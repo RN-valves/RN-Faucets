@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
 import { connectDB } from "@/lib/mongodb";
 import Category from "@/models/Category";
 import Subcategory from "@/models/Subcategory";
@@ -55,22 +56,26 @@ export async function generateMetadata({
     "Explore our premium faucets, bathroom fittings, and sanitaryware collection at RN Valves & Faucets.";
   let imageUrl = "/apple-touch-icon.png?v=4";
 
+  let canonicalSlug = category;
+
   try {
     const { activeSub, activeCat } = await resolveCategoryMetaFromCache(category);
     if (activeSub) {
       name = activeSub.name || name;
       description = activeSub.description || description;
       imageUrl = activeSub.banner || activeSub.image || imageUrl;
+      if (activeSub.slug) canonicalSlug = String(activeSub.slug).trim();
     } else if (activeCat) {
       name = activeCat.name || name;
       description = activeCat.description || description;
       imageUrl = activeCat.banner || activeCat.image || imageUrl;
+      if (activeCat.slug) canonicalSlug = String(activeCat.slug).trim();
     }
   } catch (err) {
     console.error("Failed to generate category metadata:", err);
   }
 
-  const canonicalUrl = `https://rnvalves.com/faucets/${category}`;
+  const canonicalUrl = `https://rnvalves.com/faucets/${encodeURIComponent(canonicalSlug)}`;
 
   return {
     title: `${name} | RN Valves & Faucets`,
@@ -98,15 +103,20 @@ export default async function CategoryPage({
   let initialProducts: any[] = [];
   let initialCategories: any[] = [];
   let initialSubcategories: any[] = [];
+  let redirectToSlug: string | null = null;
+  let shouldReturnNotFound = false;
+
+  const decodedCategory = decodeURIComponent(category || "").trim();
+  const normCategory = decodedCategory.toLowerCase();
 
   try {
-    const cacheKey = `rn:catalogue:category-page:v2:${(category || "all").trim().toLowerCase()}`;
+    const cacheKey = `rn:catalogue:category-page:v2:${normCategory || "all"}`;
     const { data } = await getOrSetCache(
       cacheKey,
       300,
       async () => {
         const { categories, subcategories, activeSub, activeCat } =
-          await resolveCategoryMetaFromCache(category);
+          await resolveCategoryMetaFromCache(decodedCategory);
 
         const resolvedCategoryData = activeSub || activeCat || null;
 
@@ -271,9 +281,38 @@ export default async function CategoryPage({
       initialProducts = data.initialProducts;
       initialCategories = data.initialCategories;
       initialSubcategories = data.initialSubcategories;
+
+      // Redirect numeric IDs or non-canonical casing (e.g. /faucets/24 -> /faucets/vita-collection)
+      const resolvedSlug = String(initialCategoryData?.slug || "").trim();
+      if (
+        normCategory &&
+        normCategory !== "all" &&
+        resolvedSlug &&
+        normCategory !== resolvedSlug.toLowerCase()
+      ) {
+        redirectToSlug = resolvedSlug;
+      }
+
+      // Return true HTTP 404 (not Soft 404) when an unknown/inactive category slug has no data or products
+      if (
+        normCategory &&
+        normCategory !== "all" &&
+        !initialCategoryData &&
+        (!Array.isArray(initialProducts) || initialProducts.length === 0)
+      ) {
+        shouldReturnNotFound = true;
+      }
     }
   } catch (err) {
     console.error("SSR CategoryPage error:", err);
+  }
+
+  if (redirectToSlug) {
+    permanentRedirect(`/faucets/${encodeURIComponent(redirectToSlug)}`);
+  }
+
+  if (shouldReturnNotFound) {
+    notFound();
   }
 
   return (

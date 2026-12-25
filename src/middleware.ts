@@ -14,7 +14,16 @@ const ADMIN_ROLES = new Set([
 ]);
 
 export async function middleware(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname, search, searchParams } = request.nextUrl;
+
+  // Helper to strip legacy Laravel CSRF / spam search params when redirecting
+  const buildCleanSearch = () => {
+    if (!search) return "";
+    const cleaned = new URLSearchParams(searchParams.toString());
+    cleaned.delete("_token");
+    const str = cleaned.toString();
+    return str ? `?${str}` : "";
+  };
 
   // ── 0. Enforce Preferred Domain (non-www: https://rnvalves.com) with 301 ────
   const rawHost =
@@ -29,15 +38,26 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // ── 0b. Prevent /index from matching [slug] and colliding with root / ISR cache ──
+  // ── 0a. Permanently kill legacy Laravel /search-product spam target (410 Gone) ──
   const lowerPath = pathname.toLowerCase();
+  if (lowerPath === "/search-product" || lowerPath.startsWith("/search-product/")) {
+    return new NextResponse("Gone", {
+      status: 410,
+      headers: {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "public, max-age=86400",
+      },
+    });
+  }
+
+  // ── 0b. Prevent /index from matching [slug] and colliding with root / ISR cache ──
   if (
     lowerPath === "/index" ||
     lowerPath === "/index.html" ||
     lowerPath === "/index.php" ||
     lowerPath === "/index.htm"
   ) {
-    return NextResponse.redirect(new URL(`/${search}`, request.url), 301);
+    return NextResponse.redirect(new URL(`/${buildCleanSearch()}`, request.url), 301);
   }
 
   // ── 0c. Redirect Legacy PHP / Google Indexed Product & Category Paths (301) ──
@@ -45,31 +65,32 @@ export async function middleware(request: NextRequest) {
   if (lowerPath.startsWith("/index.php/")) {
     const stripped = pathname.slice("/index.php".length) || "/";
     const strippedLower = stripped.toLowerCase();
+    const cleanSearch = buildCleanSearch();
 
     // If it is /index.php/product/... or /index.php/products/... -> redirect directly to /faucets/subcat/product
     const prodMatch = stripped.match(/^\/products?\/(?:[^/]+\/)?([^/]+)\/([^/]+)\/?$/i);
     if (prodMatch) {
       return NextResponse.redirect(
-        new URL(`/faucets/${prodMatch[1]}/${prodMatch[2]}${search}`, request.url),
+        new URL(`/faucets/${prodMatch[1]}/${prodMatch[2]}${cleanSearch}`, request.url),
         301
       );
     }
     const singleProdMatch = stripped.match(/^\/products?\/([^/]+)\/?$/i);
     if (singleProdMatch) {
       return NextResponse.redirect(
-        new URL(`/faucets/all/${singleProdMatch[1]}${search}`, request.url),
+        new URL(`/faucets/all/${singleProdMatch[1]}${cleanSearch}`, request.url),
         301
       );
     }
     const subMatch = stripped.match(/^\/(?:subcategory|sub-category|category|categories|collection|collections)\/(?:[^/]+\/)?([^/]+)\/?$/i);
     if (subMatch && !strippedLower.startsWith("/admin")) {
       return NextResponse.redirect(
-        new URL(`/faucets/${subMatch[1]}${search}`, request.url),
+        new URL(`/faucets/${subMatch[1]}${cleanSearch}`, request.url),
         301
       );
     }
 
-    return NextResponse.redirect(new URL(`${stripped}${search}`, request.url), 301);
+    return NextResponse.redirect(new URL(`${stripped}${cleanSearch}`, request.url), 301);
   }
 
   // 1b. Legacy Laravel /posts/{slug} or /post/{slug} or /blog/{slug} -> redirect to /blogs/{slug}
@@ -81,11 +102,12 @@ export async function middleware(request: NextRequest) {
     const segments = pathname.split("/").filter(Boolean);
     if (segments.length >= 2) {
       const targetSlug = segments[segments.length - 1];
+      const cleanSearch = buildCleanSearch();
       if (targetSlug.toLowerCase() === "blogs" || targetSlug.toLowerCase() === "blog") {
-        return NextResponse.redirect(new URL(`/blogs${search}`, request.url), 301);
+        return NextResponse.redirect(new URL(`/blogs${cleanSearch}`, request.url), 301);
       }
       return NextResponse.redirect(
-        new URL(`/blogs/${targetSlug}${search}`, request.url),
+        new URL(`/blogs/${targetSlug}${cleanSearch}`, request.url),
         301
       );
     }
@@ -98,17 +120,18 @@ export async function middleware(request: NextRequest) {
   //   /product/wall-mounted-sink-cock-with-swivel-spout-flange-rnama32g09
   if (lowerPath.startsWith("/product/") || lowerPath.startsWith("/products/")) {
     const segments = pathname.split("/").filter(Boolean); // ["product", ...]
+    const cleanSearch = buildCleanSearch();
     if (segments.length >= 3) {
       const productSlug = segments[segments.length - 1];
       const subcatSlug = segments[segments.length - 2];
       return NextResponse.redirect(
-        new URL(`/faucets/${subcatSlug}/${productSlug}${search}`, request.url),
+        new URL(`/faucets/${subcatSlug}/${productSlug}${cleanSearch}`, request.url),
         301
       );
     } else if (segments.length === 2) {
       const productSlug = segments[1];
       return NextResponse.redirect(
-        new URL(`/faucets/all/${productSlug}${search}`, request.url),
+        new URL(`/faucets/all/${productSlug}${cleanSearch}`, request.url),
         301
       );
     }
@@ -128,7 +151,7 @@ export async function middleware(request: NextRequest) {
     if (segments.length >= 2) {
       const targetSlug = segments[segments.length - 1];
       return NextResponse.redirect(
-        new URL(`/faucets/${targetSlug}${search}`, request.url),
+        new URL(`/faucets/${targetSlug}${buildCleanSearch()}`, request.url),
         301
       );
     }
@@ -158,6 +181,17 @@ export async function middleware(request: NextRequest) {
 
   // ── 2. Response with Production Security Headers ────────────────────────────
   const response = NextResponse.next();
+
+  // Prevent search-result pages & spam query-param URLs (?search=, ?q=, ?_token=) from ever being indexed
+  if (
+    lowerPath === "/search" ||
+    lowerPath.startsWith("/search/") ||
+    searchParams.has("search") ||
+    searchParams.has("q") ||
+    searchParams.has("_token")
+  ) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 
   // Never cache admin HTML or RSC payloads across deployments (prevents stale ChunkLoadError)
   if (pathname.startsWith("/admin")) {

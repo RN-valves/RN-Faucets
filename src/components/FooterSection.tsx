@@ -234,7 +234,7 @@ export default function FooterSection({ data }: FooterSectionProps) {
               <a href={`mailto:${email1Text}`} style={{ color: "rgba(255,255,255,0.85)", textDecoration: "none" }}>{email1Text}</a>
             </p>
             <p style={{ fontSize: 14, margin: 0 }}>
-              <a href="https://www.rnvalves.com" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.85)", textDecoration: "none" }}>www.rnvalves.com</a>
+              <a href="https://rnvalves.com" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.85)", textDecoration: "none" }}>rnvalves.com</a>
             </p>
             {/* Social icons */}
             <div style={{ display: "flex", gap: 10, marginTop: 24, flexWrap: "wrap" }}>

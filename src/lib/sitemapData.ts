@@ -113,33 +113,36 @@ export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
       })
         .select("slug id updatedAt")
         .lean(),
-      Blog.find({ status: "Published" })
+      Blog.find({
+        status: "Published",
+        robots: { $not: /noindex/i },
+      })
         .select("slug id updatedAt publishedAt")
         .lean(),
     ]);
 
     const categoryUrls: SitemapUrlEntry[] = (categories || [])
-      .filter((c: any) => Boolean(c.slug || c.id))
+      .filter((c: any) => Boolean(String(c.slug || "").trim()))
       .map((c: any) => ({
-        loc: `${SITE_BASE_URL}/faucets/${encodeURIComponent(String(c.slug || c.id))}`,
+        loc: `${SITE_BASE_URL}/faucets/${encodeURIComponent(String(c.slug).trim())}`,
         lastmod: c.updatedAt ? new Date(c.updatedAt).toISOString() : nowIso,
         changefreq: "weekly",
         priority: "0.85",
       }));
 
     const subcategoryUrls: SitemapUrlEntry[] = (subcategories || [])
-      .filter((s: any) => Boolean(s.slug || s.id))
+      .filter((s: any) => Boolean(String(s.slug || "").trim()))
       .map((s: any) => ({
-        loc: `${SITE_BASE_URL}/faucets/${encodeURIComponent(String(s.slug || s.id))}`,
+        loc: `${SITE_BASE_URL}/faucets/${encodeURIComponent(String(s.slug).trim())}`,
         lastmod: s.updatedAt ? new Date(s.updatedAt).toISOString() : nowIso,
         changefreq: "weekly",
         priority: "0.8",
       }));
 
     const blogUrls: SitemapUrlEntry[] = (blogs || [])
-      .filter((b: any) => Boolean(b.slug || b.id))
+      .filter((b: any) => Boolean(String(b.slug || "").trim()))
       .map((b: any) => ({
-        loc: `${SITE_BASE_URL}/blogs/${encodeURIComponent(String(b.slug || b.id))}`,
+        loc: `${SITE_BASE_URL}/blogs/${encodeURIComponent(String(b.slug).trim())}`,
         lastmod: b.updatedAt
           ? new Date(b.updatedAt).toISOString()
           : b.publishedAt

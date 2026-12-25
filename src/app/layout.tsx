@@ -139,7 +139,7 @@ const organizationSchemaJsonLd = {
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "RN Valves & Faucets Product Catalogue",
-        url: "https://rnvalves.com/catalogue",
+        url: "https://rnvalves.com/catalogues",
       },
     },
     {
@@ -149,11 +149,6 @@ const organizationSchemaJsonLd = {
       name: "RN Valves & Faucets",
       publisher: {
         "@id": "https://rnvalves.com/#organization",
-      },
-      potentialAction: {
-        "@type": "SearchAction",
-        target: "https://rnvalves.com/search?q={search_term_string}",
-        "query-input": "required name=search_term_string",
       },
     },
     {

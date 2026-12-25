@@ -4,6 +4,16 @@ Disallow: /admin/
 Disallow: /api/admin/
 Disallow: /checkout
 Disallow: /login-user
+Disallow: /login
+Disallow: /account/
+Disallow: /search
+Disallow: /search-product
+Disallow: /*?search=
+Disallow: /*&search=
+Disallow: /*?q=
+Disallow: /*&q=
+Disallow: /*?_token=
+Disallow: /*&_token=
 Disallow: /.well-known/-/
 
 # Explicitly welcome AI search & shopping agents
