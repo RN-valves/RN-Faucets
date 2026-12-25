@@ -6,11 +6,14 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, ShoppingBag, Check } from "lucide-react";
 import { addToCart } from "@/utils/cart";
 import CardSnowCap from "@/components/CardSnowCap";
+import { getProductPath } from "@/lib/productUrl";
 
 export interface OtherProductItem {
   id?: string;
   _id?: string;
   name: string;
+  urlKey?: string;
+  slug?: string;
   code?: string;
   skuCode?: string;
   article?: string;
@@ -186,7 +189,7 @@ export default function OtherProductsSection({
               ? Math.round(((mrp - sellingPrice) / mrp) * 100)
               : 0;
             const isAdded = Boolean(addedIds[itemKey]);
-            const targetUrl = `/faucets/${categorySlug}/${encodeURIComponent(item.code || item.id || itemKey)}`;
+            const targetUrl = getProductPath(item, categorySlug);
 
             return (
               <div key={itemKey} className="other-product-card">

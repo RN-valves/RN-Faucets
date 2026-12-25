@@ -5,6 +5,7 @@ import Product from "@/models/Product";
 import { requireAdminAuth, escapeRegex } from "@/lib/security";
 import { getOrSetCache } from "@/lib/redis";
 import { invalidateCatalogueAndHeaderCache } from "@/lib/catalogueData";
+import { buildProductSlug } from "@/lib/productUrl";
 
 function buildProductFilter(rawId: string) {
   const id = decodeURIComponent(rawId).trim();
@@ -263,7 +264,7 @@ export async function PUT(
     }
 
     const filter = buildProductFilter(id);
-    const currentProd = await Product.findOne(filter).select("_id code skuCode gallery").lean();
+    const currentProd = await Product.findOne(filter).select("_id id name code skuCode urlKey gallery").lean();
     if (!currentProd) {
       return NextResponse.json({ error: `Product not found with identifier: ${id}` }, { status: 404 });
     }
@@ -296,6 +297,25 @@ export async function PUT(
           );
         }
       }
+    }
+
+    // Ensure urlKey stays clean, lowercase, hyphenated SEO slug
+    if (body.urlKey !== undefined) {
+      const trimmedKey = String(body.urlKey || "").trim();
+      body.urlKey = buildProductSlug({
+        urlKey: trimmedKey || undefined,
+        name: body.name || (currentProd as any).name,
+        code: body.code || (currentProd as any).code,
+        skuCode: body.skuCode || (currentProd as any).skuCode,
+        id: (currentProd as any).id,
+      });
+    } else if (!(currentProd as any).urlKey) {
+      body.urlKey = buildProductSlug({
+        name: body.name || (currentProd as any).name,
+        code: body.code || (currentProd as any).code,
+        skuCode: body.skuCode || (currentProd as any).skuCode,
+        id: (currentProd as any).id,
+      });
     }
 
     // If admin updates main image without passing a custom gallery array, sync gallery[0] with the new main image

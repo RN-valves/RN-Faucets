@@ -79,11 +79,13 @@ export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
   const staticRoutes: SitemapUrlEntry[] = [
     { loc: SITE_BASE_URL, lastmod: nowIso, changefreq: "daily", priority: "1.0" },
     { loc: `${SITE_BASE_URL}/about-us`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" },
+    { loc: `${SITE_BASE_URL}/quality`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" },
     { loc: `${SITE_BASE_URL}/r-and-d`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" },
     { loc: `${SITE_BASE_URL}/faucets`, lastmod: nowIso, changefreq: "daily", priority: "0.9" },
     { loc: `${SITE_BASE_URL}/catalogues`, lastmod: nowIso, changefreq: "weekly", priority: "0.8" },
     { loc: `${SITE_BASE_URL}/blogs`, lastmod: nowIso, changefreq: "weekly", priority: "0.8" },
     { loc: `${SITE_BASE_URL}/contact-us`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" },
+    { loc: `${SITE_BASE_URL}/enquire-now`, lastmod: nowIso, changefreq: "monthly", priority: "0.7" },
     { loc: `${SITE_BASE_URL}/business-user-registration`, lastmod: nowIso, changefreq: "monthly", priority: "0.7" },
     { loc: `${SITE_BASE_URL}/retail-user-registration`, lastmod: nowIso, changefreq: "monthly", priority: "0.6" },
     { loc: `${SITE_BASE_URL}/store-locator`, lastmod: nowIso, changefreq: "monthly", priority: "0.7" },
@@ -158,7 +160,7 @@ export async function getAllSitemapProductEntries(): Promise<SitemapUrlEntry[]> 
   const nowIso = new Date().toISOString();
   const products = await getActivePublicProducts({
     excludeOutOfStock: true,
-    selectFields: "id slug code category subcategory subcategoryId subcategoryName updatedAt",
+    selectFields: "id slug urlKey name code skuCode category subcategory subcategoryId subcategoryName updatedAt",
   });
 
   const seen = new Set<string>();

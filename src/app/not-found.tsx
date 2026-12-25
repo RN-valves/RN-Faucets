@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
+import { getProductPath } from "@/lib/productUrl";
 
 export default function NotFound() {
   const pathname = usePathname() || "";
@@ -35,20 +36,7 @@ export default function NotFound() {
         if (prodRes.ok) {
           const prodData = await prodRes.json();
           if (prodData && !prodData.error && !cancelled) {
-            const subSlug =
-              String(
-                prodData.subcategorySlug ||
-                  prodData.subcategoryName ||
-                  prevSegment ||
-                  prodData.category ||
-                  "collection"
-              )
-                .toLowerCase()
-                .trim()
-                .replace(/[^a-z0-9]+/g, "-")
-                .replace(/(^-|-$)/g, "") || "collection";
-            const prodId = prodData.code || prodData.skuCode || prodData.id || lastSegment;
-            router.replace(`/faucets/${encodeURIComponent(subSlug)}/${encodeURIComponent(prodId)}`);
+            router.replace(getProductPath(prodData, prevSegment));
             return;
           }
         }
@@ -87,15 +75,7 @@ export default function NotFound() {
             if (Array.isArray(items) && items.length > 0 && !cancelled) {
               if (items.length === 1) {
                 const p = items[0];
-                const subSlug =
-                  String(p.subcategorySlug || p.subcategoryName || p.category || "collection")
-                    .toLowerCase()
-                    .trim()
-                    .replace(/[^a-z0-9]+/g, "-")
-                    .replace(/(^-|-$)/g, "") || "collection";
-                router.replace(
-                  `/faucets/${encodeURIComponent(subSlug)}/${encodeURIComponent(p.code || p.skuCode || p.id)}`
-                );
+                router.replace(getProductPath(p));
                 return;
               }
               router.replace(`/faucets/all?q=${encodeURIComponent(cleanQuery)}`);

@@ -28,6 +28,7 @@ import {
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
 import OtherProductsSection from "@/components/OtherProductsSection";
+import { getProductPath } from "@/lib/productUrl";
 import { addToCart } from "@/utils/cart";
 
 const FEATURE_TILES = [
@@ -121,8 +122,7 @@ function AlsoLikeProductCard({
   category: string;
 }) {
   const router = useRouter();
-  const itemKey = item.id || item.code || item.skuCode;
-  const targetUrl = `/faucets/${category}/${itemKey}`;
+  const targetUrl = getProductPath(item, category);
 
   return (
     <article
@@ -880,7 +880,7 @@ export default function ProductDetailClient({
     setIsSwitchingVariant(true);
 
     if (typeof window !== "undefined" && targetRouteId) {
-      window.history.pushState(null, "", `/faucets/${category}/${encodeURIComponent(targetRouteId)}`);
+      window.history.pushState(null, "", getProductPath(variant, category));
     }
 
     try {
@@ -889,6 +889,9 @@ export default function ProductDetailClient({
       if (res.ok) {
         const fullData = await res.json();
         if (fullData && !fullData.error) {
+          if (typeof window !== "undefined") {
+            window.history.replaceState(null, "", getProductPath(fullData, category));
+          }
           setDbProduct(fullData);
           setIsSwitchingVariant(false);
           return;
@@ -1639,7 +1642,7 @@ export default function ProductDetailClient({
                   <div className="variant-grid">
                     {variantProducts.map((variant: any) => {
                       const vId = variant.id || variant.code;
-                      const vRouteId = variant.code || variant.skuCode || variant.id;
+                      const vHref = getProductPath(variant, category);
                       const vName = variant.colorName || variant.name?.split(" - ")[0] || "Standard";
                       const vImg = variant.image || "/api/media/website/catalogue/products/default/image.webp";
                       const isCurrentColor =
@@ -1649,7 +1652,7 @@ export default function ProductDetailClient({
                       return (
                         <Link
                           key={vId}
-                          href={`/faucets/${category}/${encodeURIComponent(String(vRouteId))}`}
+                          href={vHref}
                           scroll={false}
                           onClick={(e) => handleVariantSwitch(variant, e)}
                           style={{
@@ -1748,7 +1751,7 @@ export default function ProductDetailClient({
                     {sizeProducts.length > 0 ? (
                       sizeProducts.map((variant: any) => {
                         const vId = String(variant.id || variant.code);
-                        const vRouteId = String(variant.code || variant.skuCode || variant.id);
+                        const vHref = getProductPath(variant, category);
                         const vSize = (variant.size || "Standard").trim();
                         const isSelected = String(product.id) === vId || vSize === product.size;
                         const vPrice = Number((variant.inSelling && Number(variant.inSelling) > 0) ? variant.inSelling : (variant.price || product.price || 0));
@@ -1756,7 +1759,7 @@ export default function ProductDetailClient({
                         return (
                           <Link
                             key={vId || vSize}
-                            href={`/faucets/${category}/${encodeURIComponent(vRouteId)}`}
+                            href={vHref}
                             scroll={false}
                             aria-label={`Select size ${vSize}${vPrice > 0 ? ` — ₹${vPrice}` : ""}`}
                             aria-current={isSelected ? "true" : undefined}

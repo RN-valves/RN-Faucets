@@ -10,7 +10,7 @@ import { getOrSetCache } from "@/lib/redis";
 export const revalidate = 300; // ISR: Pre-render and cache for 5 minutes
 
 const PRODUCT_SELECT_FIELDS =
-  "id code skuCode name image price inMrp inSelling size article colorName category categoryId categoryName categorySlug subcategory subcategoryId subcategoryName subcategorySlug collectionName series slug displayOrder createdAt";
+  "id code skuCode urlKey name image price inMrp inSelling size article colorName category categoryId categoryName categorySlug subcategory subcategoryId subcategoryName subcategorySlug collectionName series slug displayOrder createdAt";
 
 async function resolveCategoryMetaFromCache(category: string) {
   const [catsCached, subsCached] = await Promise.all([
@@ -100,7 +100,7 @@ export default async function CategoryPage({
   let initialSubcategories: any[] = [];
 
   try {
-    const cacheKey = `rn:catalogue:category-page:v1:${(category || "all").trim().toLowerCase()}`;
+    const cacheKey = `rn:catalogue:category-page:v2:${(category || "all").trim().toLowerCase()}`;
     const { data } = await getOrSetCache(
       cacheKey,
       300,

@@ -4,6 +4,7 @@ import Product from "@/models/Product";
 import { getPublicCategoriesCached, getPublicSubcategoriesCached } from "@/lib/catalogueData";
 import { getOrSetCache } from "@/lib/redis";
 import { escapeRegex } from "@/lib/security";
+import { getCanonicalProductUrl } from "@/lib/productUrl";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,7 @@ function formatProduct(p: any, includeExtended = false) {
     inStock,
     status: p.status || "In Stock",
     image: toAbsUrl(p.image),
-    url: `${SITE_URL}/faucets/${catSeg}/${encodeURIComponent(sku)}`,
+    url: getCanonicalProductUrl(p, catSeg),
   };
 
   if (includeExtended) {

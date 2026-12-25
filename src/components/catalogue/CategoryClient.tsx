@@ -9,6 +9,7 @@ import FooterSection from "@/components/FooterSection";
 import CardSnowCap from "@/components/CardSnowCap";
 import { SlidersHorizontal, X, Search, RotateCcw, Loader2 } from "lucide-react";
 import { getCachedCategoryOrSubcategory, preheatImage, preloadCatalogueData } from "@/utils/catalogueCache";
+import { getProductPath } from "@/lib/productUrl";
 
 // Convert human size strings (e.g. 1/2", 3/4", 15mm, 25mm, 4", 100mm) into comparable numeric mm values
 function parseSizeValue(sizeStr: string): number {
@@ -2560,11 +2561,7 @@ export default function CategoryClient({
                     const articleNo = product.article || product.code || product.skuCode || "";
                     const sizeVal = product.size || "";
                     const priceVal = getProductPrice(product);
-                    const catSegment = (product.subcategoryId || product.category || category || "all")
-                      .toString()
-                      .toLowerCase()
-                      .replace(/\s+/g, "-");
-                    const productUrl = `/faucets/${catSegment}/${encodeURIComponent(prodCode)}`;
+                    const productUrl = getProductPath(product, category);
 
                     return (
                       <article

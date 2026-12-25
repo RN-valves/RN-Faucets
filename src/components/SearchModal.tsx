@@ -9,6 +9,7 @@ import {
   preloadCatalogueData,
   subscribeCatalogueCache,
 } from "@/utils/catalogueCache";
+import { getProductPath } from "@/lib/productUrl";
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -18,6 +19,9 @@ interface SearchModalProps {
 interface ProductItem {
   id: string;
   code?: string;
+  skuCode?: string;
+  urlKey?: string;
+  slug?: string;
   name: string;
   price?: number;
   inSelling?: number;
@@ -346,12 +350,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     (product: ProductItem) => {
       saveRecentSearch(product.name);
       onClose();
-      const catSegment = (product.subcategoryId || product.category || "all")
-        .toString()
-        .toLowerCase()
-        .replace(/\s+/g, "-");
-      const prodCode = product.code || product.id;
-      router.push(`/faucets/${encodeURIComponent(catSegment)}/${encodeURIComponent(prodCode)}`);
+      router.push(getProductPath(product));
     },
     [onClose, router, recentSearches]
   );

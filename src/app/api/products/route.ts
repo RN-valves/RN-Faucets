@@ -6,6 +6,7 @@ import Category from "@/models/Category";
 import { requireAdminAuth, escapeRegex } from "@/lib/security";
 import { getOrSetCache } from "@/lib/redis";
 import { invalidateCatalogueAndHeaderCache } from "@/lib/catalogueData";
+import { buildProductSlug } from "@/lib/productUrl";
 
 export async function GET(request: Request) {
   try {
@@ -636,7 +637,13 @@ export async function POST(request: Request) {
       assignedId = String(maxNum > 0 ? maxNum + 1 : 9915);
     }
 
-    const urlKey = body.urlKey || (body.name ? body.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") : assignedId.toLowerCase());
+    const urlKey = buildProductSlug({
+      urlKey: body.urlKey,
+      name: body.name,
+      code,
+      skuCode,
+      id: assignedId,
+    });
 
     let subcategoryId = body.subcategoryId || "";
     let subcategoryName = body.subcategoryName || body.subcategory || "";

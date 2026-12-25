@@ -8,6 +8,7 @@ import SupportLinksSection from "@/components/SupportLinksSection";
 import FooterSection from "@/components/FooterSection";
 import HomeClient from "@/components/home/HomeClient";
 import CardSnowCap from "@/components/CardSnowCap";
+import { getProductPath } from "@/lib/productUrl";
 
 const DEFAULT_HERO_IMAGE =
   "/api/media/website/catalogue/products/default/image.webp";
@@ -57,20 +58,7 @@ export default function DynamicCategoryPage({ params }: { params: Promise<{ slug
           if (prodSingleRes.ok) {
             const prodSingleData = await prodSingleRes.json();
             if (prodSingleData && !prodSingleData.error) {
-              const subSlug = String(
-                prodSingleData.subcategorySlug ||
-                  prodSingleData.subcategoryName ||
-                  prodSingleData.category ||
-                  "collection"
-              )
-                .toLowerCase()
-                .trim()
-                .replace(/[^a-z0-9]+/g, "-")
-                .replace(/(^-|-$)/g, "") || "collection";
-              const prodIdentifier = prodSingleData.code || prodSingleData.skuCode || prodSingleData.id || slug;
-              window.location.replace(
-                `/faucets/${encodeURIComponent(subSlug)}/${encodeURIComponent(prodIdentifier)}`
-              );
+              window.location.replace(getProductPath(prodSingleData));
               return;
             }
           }

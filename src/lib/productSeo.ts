@@ -5,8 +5,14 @@ import Category from "@/models/Category";
 import Subcategory from "@/models/Subcategory";
 import { escapeRegex } from "@/lib/security";
 import { getOrSetCache } from "@/lib/redis";
+import {
+  SITE_BASE_URL,
+  buildProductSlug,
+  getCanonicalProductUrl,
+  slugifyUrlSegment,
+} from "@/lib/productUrl";
 
-export const SITE_BASE_URL = "https://rnvalves.com";
+export { SITE_BASE_URL, buildProductSlug };
 export const BRAND_NAME = "RN Valves & Faucets";
 
 export const INACTIVE_STATUSES = [
@@ -23,14 +29,7 @@ export const SITEMAP_EXCLUDED_STATUSES = [
 ];
 
 export function slugifySegment(str: string): string {
-  return (
-    String(str || "collection")
-      .toLowerCase()
-      .trim()
-      .replace(/&/g, "and")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "") || "collection"
-  );
+  return slugifyUrlSegment(str, "collection");
 }
 
 /**
@@ -94,15 +93,7 @@ export function resolveCanonicalProductUrl(
   product: any,
   fallbackCategory?: string
 ): string {
-  const catSlug = slugifySegment(
-    product?.subcategoryName ||
-      product?.subcategory ||
-      fallbackCategory ||
-      product?.category ||
-      "collection"
-  );
-  const identifier = String(product?.slug || product?.id || product?.code || "").trim();
-  return `${SITE_BASE_URL}/faucets/${catSlug}/${encodeURIComponent(identifier)}`;
+  return getCanonicalProductUrl(product, fallbackCategory);
 }
 
 export function isProductInStock(product: any): boolean {
