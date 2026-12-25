@@ -19,6 +19,9 @@ import {
   ExternalLink,
   Upload,
   Link2,
+  Unlink,
+  Pencil,
+  X,
   Image as ImageIcon,
   Code2,
   Eye,
@@ -162,6 +165,7 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
   const featuredFileRef = useRef<HTMLInputElement>(null);
   const inlineImageFileRef = useRef<HTMLInputElement>(null);
   const savedRangeRef = useRef<Range | null>(null);
+  const activeAnchorRef = useRef<HTMLAnchorElement | null>(null);
   const draftKey =
     mode === "edit" && (initialBlog?._id || initialBlog?.id)
       ? `rn_blog_draft_${initialBlog._id || initialBlog.id}`
@@ -217,6 +221,7 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
   const [showLinkBar, setShowLinkBar] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkText, setLinkText] = useState("");
+  const [activeLinkInfo, setActiveLinkInfo] = useState<{ href: string; text: string } | null>(null);
   const [showInlineImgBar, setShowInlineImgBar] = useState(false);
   const [inlineImgUrl, setInlineImgUrl] = useState("");
   const [inlineImgAlt, setInlineImgAlt] = useState("");
@@ -386,10 +391,72 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
   );
 
   // WYSIWYG Toolbar Commands
+  const findAnchorFromNode = (node: Node | null): HTMLAnchorElement | null => {
+    if (!node || !editorRef.current) return null;
+    const el = node.nodeType === 1 ? (node as HTMLElement) : node.parentElement;
+    const anchor = el?.closest("a") as HTMLAnchorElement | null;
+    if (anchor && editorRef.current.contains(anchor)) return anchor;
+    return null;
+  };
+
+  const findAnchorsInRange = (range: Range | null): HTMLAnchorElement[] => {
+    if (!range || !editorRef.current) return [];
+    const found: HTMLAnchorElement[] = [];
+    const direct =
+      findAnchorFromNode(range.startContainer) ||
+      findAnchorFromNode(range.endContainer) ||
+      findAnchorFromNode(range.commonAncestorContainer);
+    if (direct) found.push(direct);
+    const allAnchors = Array.from(editorRef.current.querySelectorAll("a"));
+    for (const a of allAnchors) {
+      try {
+        if (!found.includes(a) && range.intersectsNode(a)) {
+          found.push(a);
+        }
+      } catch {}
+    }
+    return found;
+  };
+
+  const inspectActiveLink = (rangeOverride?: Range | null) => {
+    if (editorMode !== "visual" || !editorRef.current) {
+      activeAnchorRef.current = null;
+      setActiveLinkInfo(null);
+      return null;
+    }
+    const sel = window.getSelection();
+    const range =
+      rangeOverride ??
+      (sel && sel.rangeCount > 0 && editorRef.current.contains(sel.anchorNode)
+        ? sel.getRangeAt(0)
+        : savedRangeRef.current);
+
+    if (!range) {
+      activeAnchorRef.current = null;
+      setActiveLinkInfo(null);
+      return null;
+    }
+
+    const anchors = findAnchorsInRange(range);
+    const anchor = anchors[0] || null;
+    activeAnchorRef.current = anchor;
+    if (anchor) {
+      setActiveLinkInfo({
+        href: anchor.getAttribute("href") || "",
+        text: anchor.textContent || "",
+      });
+    } else {
+      setActiveLinkInfo(null);
+    }
+    return anchor;
+  };
+
   const saveEditorSelection = () => {
     const sel = window.getSelection();
     if (sel && sel.rangeCount > 0 && editorRef.current?.contains(sel.anchorNode)) {
-      savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+      const cloned = sel.getRangeAt(0).cloneRange();
+      savedRangeRef.current = cloned;
+      inspectActiveLink(cloned);
     }
   };
 
@@ -412,6 +479,77 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
     editorRef.current.focus();
     document.execCommand(command, false, value);
     syncFromEditorDom();
+    saveEditorSelection();
+  };
+
+  const unwrapAnchorElement = (anchor: HTMLAnchorElement) => {
+    const parent = anchor.parentNode;
+    if (!parent) return;
+    const frag = document.createDocumentFragment();
+    while (anchor.firstChild) {
+      frag.appendChild(anchor.firstChild);
+    }
+    parent.replaceChild(frag, anchor);
+  };
+
+  const handleRemoveLink = () => {
+    if (editorMode !== "visual" || !editorRef.current) {
+      showToast("error", "Switch to Visual Editor to remove links.");
+      return;
+    }
+
+    editorRef.current.focus();
+    const sel = window.getSelection();
+    const currentRange =
+      sel && sel.rangeCount > 0 && editorRef.current.contains(sel.anchorNode)
+        ? sel.getRangeAt(0)
+        : savedRangeRef.current;
+
+    const anchorsToRemove = new Set<HTMLAnchorElement>();
+    if (activeAnchorRef.current && editorRef.current.contains(activeAnchorRef.current)) {
+      anchorsToRemove.add(activeAnchorRef.current);
+    }
+    for (const a of findAnchorsInRange(currentRange)) {
+      anchorsToRemove.add(a);
+    }
+
+    if (anchorsToRemove.size === 0) {
+      showToast("error", "Click inside or select a link first to remove it.");
+      return;
+    }
+
+    anchorsToRemove.forEach((a) => unwrapAnchorElement(a));
+    activeAnchorRef.current = null;
+    setActiveLinkInfo(null);
+    setLinkUrl("");
+    setLinkText("");
+    setShowLinkBar(false);
+    syncFromEditorDom();
+    showToast(
+      "success",
+      anchorsToRemove.size > 1
+        ? `Removed ${anchorsToRemove.size} links (text preserved).`
+        : "Link removed — text preserved."
+    );
+  };
+
+  const openLinkEditorBar = (forceOpen = false) => {
+    saveEditorSelection();
+    const existingAnchor =
+      activeAnchorRef.current && editorRef.current?.contains(activeAnchorRef.current)
+        ? activeAnchorRef.current
+        : inspectActiveLink();
+
+    if (existingAnchor) {
+      setLinkText(existingAnchor.textContent || "");
+      setLinkUrl(existingAnchor.getAttribute("href") || "");
+    } else {
+      const selText = window.getSelection()?.toString() || "";
+      setLinkText(selText);
+      setLinkUrl("");
+    }
+    setShowInlineImgBar(false);
+    setShowLinkBar((prev) => (forceOpen ? true : !prev));
   };
 
   const handleInsertLink = () => {
@@ -419,14 +557,38 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
     if (!href) return;
     if (editorMode === "visual" && editorRef.current) {
       editorRef.current.focus();
-      restoreEditorSelection();
-      const label = linkText.trim() || href;
+      const existingAnchor =
+        activeAnchorRef.current && editorRef.current.contains(activeAnchorRef.current)
+          ? activeAnchorRef.current
+          : null;
       const isExternal = /^https?:\/\//i.test(href) && !href.includes("rnvalves.com");
-      const html = `<a href="${escapeHtmlStr(href)}"${
-        isExternal ? ' target="_blank" rel="noopener noreferrer"' : ""
-      }>${escapeHtmlStr(label)}</a>`;
-      document.execCommand("insertHTML", false, html);
-      syncFromEditorDom();
+
+      if (existingAnchor) {
+        // Update existing <a> in place (no duplicate/nested links)
+        existingAnchor.setAttribute("href", href);
+        if (linkText.trim()) {
+          existingAnchor.textContent = linkText.trim();
+        }
+        if (isExternal) {
+          existingAnchor.setAttribute("target", "_blank");
+          existingAnchor.setAttribute("rel", "noopener noreferrer");
+        } else {
+          existingAnchor.removeAttribute("target");
+          existingAnchor.removeAttribute("rel");
+        }
+        setActiveLinkInfo({ href, text: existingAnchor.textContent || "" });
+        syncFromEditorDom();
+        showToast("success", "Link updated.");
+      } else {
+        restoreEditorSelection();
+        const label = linkText.trim() || href;
+        const html = `<a href="${escapeHtmlStr(href)}"${
+          isExternal ? ' target="_blank" rel="noopener noreferrer"' : ""
+        }>${escapeHtmlStr(label)}</a>`;
+        document.execCommand("insertHTML", false, html);
+        syncFromEditorDom();
+        showToast("success", "Link inserted.");
+      }
     } else {
       const label = linkText.trim() || href;
       setContentHtml((prev) => `${prev}<a href="${escapeHtmlStr(href)}">${escapeHtmlStr(label)}</a>`);
@@ -1241,21 +1403,43 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
                       e.preventDefault();
                       saveEditorSelection();
                     }}
-                    onClick={() => {
-                      saveEditorSelection();
-                      const selText = window.getSelection()?.toString() || "";
-                      if (selText) setLinkText(selText);
-                      setShowInlineImgBar(false);
-                      setShowLinkBar((p) => !p);
-                    }}
+                    onClick={() => openLinkEditorBar(false)}
                     style={{
                       ...toolbarBtnStyle,
-                      borderColor: showLinkBar ? brandBlue : border,
-                      color: showLinkBar ? brandBlue : textMain,
+                      borderColor: showLinkBar || activeLinkInfo ? brandBlue : border,
+                      color: showLinkBar || activeLinkInfo ? brandBlue : textMain,
+                      background:
+                        activeLinkInfo && !showLinkBar
+                          ? isDark
+                            ? "rgba(0, 119, 182, 0.16)"
+                            : "#F0F9FF"
+                          : cardBg,
                     }}
-                    title="Insert Link"
+                    title={activeLinkInfo ? "Edit Selected Link" : "Insert Link"}
                   >
-                    <Link2 size={14} /> Link
+                    <Link2 size={14} /> {activeLinkInfo ? "Edit Link" : "Link"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      saveEditorSelection();
+                    }}
+                    onClick={handleRemoveLink}
+                    style={{
+                      ...toolbarBtnStyle,
+                      borderColor: activeLinkInfo ? "#DC2626" : border,
+                      color: activeLinkInfo ? "#DC2626" : textMuted,
+                      background: activeLinkInfo
+                        ? isDark
+                          ? "rgba(220, 38, 38, 0.16)"
+                          : "#FEF2F2"
+                        : cardBg,
+                    }}
+                    title="Remove Link (Unlink selected text or cursor link)"
+                  >
+                    <Unlink size={14} /> Unlink
                   </button>
 
                   <button
@@ -1315,7 +1499,102 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
                   </button>
                 </div>
 
-                {/* Inline Link Insertion Drawer */}
+                {/* Active Link Quick Inspector Bar (Appears automatically when cursor is inside a link) */}
+                {editorMode === "visual" && activeLinkInfo && !showLinkBar && (
+                  <div
+                    style={{
+                      padding: "8px 14px",
+                      borderBottom: `1px solid ${border}`,
+                      background: isDark ? "rgba(0, 119, 182, 0.12)" : "#F0F9FF",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "10px",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        minWidth: 0,
+                        flex: 1,
+                      }}
+                    >
+                      <Link2 size={14} color={brandBlue} style={{ flexShrink: 0 }} />
+                      <span style={{ fontSize: "12px", fontWeight: 700, color: textMain, flexShrink: 0 }}>
+                        Active Link:
+                      </span>
+                      <a
+                        href={activeLinkInfo.href || "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: 600,
+                          color: brandBlue,
+                          textDecoration: "underline",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                          maxWidth: "380px",
+                        }}
+                        title={activeLinkInfo.href}
+                      >
+                        {activeLinkInfo.href || "(empty URL)"}
+                      </a>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => openLinkEditorBar(true)}
+                        style={{
+                          height: "28px",
+                          padding: "0 10px",
+                          borderRadius: "6px",
+                          border: `1px solid ${brandBlue}`,
+                          background: cardBg,
+                          color: brandBlue,
+                          fontSize: "11.5px",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "4px",
+                        }}
+                      >
+                        <Pencil size={12} />
+                        <span>Edit URL</span>
+                      </button>
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={handleRemoveLink}
+                        style={{
+                          height: "28px",
+                          padding: "0 10px",
+                          borderRadius: "6px",
+                          border: "1px solid #DC2626",
+                          background: "#DC2626",
+                          color: "#FFFFFF",
+                          fontSize: "11.5px",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "4px",
+                        }}
+                      >
+                        <Unlink size={12} />
+                        <span>Remove Link</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Inline Link Insertion / Edit Drawer */}
                 {showLinkBar && (
                   <div
                     style={{
@@ -1329,8 +1608,8 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
                   >
                     <div
                       style={{
-                        display: "grid",
-                        gridTemplateColumns: "1fr 1fr auto",
+                        display: "flex",
+                        flexWrap: "wrap",
                         gap: "8px",
                         alignItems: "center",
                       }}
@@ -1339,15 +1618,27 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
                         type="text"
                         value={linkText}
                         onChange={(e) => setLinkText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleInsertLink();
+                          }
+                        }}
                         placeholder="Link text (e.g. Explore PTMT Faucets)"
-                        style={{ ...fieldStyle, height: "35px", fontSize: "12.5px" }}
+                        style={{ ...fieldStyle, height: "35px", fontSize: "12.5px", flex: "1 1 180px", width: "auto" }}
                       />
                       <input
                         type="text"
                         value={linkUrl}
                         onChange={(e) => setLinkUrl(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleInsertLink();
+                          }
+                        }}
                         placeholder="/faucets/ptmt-taps-or-faucets or https://..."
-                        style={{ ...fieldStyle, height: "35px", fontSize: "12.5px" }}
+                        style={{ ...fieldStyle, height: "35px", fontSize: "12.5px", flex: "1.4 1 220px", width: "auto" }}
                       />
                       <button
                         type="button"
@@ -1362,9 +1653,55 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
                           fontSize: "12.5px",
                           fontWeight: 700,
                           cursor: "pointer",
+                          whiteSpace: "nowrap",
                         }}
                       >
-                        Insert Link
+                        {activeLinkInfo ? "Update Link" : "Insert Link"}
+                      </button>
+                      {activeLinkInfo && (
+                        <button
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={handleRemoveLink}
+                          style={{
+                            height: "35px",
+                            padding: "0 12px",
+                            borderRadius: "7px",
+                            border: "1px solid #DC2626",
+                            background: isDark ? "rgba(220, 38, 38, 0.16)" : "#FEF2F2",
+                            color: "#DC2626",
+                            fontSize: "12.5px",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "5px",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          <Unlink size={13} />
+                          <span>Remove Link</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowLinkBar(false)}
+                        title="Close"
+                        style={{
+                          height: "35px",
+                          width: "35px",
+                          borderRadius: "7px",
+                          border: `1px solid ${border}`,
+                          background: surfaceBg,
+                          color: textMuted,
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <X size={14} />
                       </button>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
@@ -1483,7 +1820,17 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
                     aria-multiline="true"
                     aria-label="Blog post content editor"
                     className="rn-blog-editor-canvas"
-                    onInput={syncFromEditorDom}
+                    onInput={() => {
+                      syncFromEditorDom();
+                      inspectActiveLink();
+                    }}
+                    onClick={(e) => {
+                      const clickedAnchor = (e.target as HTMLElement | null)?.closest("a");
+                      if (clickedAnchor && editorRef.current?.contains(clickedAnchor)) {
+                        e.preventDefault();
+                      }
+                      saveEditorSelection();
+                    }}
                     onBlur={saveEditorSelection}
                     onKeyUp={saveEditorSelection}
                     onMouseUp={saveEditorSelection}

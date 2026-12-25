@@ -155,7 +155,7 @@ export default function BlogDetailsPage() {
         .rn-blog-top-bar {
           display: flex;
           align-items: center;
-          justify-content: space-between;
+          justify-content: flex-start;
           flex-wrap: wrap;
           gap: 12px;
           margin-bottom: 28px;
@@ -175,7 +175,7 @@ export default function BlogDetailsPage() {
         .rn-blog-breadcrumb-current {
           color: #0f172a;
           font-weight: 600;
-          max-width: 280px;
+          max-width: 480px;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -479,19 +479,6 @@ export default function BlogDetailsPage() {
           margin: 0 0 20px 0;
           overflow-wrap: break-word;
         }
-        .rn-blog-bottom-back {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-          padding: 11px 20px;
-          border-radius: 8px;
-          background: #0f172a;
-          color: #ffffff;
-          font-size: 13.5px;
-          font-weight: 600;
-          text-decoration: none;
-        }
 
         /* Mobile View Refinements (<= 640px) */
         @media (max-width: 640px) {
@@ -590,37 +577,13 @@ export default function BlogDetailsPage() {
             padding: 12px 4px;
             font-size: 14px;
           }
-          .rn-blog-bottom-back {
-            width: 100%;
-          }
         }
       `}</style>
 
       <section data-header-theme="light" className="rn-blog-detail-section">
         <div style={{ maxWidth: "1280px", margin: "0 auto", width: "100%" }}>
-          {/* Top Breadcrumb + Back to Blog List (Matches Laravel .brdcrm_menu) */}
+          {/* Top Breadcrumb (Matches Laravel .brdcrm_menu) */}
           <div className="rn-blog-top-bar">
-            <Link
-              href="/blogs"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "7px 14px",
-                borderRadius: "8px",
-                border: "1px solid #E2E8F0",
-                background: "#FFFFFF",
-                color: "#0F172A",
-                fontSize: "13.5px",
-                fontWeight: 600,
-                textDecoration: "none",
-                transition: "all 0.2s ease",
-              }}
-            >
-              <ChevronLeft size={15} />
-              Back to Blog List
-            </Link>
-
             <nav aria-label="Breadcrumb" className="rn-blog-breadcrumb">
               <Link href="/" style={{ color: "#64748B", textDecoration: "none" }}>
                 Home
@@ -825,25 +788,6 @@ export default function BlogDetailsPage() {
                   className="rn-article-body"
                   dangerouslySetInnerHTML={{ __html: responsiveContentHtml }}
                 />
-
-                {/* Bottom Footer Navigation */}
-                <div
-                  style={{
-                    marginTop: "36px",
-                    paddingTop: "20px",
-                    borderTop: "1px solid #E2E8F0",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    flexWrap: "wrap",
-                    gap: "12px",
-                  }}
-                >
-                  <Link href="/blogs" className="rn-blog-bottom-back">
-                    <ChevronLeft size={16} />
-                    Back to Blog List
-                  </Link>
-                </div>
               </article>
 
               {/* Right 4-Column Sticky Sidebar (Matches Laravel .blog_right_side: Blog Categories + Recent Post) */}
