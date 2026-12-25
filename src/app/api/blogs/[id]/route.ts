@@ -59,6 +59,19 @@ export async function PUT(
     const rawBody = await request.json();
     const body = sanitizeObject(rawBody);
 
+    if (typeof body.slug === "string" && body.slug.trim()) {
+      body.slug = body.slug
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)+/g, "");
+    }
+    if (typeof body.tags === "string") {
+      body.tags = body.tags
+        .split(",")
+        .map((t: string) => t.trim())
+        .filter(Boolean);
+    }
+
     const orConditions: any[] = [{ id }, { slug: id }];
     if (mongoose.Types.ObjectId.isValid(id)) {
       orConditions.unshift({ _id: id });

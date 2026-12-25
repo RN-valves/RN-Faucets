@@ -62,15 +62,37 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Blog title is required." }, { status: 400 });
     }
 
-    const slug = body.slug || body.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
+    const baseSlug = String(body.slug || body.title)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)+/g, "");
+    let slug = baseSlug || `blog-${Date.now().toString().slice(-6)}`;
+
+    const existingSlug = await Blog.findOne({ slug }).lean();
+    if (existingSlug) {
+      slug = `${slug}-${Date.now().toString().slice(-4)}`;
+    }
+
     const id = body.id || `blog-${Date.now().toString().slice(-6)}`;
     const publishedAt = body.publishedAt || new Date().toISOString().split("T")[0];
+    const tags = Array.isArray(body.tags)
+      ? body.tags.map((t: any) => String(t).trim()).filter(Boolean)
+      : typeof body.tags === "string"
+      ? body.tags
+          .split(",")
+          .map((t: string) => t.trim())
+          .filter(Boolean)
+      : [];
 
     const newBlog = await Blog.create({
       ...body,
       id,
       slug,
+      tags,
       publishedAt,
+      status: ["Published", "Draft", "Pending Review"].includes(body.status)
+        ? body.status
+        : "Published",
     });
 
     await invalidateCache(["rn:blogs:", "rn:home:"]);
