@@ -4,8 +4,6 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import CardSnowCap from "@/components/CardSnowCap";
-import CategoriesSnowBorder from "@/components/CategoriesSnowBorder";
 
 export interface CategoryItem {
   id: number | string;
@@ -505,43 +503,6 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
           position: relative;
           display: inline-block;
         }
-        .luxury-heading-santa-cap {
-          position: absolute;
-          left: -34px;
-          top: -48px;
-          width: clamp(64px, 5vw, 82px);
-          height: auto;
-          aspect-ratio: 320 / 297;
-          pointer-events: none;
-          user-select: none;
-          z-index: 3;
-          transform-origin: 65% 80%;
-          filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
-          animation: rn-cat-cap-bob 4.4s ease-in-out infinite alternate;
-        }
-        @keyframes rn-cat-cap-bob {
-          0%   { transform: rotate(-4deg) translateY(0px); }
-          100% { transform: rotate(2deg) translateY(-2px); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .luxury-heading-santa-cap {
-            animation: none !important;
-          }
-        }
-        @media (max-width: 1023px) and (min-width: 768px) {
-          .luxury-heading-santa-cap {
-            width: 62px;
-            left: -27px;
-            top: -41px;
-          }
-        }
-        @media (max-width: 767px) {
-          .luxury-heading-santa-cap {
-            width: 52px;
-            left: -22px;
-            top: -35px;
-          }
-        }
       `}</style>
 
       {/* ── TOP HEADER (Editorial Style + EXPLORE ALL button) ── */}
@@ -563,20 +524,9 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
             marginBottom: "clamp(4px, 0.8vh, 10px)",
           }}
         >
-          {/* Two-Line Editorial Typography with Festive Santa Cap perched on top-left */}
+          {/* Two-Line Editorial Typography */}
           <div style={{ minWidth: 0, flex: 1 }}>
             <div className="luxury-heading-wrap">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/festive/santa-cap.webp"
-                alt=""
-                aria-hidden="true"
-                width={320}
-                height={297}
-                loading="lazy"
-                decoding="async"
-                className="luxury-heading-santa-cap"
-              />
               <span
                 className="luxury-heading-line1"
                 style={{
@@ -703,9 +653,6 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
                   }
                 }}
               >
-              {/* Festive Snowdrift Cap perched cleanly on top edge of each category card */}
-              <CardSnowCap variant={idx} />
-
               {/* Image Container with Smooth Primary -> Hover Cross-fade */}
               <div className="luxury-card-image-wrap">
                 {/* 1st Normal Image */}
@@ -780,9 +727,6 @@ export default function CategoriesSection({ data, initialCategories = [] }: Cate
         })
       )}
       </div>
-
-      {/* ── 4-Layer Snowdrift Border + Gliding Santa Sleigh along bottom seam ── */}
-      <CategoriesSnowBorder />
     </section>
   );
 }

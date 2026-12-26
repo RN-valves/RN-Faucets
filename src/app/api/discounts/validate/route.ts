@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       });
     }
 
-    // Check scheduled start date if present (e.g. Christmas Sale goes live 23 Dec 00:00 IST)
+    // Check scheduled start date if present
     if (discount.startsAt) {
       const startDt = new Date(discount.startsAt);
       if (!isNaN(startDt.getTime()) && startDt.getTime() > Date.now()) {
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
           valid: false,
           notStarted: true,
           startsAt: startDt.toISOString(),
-          message: `Coupon ${discount.name} goes live on ${formattedStart} at 12:00 AM IST when the Christmas Sale begins!`,
+          message: `Coupon ${discount.name} goes live on ${formattedStart} at 12:00 AM IST.`,
         });
       }
     }

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import SnowDriftIcicleEdge from "@/components/SnowDriftIcicleEdge";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -823,9 +822,6 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
           </div>
         ))}
       </div>
-
-      {/* ── Sculpted Alpine Snowdrift & Hanging Crystal Icicles along the white-to-black seam ── */}
-      <SnowDriftIcicleEdge />
     </section>
   );
 }

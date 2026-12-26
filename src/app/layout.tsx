@@ -4,7 +4,6 @@ import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import FloatingActionButtons from "@/components/FloatingActionButtons";
 import AnalyticsLoader from "@/components/AnalyticsLoader";
-import SnowfallOverlay from "@/components/SnowfallOverlay";
 import WebMCPProvider from "@/components/WebMCPProvider";
 
 const manrope = Manrope({
@@ -390,7 +389,6 @@ j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNo
         </noscript>
 
         {children}
-        <SnowfallOverlay />
         <FloatingActionButtons />
         <AnalyticsLoader />
         <WebMCPProvider />

@@ -1034,43 +1034,6 @@ export default function BestSellerCategoriesSection({
           display: inline-block;
           align-self: flex-start;
         }
-        .best-seller-santa-cap {
-          position: absolute;
-          left: -26px;
-          top: -38px;
-          width: clamp(58px, 4.4vw, 76px);
-          height: auto;
-          aspect-ratio: 320 / 297;
-          pointer-events: none;
-          user-select: none;
-          z-index: 4;
-          transform-origin: 65% 80%;
-          filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.24));
-          animation: rn-bs-cap-bob 4.4s ease-in-out infinite alternate;
-        }
-        @keyframes rn-bs-cap-bob {
-          0%   { transform: rotate(-5deg) translateY(0px); }
-          100% { transform: rotate(2deg) translateY(-2px); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .best-seller-santa-cap {
-            animation: none !important;
-          }
-        }
-        @media (max-width: 1024px) {
-          .best-seller-santa-cap {
-            width: 56px;
-            left: -18px;
-            top: -32px;
-          }
-        }
-        @media (max-width: 480px) {
-          .best-seller-santa-cap {
-            width: 46px;
-            left: -15px;
-            top: -27px;
-          }
-        }
       `}</style>
 
       {/* ── LEFT CONTENT (28% width) ── */}
@@ -1089,17 +1052,6 @@ export default function BestSellerCategoriesSection({
         }}
       >
         <div className="best-seller-heading-wrap">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/festive/santa-cap.webp"
-            alt=""
-            aria-hidden="true"
-            width={320}
-            height={297}
-            loading="lazy"
-            decoding="async"
-            className="best-seller-santa-cap"
-          />
           <h2
             className="best-seller-heading"
             style={{

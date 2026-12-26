@@ -419,8 +419,6 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
   };
 
   const inputBorder = isDarkBg ? "rgba(255, 255, 255, 0.28)" : "#cbd5e1";
-  // Translucent dark tint without backdrop-filter over hero <video> prevents macOS Metal
-  // compositor flicker caused by the animated Santa GIF forcing 12fps backdrop re-sampling.
   const inputBg = isDarkBg ? "rgba(8, 15, 28, 0.42)" : "#FFFFFF";
   const textColor = isDarkBg ? "#FFFFFF" : "#1e293b";
   const iconColor = isDarkBg ? "rgba(255, 255, 255, 0.8)" : "#64748b";
@@ -450,7 +448,7 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
           onFocus={() => setIsOpen(true)}
           placeholder={placeholder || "Search for products..."}
           aria-label="Search products"
-          className={!query ? "rn-search-input-with-santa" : "rn-search-input-plain"}
+          className="rn-search-input-plain"
           style={{
             width: "100%",
             height: "38px",
@@ -459,7 +457,7 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
             background: inputBg,
             color: textColor,
             paddingLeft: "16px",
-            paddingRight: !query ? "108px" : "40px",
+            paddingRight: "40px",
             fontSize: "13.5px",
             fontWeight: 400,
             outline: "none",
@@ -470,34 +468,6 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
             boxShadow: isOpen ? "0 4px 16px rgba(0,0,0,0.08)" : "none",
           }}
         />
-
-        {/* Mini Transparent Dancing Santa DJ GIF inside Search Pill (hides while typing) */}
-        {!query && (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            src="/festive/santa-dj-mini.gif"
-            alt=""
-            aria-hidden="true"
-            width={228}
-            height={84}
-            loading="lazy"
-            decoding="async"
-            className="rn-search-santa-gif"
-            style={{
-              position: "absolute",
-              right: "36px",
-              top: "50%",
-              transform: "translateY(-50%)",
-              height: "24px",
-              width: "auto",
-              aspectRatio: "228 / 84",
-              objectFit: "contain",
-              pointerEvents: "none",
-              userSelect: "none",
-              zIndex: 2,
-            }}
-          />
-        )}
 
         {/* Search Icon / Loader */}
         <button
@@ -591,32 +561,8 @@ export default function RNSearchBar({ isDarkBg = false }: RNSearchBarProps) {
       )}
 
       <style>{`
-        .rn-search-input-with-santa {
-          padding-right: 108px;
-        }
         .rn-search-input-plain {
           padding-right: 40px;
-        }
-        .rn-search-santa-gif {
-          position: absolute;
-          right: 36px;
-          top: 50%;
-          transform: translateY(-50%);
-          height: 24px;
-          width: auto;
-          aspect-ratio: 228 / 84;
-          object-fit: contain;
-          pointer-events: none;
-          user-select: none;
-          z-index: 2;
-        }
-        @media (max-width: 1120px) {
-          .rn-search-santa-gif {
-            display: none !important;
-          }
-          .rn-search-input-with-santa {
-            padding-right: 40px !important;
-          }
         }
         @keyframes fadeInDropdown {
           from {

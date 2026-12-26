@@ -6,7 +6,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, use, useMemo, useRef, Suspense } from "react";
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
-import CardSnowCap from "@/components/CardSnowCap";
 import { SlidersHorizontal, X, Search, RotateCcw, Loader2 } from "lucide-react";
 import { getCachedCategoryOrSubcategory, preheatImage, preloadCatalogueData } from "@/utils/catalogueCache";
 import { getProductPath } from "@/lib/productUrl";
@@ -1877,23 +1876,6 @@ export default function CategoryClient({
           min-width: 0;
         }
 
-        .category-toolbar-santa-gif {
-          display: block;
-          height: clamp(54px, 4.4vw, 68px);
-          width: auto;
-          aspect-ratio: 340 / 125;
-          object-fit: contain;
-          margin-bottom: -10px;
-          pointer-events: none;
-          user-select: none;
-          mix-blend-mode: multiply;
-          flex-shrink: 0;
-        }
-
-        .category-toolbar-santa-mobile {
-          display: none;
-        }
-
         .category-sort-wrap {
           display: flex;
           align-items: center;
@@ -1916,12 +1898,6 @@ export default function CategoryClient({
           max-width: 100%;
         }
 
-        @media (max-width: 1024px) and (min-width: 769px) {
-          .category-toolbar-santa-gif {
-            height: 48px;
-          }
-        }
-
         @media (max-width: 768px) {
           .category-toolbar-row {
             flex-direction: column;
@@ -1935,14 +1911,6 @@ export default function CategoryClient({
             width: 100%;
             border-bottom: 1px solid #f1f5f9;
             padding-bottom: 10px;
-          }
-          .category-toolbar-santa-desktop {
-            display: none !important;
-          }
-          .category-toolbar-santa-mobile {
-            display: block !important;
-            height: 40px;
-            margin-bottom: -6px;
           }
           .category-toolbar-title {
             padding: 0;
@@ -2322,33 +2290,9 @@ export default function CategoryClient({
                 Showing {Math.min(visibleCount, displayedProducts.length)} of {displayedProducts.length}
               </span>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/festive/santa-dj-squad.gif"
-              alt=""
-              aria-hidden="true"
-              width={340}
-              height={125}
-              loading="lazy"
-              decoding="async"
-              className="category-toolbar-santa-gif category-toolbar-santa-mobile"
-            />
           </div>
 
           <div className="category-toolbar-right">
-            {/* Festive Dancing Santa DJ GIF standing cleanly along the toolbar border above product cards */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/festive/santa-dj-squad.gif"
-              alt=""
-              aria-hidden="true"
-              width={340}
-              height={125}
-              loading="lazy"
-              decoding="async"
-              className="category-toolbar-santa-gif category-toolbar-santa-desktop"
-            />
-
             {/* Sort By Dropdown */}
             <div className="category-sort-wrap">
               <span
@@ -2589,7 +2533,6 @@ export default function CategoryClient({
                           router.push(productUrl);
                         }}
                       >
-                        <CardSnowCap variant={prodIdx} />
                         {/* Product Image Panel */}
                         <Link
                           href={productUrl}

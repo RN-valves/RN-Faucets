@@ -1,9 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import FooterSnowman from "@/components/FooterSnowman";
-import FooterChristmasTree from "@/components/FooterChristmasTree";
-import FooterFrostEdge from "@/components/FooterFrostEdge";
 
 /* ── Social Icons ── */
 const InstagramIcon = () => (
@@ -110,15 +107,6 @@ export default function FooterSection({ data }: FooterSectionProps) {
         fontFamily: "'Manrope','Poppins',sans-serif",
       }}
     >
-      {/* ── Crystalline hoarfrost ice fringe along the top edge of the footer ── */}
-      <FooterFrostEdge />
-
-      {/* ── Festive Snowman perched on the top-left ledge of the footer ── */}
-      <FooterSnowman />
-
-      {/* ── Festive illuminated Christmas Tree inside the bottom-right of the footer ── */}
-      <FooterChristmasTree />
-
       {/* ── Lightweight inline architectural wave backdrop (clipped inside footer bounds) ── */}
       <div
         aria-hidden="true"
@@ -169,29 +157,6 @@ export default function FooterSection({ data }: FooterSectionProps) {
         {/* Logo — top-left */}
         <div style={{ marginBottom: 32 }}>
           <Link href="/" aria-label="RN Valves & Faucets Home" style={{ position: "relative", display: "inline-block" }}>
-            {/* Festive Santa Cap perched on top-left of footer RN logo */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/festive/santa-cap.webp"
-              alt=""
-              aria-hidden="true"
-              width={320}
-              height={297}
-              loading="lazy"
-              decoding="async"
-              style={{
-                position: "absolute",
-                top: -23,
-                left: -13,
-                width: 54,
-                height: "auto",
-                pointerEvents: "none",
-                userSelect: "none",
-                zIndex: 3,
-                transform: "rotate(-4deg)",
-                filter: "drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35))",
-              }}
-            />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={footerLogo}

@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Search, ShoppingBag, User, X, Shield, LogOut } from "lucide-react";
 import SearchModal from "./SearchModal";
 import RNSearchBar from "./RNSearchBar";
-import HeaderFestiveGarland from "./HeaderFestiveGarland";
 import HeaderMegaMenu, { MegaMenuType } from "./HeaderMegaMenu";
 import { getCartItems } from "@/utils/cart";
 import { getCustomerSession, clearCustomerSession, CustomerSession } from "@/utils/customerAuth";
@@ -755,17 +754,6 @@ export default function Header({ data }: HeaderProps) {
         }}
       >
         <a href="/" aria-label="RN Valves & Faucets Home" className="rn-header-logo-link flex items-center justify-start cursor-pointer" style={{ position: "relative", display: "inline-flex" }}>
-          {/* Festive Santa Cap perched jauntily on top-left of the circular RN logo */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/festive/santa-cap.webp"
-            alt=""
-            aria-hidden="true"
-            width={320}
-            height={297}
-            decoding="async"
-            className="rn-logo-santa-cap"
-          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img 
             src={logoSrc} 
@@ -1301,9 +1289,6 @@ export default function Header({ data }: HeaderProps) {
             </span>
           </button>
         </div>
-
-        {/* ── Festive Frosted Pine Garland, Twinkling Lights, Bows & Swinging Ornaments (only on scrolled header) ── */}
-        <HeaderFestiveGarland visible={isScrolled} />
       </header>
 
       {/* ── Category Mega Menu Dropdown ── */}
@@ -1373,27 +1358,6 @@ export default function Header({ data }: HeaderProps) {
 
           .rn-floating-brand-logo.is-logo-compact {
             top: 9px !important;
-          }
-
-          .rn-logo-santa-cap {
-            position: absolute;
-            top: -23%;
-            left: -13%;
-            width: 66%;
-            height: auto;
-            aspect-ratio: 320 / 297;
-            pointer-events: none;
-            user-select: none;
-            z-index: 4;
-            transform: rotate(-4deg);
-            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.32));
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-          }
-
-          .rn-floating-brand-logo.is-logo-compact .rn-logo-santa-cap {
-            top: -19%;
-            left: -11%;
-            width: 62%;
           }
 
           .rn-header-logo-img {

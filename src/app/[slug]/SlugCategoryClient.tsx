@@ -6,7 +6,6 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import SupportLinksSection from "@/components/SupportLinksSection";
 import FooterSection from "@/components/FooterSection";
-import CardSnowCap from "@/components/CardSnowCap";
 
 const DEFAULT_HERO_IMAGE =
   "/api/media/website/catalogue/products/default/image.webp";
@@ -395,7 +394,6 @@ export default function SlugCategoryClient({
               }}
               className="subcategory-card slug-top-card group"
             >
-              <CardSnowCap variant={idx} />
               {card.isComingSoon && (
                 <span
                   style={{
@@ -513,7 +511,6 @@ export default function SlugCategoryClient({
                 }}
                 className="subcategory-card slug-top-card group"
               >
-                <CardSnowCap variant={idx} />
                 <div
                   className="product-card__image-panel"
                   style={{
@@ -610,7 +607,6 @@ export default function SlugCategoryClient({
               }}
               className="subcategory-card slug-top-card group"
             >
-              <CardSnowCap variant={idx} />
               {card.isComingSoon && (
                 <span
                   style={{

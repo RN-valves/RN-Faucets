@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ShoppingBag, Check } from "lucide-react";
 import { addToCart } from "@/utils/cart";
-import CardSnowCap from "@/components/CardSnowCap";
 import { getProductPath } from "@/lib/productUrl";
 
 export interface OtherProductItem {
@@ -193,7 +192,6 @@ export default function OtherProductsSection({
 
             return (
               <div key={itemKey} className="other-product-card">
-                <CardSnowCap variant={idx} />
                 <Link
                   href={targetUrl}
                   className="other-product-card-link"

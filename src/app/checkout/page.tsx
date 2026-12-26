@@ -722,10 +722,10 @@ export default function CheckoutPage() {
   const finalTotal = Math.max(0, totalMRP - discountAmount) + shippingFee;
   const progressToDiscount = Math.max(0, 1500 - totalMRP);
 
-  // If user switches to COD while a prepaid-only coupon (e.g. CHRISTMAS10) is applied, clear it with a clear message
+  // If user switches to COD while a prepaid-only coupon is applied, clear it with a clear message
   useEffect(() => {
     if (isCouponApplied && appliedCouponPrepaidOnly && paymentMethod === "cod") {
-      const removedCode = appliedCouponName || "CHRISTMAS10";
+      const removedCode = appliedCouponName || "This coupon";
       setIsCouponApplied(false);
       setIsManualCouponApplied(false);
       setAppliedCouponPrepaidOnly(false);
@@ -735,12 +735,12 @@ export default function CheckoutPage() {
       setDiscountFixedAmount(0);
       setCouponFeedback({
         type: "error",
-        message: `${removedCode} is valid only on Prepaid (Online Payment) orders. Switch to Online Payment to apply your Christmas discount!`,
+        message: `${removedCode} is valid only on Prepaid (Online Payment) orders. Switch to Online Payment to apply your discount!`,
       });
     }
   }, [paymentMethod, isCouponApplied, appliedCouponPrepaidOnly, appliedCouponName]);
 
-  // Auto-Apply matching eligible slab discount (never overrides manual/prepaid-only promo codes like CHRISTMAS10)
+  // Auto-Apply matching eligible slab discount (never overrides manual/prepaid-only promo codes)
   useEffect(() => {
     if (availableDiscounts.length === 0 || totalMRP <= 0 || userManuallyRemovedCoupon || isManualCouponApplied) {
       return;
@@ -1682,89 +1682,6 @@ export default function CheckoutPage() {
                     {isCheckingCoupon ? "CHECKING..." : isCouponApplied ? "REMOVE" : "APPLY"}
                   </button>
                 </div>
-
-                {/* Festive Christmas Offer Quick-Apply Chips (CHRISTMAS10 on ₹999+ & CHRISTMAS20 on ₹10,000+) */}
-                {(() => {
-                  const isChristmasLive = Date.now() >= new Date(`${new Date().getFullYear()}-12-23T00:00:00+05:30`).getTime();
-                  const offers = [
-                    {
-                      code: "CHRISTMAS20",
-                      label: "20% OFF + Free Shipping on Prepaid orders ₹10,000+",
-                      highlight: totalMRP >= 10000,
-                    },
-                    {
-                      code: "CHRISTMAS10",
-                      label: "Extra 10% OFF + Free Shipping on Prepaid orders ₹999+",
-                      highlight: totalMRP >= 999 && totalMRP < 10000,
-                    },
-                  ].filter((o) => appliedCouponName !== o.code);
-
-                  if (offers.length === 0) return null;
-
-                  return (
-                    <div style={{ marginTop: "10px", display: "flex", flexDirection: "column", gap: "8px" }}>
-                      {offers.map((offer) => (
-                        <div
-                          key={offer.code}
-                          style={{
-                            padding: "8px 10px",
-                            borderRadius: "6px",
-                            background: offer.highlight
-                              ? "linear-gradient(90deg, #fef2f2 0%, #fff7ed 100%)"
-                              : "#fafafa",
-                            border: offer.highlight ? "1px dashed #dc2626" : "1px dashed #d1d5db",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: "8px",
-                          }}
-                        >
-                          <div style={{ fontSize: "11.5px", color: "#7f1d1d", lineHeight: 1.35 }}>
-                            <strong style={{ color: "#b91c1c" }}>{offer.code}</strong> — {offer.label}
-                            {isChristmasLive ? "" : " (Live from 23 Dec)"}
-                          </div>
-                          {isChristmasLive ? (
-                            <button
-                              type="button"
-                              onClick={() => handleApplyCoupon(offer.code)}
-                              disabled={isCheckingCoupon}
-                              style={{
-                                backgroundColor: "#b91c1c",
-                                color: "#ffffff",
-                                border: "none",
-                                borderRadius: "5px",
-                                padding: "5px 10px",
-                                fontSize: "11px",
-                                fontWeight: 700,
-                                cursor: isCheckingCoupon ? "not-allowed" : "pointer",
-                                whiteSpace: "nowrap",
-                                flexShrink: 0,
-                              }}
-                            >
-                              APPLY
-                            </button>
-                          ) : (
-                            <span
-                              style={{
-                                backgroundColor: "#fee2e2",
-                                color: "#991b1b",
-                                border: "1px solid #fecaca",
-                                borderRadius: "5px",
-                                padding: "4px 8px",
-                                fontSize: "10.5px",
-                                fontWeight: 700,
-                                whiteSpace: "nowrap",
-                                flexShrink: 0,
-                              }}
-                            >
-                              LIVE 23 DEC
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })()}
 
                 {/* Feedback Message */}
                 {couponFeedback && (
