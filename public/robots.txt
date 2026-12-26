@@ -22,21 +22,6 @@ User-agent: DuckAssistBot
 User-agent: Applebot
 Allow: /
 Disallow: /cgi-bin/
-Disallow: /admin/
-Disallow: /api/admin/
-Disallow: /checkout
-Disallow: /login-user
-Disallow: /login
-Disallow: /account/
-Disallow: /search
-Disallow: /search-product
-Disallow: /*?search=
-Disallow: /*&search=
-Disallow: /*?q=
-Disallow: /*&q=
-Disallow: /*?_token=
-Disallow: /*&_token=
-Disallow: /.well-known/-/
 
 # ==========================================
 # AI Training and Content Discovery
@@ -51,21 +36,6 @@ User-agent: meta-externalagent
 User-agent: Amazonbot
 Allow: /
 Disallow: /cgi-bin/
-Disallow: /admin/
-Disallow: /api/admin/
-Disallow: /checkout
-Disallow: /login-user
-Disallow: /login
-Disallow: /account/
-Disallow: /search
-Disallow: /search-product
-Disallow: /*?search=
-Disallow: /*&search=
-Disallow: /*?q=
-Disallow: /*&q=
-Disallow: /*?_token=
-Disallow: /*&_token=
-Disallow: /.well-known/-/
 
 # ==========================================
 # All Other Crawlers
@@ -74,21 +44,6 @@ Disallow: /.well-known/-/
 User-agent: *
 Allow: /
 Disallow: /cgi-bin/
-Disallow: /admin/
-Disallow: /api/admin/
-Disallow: /checkout
-Disallow: /login-user
-Disallow: /login
-Disallow: /account/
-Disallow: /search
-Disallow: /search-product
-Disallow: /*?search=
-Disallow: /*&search=
-Disallow: /*?q=
-Disallow: /*&q=
-Disallow: /*?_token=
-Disallow: /*&_token=
-Disallow: /.well-known/-/
 
 # ==========================================
 # XML Sitemap
