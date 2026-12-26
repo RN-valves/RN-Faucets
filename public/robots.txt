@@ -1,5 +1,27 @@
-User-agent: *
+# Robots.txt for RN Valves & Faucets
+# https://rnvalves.com
+# Last updated: 2026-12-26
+
+# ==========================================
+# Search Engines and AI Search Crawlers
+# ==========================================
+
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Googlebot-News
+User-agent: Googlebot-Video
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: DuckDuckBot
+User-agent: DuckAssistBot
+User-agent: Applebot
 Allow: /
+Disallow: /cgi-bin/
 Disallow: /admin/
 Disallow: /api/admin/
 Disallow: /checkout
@@ -16,23 +38,60 @@ Disallow: /*?_token=
 Disallow: /*&_token=
 Disallow: /.well-known/-/
 
-# Explicitly welcome AI search & shopping agents
+# ==========================================
+# AI Training and Content Discovery
+# ==========================================
+
 User-agent: GPTBot
-Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
 User-agent: Google-Extended
+User-agent: ClaudeBot
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: Amazonbot
 Allow: /
+Disallow: /cgi-bin/
+Disallow: /admin/
+Disallow: /api/admin/
+Disallow: /checkout
+Disallow: /login-user
+Disallow: /login
+Disallow: /account/
+Disallow: /search
+Disallow: /search-product
+Disallow: /*?search=
+Disallow: /*&search=
+Disallow: /*?q=
+Disallow: /*&q=
+Disallow: /*?_token=
+Disallow: /*&_token=
+Disallow: /.well-known/-/
+
+# ==========================================
+# All Other Crawlers
+# ==========================================
+
+User-agent: *
+Allow: /
+Disallow: /cgi-bin/
+Disallow: /admin/
+Disallow: /api/admin/
+Disallow: /checkout
+Disallow: /login-user
+Disallow: /login
+Disallow: /account/
+Disallow: /search
+Disallow: /search-product
+Disallow: /*?search=
+Disallow: /*&search=
+Disallow: /*?q=
+Disallow: /*&q=
+Disallow: /*?_token=
+Disallow: /*&_token=
+Disallow: /.well-known/-/
+
+# ==========================================
+# XML Sitemap
+# ==========================================
 
 Sitemap: https://rnvalves.com/sitemap.xml
