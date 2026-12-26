@@ -208,7 +208,7 @@ const organizationSchemaJsonLd = {
       },
     },
     {
-      "@type": "Manufacturer",
+      "@type": "Organization",
       "@id": "https://rnvalves.com/#manufacturer",
       name: "RN Valves & Faucets",
       brand: {
@@ -217,94 +217,62 @@ const organizationSchemaJsonLd = {
         logo: "https://rnvalves.com/logo.png",
         url: "https://rnvalves.com",
       },
-      makesOffer: [
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Product",
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "RN Valves & Faucets Product Lines",
+        url: "https://rnvalves.com/faucets",
+        itemListElement: [
+          {
+            "@type": "OfferCatalog",
             name: "PTMT Taps",
             description:
               "High Grade Engineering Polymer taps that are rust-resistant, corrosion-resistant with superior performance and smooth water flow.",
-            category: "Bathroom Fittings",
-            material: "PTMT (Poly Tetra Methylene Terephthalate)",
-            brand: { "@type": "Brand", name: "RN Valves & Faucets" },
-            url: "https://rnvalves.com",
+            url: "https://rnvalves.com/faucets/ptmt-taps-or-faucets",
           },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Product",
+          {
+            "@type": "OfferCatalog",
             name: "CP Taps & Faucets",
             description:
               "Chrome Plated taps and faucets with luxury finish, corrosion-resistant nickel coating.",
-            category: "Bathroom Fittings",
-            material: "Chrome Plated Brass",
-            brand: { "@type": "Brand", name: "RN Valves & Faucets" },
-            url: "https://rnvalves.com",
+            url: "https://rnvalves.com/faucets/cp-faucets",
           },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Product",
+          {
+            "@type": "OfferCatalog",
             name: "Sensor Faucets",
             description:
               "RN Automatic Touchless Sensor Faucets for hygienic, hands-free water flow.",
-            category: "Smart Bathroom Fittings",
-            brand: { "@type": "Brand", name: "RN Valves & Faucets" },
-            url: "https://rnvalves.com",
+            url: "https://rnvalves.com/faucets",
           },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Product",
+          {
+            "@type": "OfferCatalog",
             name: "Showers & Overhead Showers",
             description:
               "Wide range of showers including overhead showers with adjustable water pressure settings.",
-            category: "Bathroom Fittings",
-            brand: { "@type": "Brand", name: "RN Valves & Faucets" },
-            url: "https://rnvalves.com",
+            url: "https://rnvalves.com/faucets/showers",
           },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Product",
+          {
+            "@type": "OfferCatalog",
             name: "CP Bathroom Accessories",
             description:
               "Complete range of bathroom accessories including soap baskets, towel shelves, towel rings, paper holders across collections: Black Beauty, Stone Series, Rose Series, Gold Ceramic, and more.",
-            category: "Bathroom Accessories",
-            brand: { "@type": "Brand", name: "RN Valves & Faucets" },
             url: "https://rnvalves.com/cp-accessories",
           },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Product",
+          {
+            "@type": "OfferCatalog",
             name: "Valves",
             description:
               "Durable plumbing valves for residential and commercial applications.",
-            category: "Plumbing Hardware",
-            brand: { "@type": "Brand", name: "RN Valves & Faucets" },
-            url: "https://rnvalves.com",
+            url: "https://rnvalves.com/faucets",
           },
-        },
-        {
-          "@type": "Offer",
-          itemOffered: {
-            "@type": "Product",
+          {
+            "@type": "OfferCatalog",
             name: "Allied Products",
             description:
               "Teflon tape, tap cleaner and other allied plumbing products.",
-            category: "Plumbing Accessories",
-            brand: { "@type": "Brand", name: "RN Valves & Faucets" },
             url: "https://rnvalves.com/allied-product",
           },
-        },
-      ],
+        ],
+      },
     },
     {
       "@type": "FAQPage",
@@ -353,7 +321,7 @@ const organizationSchemaJsonLd = {
         { "@type": "ListItem", position: 3, name: "CP Accessories", item: "https://rnvalves.com/cp-accessories" },
         { "@type": "ListItem", position: 4, name: "Allied Products", item: "https://rnvalves.com/allied-product" },
         { "@type": "ListItem", position: 5, name: "Health & Hygiene", item: "https://rnvalves.com/health-hygiene" },
-        { "@type": "ListItem", position: 6, name: "Catalogue", item: "https://rnvalves.com/catalogue" },
+        { "@type": "ListItem", position: 6, name: "Catalogue", item: "https://rnvalves.com/catalogues" },
         { "@type": "ListItem", position: 7, name: "Contact Us", item: "https://rnvalves.com/contact-us" },
       ],
     },

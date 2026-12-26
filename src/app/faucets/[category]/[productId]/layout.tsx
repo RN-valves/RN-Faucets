@@ -159,32 +159,32 @@ export default async function ProductDetailLayout({
 
       if (effectivePrice > 0) {
         offer.price = effectivePrice.toFixed(2);
+
+        const subcat =
+          product.subcategoryName || product.subcategory || product.category || "Bath Fittings";
+
+        jsonLd = {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.name,
+          sku,
+          ...(mpn ? { mpn } : {}),
+          image: Array.from(imageSet),
+          description:
+            product.description?.trim() ||
+            `${product.name} by ${BRAND_NAME} (${subcat})`,
+          category: [product.category, product.subcategoryName || product.subcategory]
+            .filter(Boolean)
+            .join(" > "),
+          ...(product.colorName ? { color: product.colorName } : {}),
+          ...(product.material ? { material: product.material } : {}),
+          brand: {
+            "@type": "Brand",
+            name: BRAND_NAME,
+          },
+          offers: offer,
+        };
       }
-
-      const subcat =
-        product.subcategoryName || product.subcategory || product.category || "Bath Fittings";
-
-      jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        name: product.name,
-        sku,
-        ...(mpn ? { mpn } : {}),
-        image: Array.from(imageSet),
-        description:
-          product.description?.trim() ||
-          `${product.name} by ${BRAND_NAME} (${subcat})`,
-        category: [product.category, product.subcategoryName || product.subcategory]
-          .filter(Boolean)
-          .join(" > "),
-        ...(product.colorName ? { color: product.colorName } : {}),
-        ...(product.material ? { material: product.material } : {}),
-        brand: {
-          "@type": "Brand",
-          name: BRAND_NAME,
-        },
-        offers: offer,
-      };
     }
   } catch {
     // Ignore SSR schema errors and render children normally
