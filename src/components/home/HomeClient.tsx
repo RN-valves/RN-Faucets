@@ -14,6 +14,7 @@ import { useDesktopSectionSnap } from "@/hooks/useDesktopSectionSnap";
 
 // Dynamic loading for heavy below-the-fold sections (Massive mobile CPU & TBT boost)
 const WhyBuySection = dynamic(() => import("@/components/WhyBuySection"), { ssr: true });
+const PtmtLeaderStatsSection = dynamic(() => import("@/components/PtmtLeaderStatsSection"), { ssr: true });
 const InstagramReelsSection = dynamic(() => import("@/components/InstagramReelsSection"), { ssr: false });
 const RNSupportSection = dynamic(() => import("@/components/RNSupportSection"), { ssr: true });
 const BlogsSection = dynamic(() => import("@/components/BlogsSection"), { ssr: true });
@@ -531,6 +532,15 @@ export default function HomeClient({
               justify-content: center;
               background: #FFFFFF;
             }
+            .rn-desktop-snap-5 {
+              min-height: 100vh;
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              padding-top: 66px;
+              box-sizing: border-box;
+              background: #FFFFFF;
+            }
           }
           .rn-hero-overlay-content {
             position: absolute;
@@ -880,8 +890,9 @@ export default function HomeClient({
           <AvailableAtSection />
         </div>
 
-        {/* ── 5. Why Choose RN Valves & Faucets (Desktop 100vh snap slide 5) ── */}
-        <div ref={snapSec5Ref} style={{ width: "100%", background: "#FFFFFF" }}>
+        {/* ── 5. India's No. 1 PTMT Brand + Why Choose RN Valves & Faucets (One unified 100vh desktop snap slide) ── */}
+        <div ref={snapSec5Ref} className="rn-desktop-snap-5" style={{ width: "100%", background: "#FFFFFF" }}>
+          <PtmtLeaderStatsSection />
           <WhyBuySection data={homeSetting?.whyBuySection} />
         </div>
       </div>

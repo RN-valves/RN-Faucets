@@ -632,30 +632,39 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
         }
         @media (min-width: 1025px) {
           .why-buy-section {
-            min-height: 68vh;
+            min-height: auto;
             display: flex;
             flex-direction: column;
             justify-content: flex-start;
-            padding: clamp(78px, 10vh, 96px) clamp(118px, 12.5vw, 220px) clamp(112px, 14vh, 138px) !important;
+            padding: clamp(26px, 3.2vh, 40px) clamp(118px, 12.5vw, 220px) clamp(32px, 4.2vh, 48px) !important;
           }
           .why-buy-heading {
             position: relative;
             z-index: 8;
-            margin-bottom: clamp(20px, 2.8vh, 34px) !important;
+            font-size: clamp(28px, 2.8vw, 42px) !important;
+            margin-bottom: clamp(18px, 2.4vh, 28px) !important;
           }
           .why-buy-grid {
             position: relative;
             z-index: 8;
           }
+          .why-icon-wrap {
+            height: clamp(74px, 8.2vh, 92px);
+            margin-bottom: 8px;
+          }
+          .why-icon-svg {
+            width: clamp(72px, 8vh, 90px);
+            height: clamp(72px, 8vh, 90px);
+          }
         }
         @media (min-width: 1680px) {
           .why-buy-section {
-            padding: clamp(82px, 10.5vh, 98px) clamp(64px, 5vw, 96px) clamp(110px, 13vh, 134px) !important;
+            padding: clamp(28px, 3.4vh, 42px) clamp(64px, 5vw, 96px) clamp(34px, 4.5vh, 52px) !important;
           }
         }
         @media (max-width: 1279px) and (min-width: 1025px) {
           .why-buy-section {
-            padding: 76px 112px 124px !important;
+            padding: 24px 112px 32px !important;
           }
           .why-buy-col {
             padding-right: 18px !important;
@@ -664,13 +673,13 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
             padding-left: 18px !important;
           }
           .why-buy-heading {
-            font-size: 38px !important;
-            margin-bottom: 28px !important;
+            font-size: 32px !important;
+            margin-bottom: 20px !important;
           }
         }
         @media (max-width: 1024px) {
           .why-buy-section {
-            padding: 68px 36px 168px !important;
+            padding: 48px 36px 72px !important;
           }
           .why-buy-heading,
           .why-buy-grid {
@@ -688,7 +697,7 @@ export default function WhyBuySection({ data }: WhyBuySectionProps) {
         }
         @media (max-width: 680px) {
           .why-buy-section {
-            padding: 56px 24px 136px !important;
+            padding: 40px 24px 64px !important;
           }
           .why-buy-grid {
             display: flex !important;
