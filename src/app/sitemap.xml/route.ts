@@ -20,7 +20,19 @@ export async function GET() {
 
     const sitemaps: Array<{ loc: string; lastmod: string }> = [
       {
-        loc: `${SITE_BASE_URL}/sitemaps/pages.xml`,
+        loc: `${SITE_BASE_URL}/sitemaps/static-pages.xml`,
+        lastmod: nowIso,
+      },
+      {
+        loc: `${SITE_BASE_URL}/sitemaps/categories.xml`,
+        lastmod: nowIso,
+      },
+      {
+        loc: `${SITE_BASE_URL}/sitemaps/collections.xml`,
+        lastmod: nowIso,
+      },
+      {
+        loc: `${SITE_BASE_URL}/sitemaps/blogs.xml`,
         lastmod: nowIso,
       },
     ];
@@ -43,10 +55,15 @@ export async function GET() {
     });
   } catch (err) {
     console.error("Sitemap index generation error:", err);
+    const nowIso = new Date().toISOString();
     const fallbackXml = buildSitemapIndexXml([
       {
-        loc: `${SITE_BASE_URL}/sitemaps/pages.xml`,
-        lastmod: new Date().toISOString(),
+        loc: `${SITE_BASE_URL}/sitemaps/static-pages.xml`,
+        lastmod: nowIso,
+      },
+      {
+        loc: `${SITE_BASE_URL}/sitemaps/blogs.xml`,
+        lastmod: nowIso,
       },
     ]);
     return new NextResponse(fallbackXml, {

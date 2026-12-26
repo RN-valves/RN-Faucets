@@ -76,15 +76,16 @@ export function buildSitemapIndexXml(
 // Stable release date for static pages so Google does not ignore lastmod
 const STATIC_LASTMOD = "2026-12-26T00:00:00.000Z";
 
-export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
-  const staticRoutes: SitemapUrlEntry[] = [
+export function getStaticSitemapEntries(): SitemapUrlEntry[] {
+  return [
     { loc: SITE_BASE_URL, lastmod: STATIC_LASTMOD, changefreq: "daily", priority: "1.0" },
     { loc: `${SITE_BASE_URL}/about-us`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.8" },
     { loc: `${SITE_BASE_URL}/quality`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.8" },
     { loc: `${SITE_BASE_URL}/r-and-d`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.8" },
     { loc: `${SITE_BASE_URL}/faucets`, lastmod: STATIC_LASTMOD, changefreq: "daily", priority: "0.9" },
+    { loc: `${SITE_BASE_URL}/faucets/all`, lastmod: STATIC_LASTMOD, changefreq: "daily", priority: "0.9" },
     { loc: `${SITE_BASE_URL}/catalogues`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.8" },
-    { loc: `${SITE_BASE_URL}/blogs`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.8" },
+    { loc: `${SITE_BASE_URL}/blogs`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.85" },
     { loc: `${SITE_BASE_URL}/contact-us`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.8" },
     { loc: `${SITE_BASE_URL}/enquire-now`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
     { loc: `${SITE_BASE_URL}/business-user-registration`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
@@ -99,56 +100,88 @@ export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
     { loc: `${SITE_BASE_URL}/terms-conditions`, lastmod: STATIC_LASTMOD, changefreq: "yearly", priority: "0.4" },
     { loc: `${SITE_BASE_URL}/site-map`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.5" },
   ];
+}
 
+export async function getCategorySitemapEntries(): Promise<SitemapUrlEntry[]> {
   try {
     await connectDB();
-    const [categories, subcategories, blogs] = await Promise.all([
-      Category.find({
-        status: { $ne: "Inactive" },
-        isVisibleWebsite: { $ne: false },
-      })
-        .select("slug id updatedAt")
-        .lean(),
-      Subcategory.find({
-        status: { $ne: "Inactive" },
-        isVisibleWebsite: { $ne: false },
-      })
-        .select("slug id updatedAt")
-        .lean(),
-      Blog.find({
-        status: "Published",
-        robots: { $not: /noindex/i },
-      })
-        .select("slug id updatedAt publishedAt")
-        .lean(),
-    ]);
+    const categories = await Category.find({
+      status: { $ne: "Inactive" },
+      isVisibleWebsite: { $ne: false },
+    })
+      .select("slug id updatedAt")
+      .lean();
 
-    const rootCategoryUrls: SitemapUrlEntry[] = (categories || [])
-      .filter((c: any) => Boolean(String(c.slug || "").trim()))
-      .map((c: any) => ({
-        loc: `${SITE_BASE_URL}/${encodeURIComponent(String(c.slug).trim())}`,
-        lastmod: c.updatedAt ? new Date(c.updatedAt).toISOString() : STATIC_LASTMOD,
-        changefreq: "weekly",
-        priority: "0.85",
-      }));
+    const entries: SitemapUrlEntry[] = [];
+    for (const c of categories || []) {
+      const slug = String((c as any).slug || "").trim();
+      if (!slug) continue;
+      const lastmod = (c as any).updatedAt
+        ? new Date((c as any).updatedAt).toISOString()
+        : STATIC_LASTMOD;
+      const encoded = encodeURIComponent(slug);
+      entries.push(
+        {
+          loc: `${SITE_BASE_URL}/${encoded}`,
+          lastmod,
+          changefreq: "weekly",
+          priority: "0.85",
+        },
+        {
+          loc: `${SITE_BASE_URL}/faucets/${encoded}`,
+          lastmod,
+          changefreq: "weekly",
+          priority: "0.85",
+        }
+      );
+    }
+    return entries;
+  } catch (err) {
+    console.error("Category sitemap generation error:", err);
+    return [];
+  }
+}
 
-    const categoryUrls: SitemapUrlEntry[] = (categories || [])
-      .filter((c: any) => Boolean(String(c.slug || "").trim()))
-      .map((c: any) => ({
-        loc: `${SITE_BASE_URL}/faucets/${encodeURIComponent(String(c.slug).trim())}`,
-        lastmod: c.updatedAt ? new Date(c.updatedAt).toISOString() : STATIC_LASTMOD,
-        changefreq: "weekly",
-        priority: "0.85",
-      }));
+export async function getCollectionSitemapEntries(): Promise<SitemapUrlEntry[]> {
+  try {
+    await connectDB();
+    const subcategories = await Subcategory.find({
+      status: { $ne: "Inactive" },
+      isVisibleWebsite: { $ne: false },
+    })
+      .select("slug id updatedAt")
+      .lean();
 
-    const subcategoryUrls: SitemapUrlEntry[] = (subcategories || [])
+    return (subcategories || [])
       .filter((s: any) => Boolean(String(s.slug || "").trim()))
       .map((s: any) => ({
         loc: `${SITE_BASE_URL}/faucets/${encodeURIComponent(String(s.slug).trim())}`,
         lastmod: s.updatedAt ? new Date(s.updatedAt).toISOString() : STATIC_LASTMOD,
-        changefreq: "weekly",
+        changefreq: "weekly" as const,
         priority: "0.8",
       }));
+  } catch (err) {
+    console.error("Collection sitemap generation error:", err);
+    return [];
+  }
+}
+
+export async function getBlogSitemapEntries(): Promise<SitemapUrlEntry[]> {
+  const indexEntry: SitemapUrlEntry = {
+    loc: `${SITE_BASE_URL}/blogs`,
+    lastmod: STATIC_LASTMOD,
+    changefreq: "weekly",
+    priority: "0.85",
+  };
+  try {
+    await connectDB();
+    const blogs = await Blog.find({
+      status: "Published",
+      robots: { $not: /noindex/i },
+    })
+      .select("slug id updatedAt publishedAt")
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .lean();
 
     const blogUrls: SitemapUrlEntry[] = (blogs || [])
       .filter((b: any) => Boolean(String(b.slug || "").trim()))
@@ -159,15 +192,25 @@ export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
           : b.publishedAt
           ? new Date(b.publishedAt).toISOString()
           : STATIC_LASTMOD,
-        changefreq: "monthly",
-        priority: "0.7",
+        changefreq: "monthly" as const,
+        priority: "0.75",
       }));
 
-    return [...staticRoutes, ...rootCategoryUrls, ...categoryUrls, ...subcategoryUrls, ...blogUrls];
+    return [indexEntry, ...blogUrls];
   } catch (err) {
-    console.error("Pages sitemap generation fallback:", err);
-    return staticRoutes;
+    console.error("Blog sitemap generation error:", err);
+    return [indexEntry];
   }
+}
+
+export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
+  const staticRoutes = getStaticSitemapEntries();
+  const [categoryUrls, collectionUrls, blogUrls] = await Promise.all([
+    getCategorySitemapEntries(),
+    getCollectionSitemapEntries(),
+    getBlogSitemapEntries(),
+  ]);
+  return [...staticRoutes, ...categoryUrls, ...collectionUrls, ...blogUrls];
 }
 
 export async function getAllSitemapProductEntries(): Promise<SitemapUrlEntry[]> {
