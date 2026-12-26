@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, ArrowRight } from "lucide-react";
 import {
@@ -354,9 +355,9 @@ export default function HeaderMegaMenu({
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleNavigate(`/faucets/${catInfo.slug}`)}
+            <Link
+              href={`/faucets/${encodeURIComponent(catInfo.slug)}`}
+              onClick={onClose}
               style={{
                 background: "transparent",
                 border: "none",
@@ -369,6 +370,7 @@ export default function HeaderMegaMenu({
                 fontWeight: 600,
                 padding: "4px 8px",
                 borderRadius: "4px",
+                textDecoration: "none",
                 transition: "all 0.15s ease",
               }}
               onMouseEnter={(e) => {
@@ -380,7 +382,7 @@ export default function HeaderMegaMenu({
             >
               <span>{catInfo.exploreLabel}</span>
               <ArrowRight size={14} />
-            </button>
+            </Link>
           </div>
 
           {/* Columns of Subcategories / Collections */}
@@ -406,20 +408,22 @@ export default function HeaderMegaMenu({
                   {col.map((sub) => {
                     const isActive = hoveredSub?.id === sub.id;
                     return (
-                      <div
+                      <Link
                         key={sub.id || sub.slug}
+                        href={`/faucets/${encodeURIComponent(sub.slug)}`}
                         className={`rn-megamenu-item${isActive ? " is-active" : ""}`}
+                        style={{ textDecoration: "none" }}
                         onMouseEnter={() => {
                           setHoveredSub(sub);
                           if (sub.banner || sub.image) preheatImage(sub.banner || sub.image);
                         }}
-                        onClick={() => handleNavigate(`/faucets/${sub.slug}`)}
+                        onClick={onClose}
                       >
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                           {sub.name}
                         </span>
                         <ChevronRight size={14} className="item-arrow" />
-                      </div>
+                      </Link>
                     );
                   })}
                 </div>
@@ -431,9 +435,11 @@ export default function HeaderMegaMenu({
         {/* Right Section: Interactive Featured Banner & Preview (Updates on hover) */}
         <div className="rn-megamenu-preview-col">
           {/* Card Media Preview */}
-          <div
+          <Link
+            href={previewLink}
             className="rn-megamenu-banner-card"
-            onClick={() => handleNavigate(previewLink)}
+            style={{ display: "block", textDecoration: "none" }}
+            onClick={onClose}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -494,7 +500,7 @@ export default function HeaderMegaMenu({
                 {previewTitle}
               </h4>
             </div>
-          </div>
+          </Link>
 
           {/* Bottom Descriptive Row with Action Link */}
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -513,9 +519,9 @@ export default function HeaderMegaMenu({
               {previewDescription}
             </p>
 
-            <button
-              type="button"
-              onClick={() => handleNavigate(previewLink)}
+            <Link
+              href={previewLink}
+              onClick={onClose}
               style={{
                 alignSelf: "flex-start",
                 background: "transparent",
@@ -529,6 +535,7 @@ export default function HeaderMegaMenu({
                 fontSize: "14px",
                 fontWeight: 700,
                 color: "#0077B6",
+                textDecoration: "none",
                 transition: "gap 0.2s ease, color 0.2s ease",
               }}
               onMouseEnter={(e) => {
@@ -540,7 +547,7 @@ export default function HeaderMegaMenu({
             >
               <span>{hoveredSub ? `View ${hoveredSub.name}` : catInfo.exploreLabel}</span>
               <ChevronRight size={15} strokeWidth={2.5} />
-            </button>
+            </Link>
           </div>
         </div>
       </div>

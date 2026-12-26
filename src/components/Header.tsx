@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight, Search, ShoppingBag, User, X, Shield, LogOut } from "lucide-react";
@@ -309,14 +310,15 @@ function CatalogueDashboard({
           </div>
 
           {activeCategory && (
-            <button
-              type="button"
-              onClick={() => handleNavigate(`/faucets/${activeCategory.slug || activeCategory.id}`)}
+            <Link
+              href={`/faucets/${encodeURIComponent(String(activeCategory.slug || activeCategory.id))}`}
+              onClick={() => onClose?.()}
               className="catalogue-view-range-btn"
+              style={{ textDecoration: "none" }}
             >
               <span>View Full Range</span>
               <ChevronRight size={15} />
-            </button>
+            </Link>
           )}
         </div>
 
@@ -341,11 +343,13 @@ function CatalogueDashboard({
               const targetSlug = sub.slug || sub.id;
 
               return (
-                <article
+                <Link
                   key={sub.id || idx}
+                  href={`/faucets/${encodeURIComponent(String(targetSlug))}`}
                   className="subcategory-card group catalogue-subcat-card"
+                  style={{ textDecoration: "none", color: "inherit" }}
                   onMouseEnter={() => preheatImage(sub.banner || sub.image)}
-                  onClick={() => handleNavigate(`/faucets/${targetSlug}`)}
+                  onClick={() => onClose?.()}
                 >
                   <div className="catalogue-card-img-panel" style={{ position: "relative" }}>
                     <Image
@@ -386,14 +390,16 @@ function CatalogueDashboard({
                       </span>
                     </div>
                   </div>
-                </article>
+                </Link>
               );
             })
           ) : (
             /* Fallback single collection exploration card if no subcategories exist */
-            <article
+            <Link
+              href={activeCategory ? `/faucets/${encodeURIComponent(String(activeCategory.slug || activeCategory.id))}` : "/faucets"}
               className="subcategory-card group catalogue-subcat-fallback-card"
-              onClick={() => activeCategory && handleNavigate(`/faucets/${activeCategory.slug || activeCategory.id}`)}
+              style={{ textDecoration: "none", color: "inherit" }}
+              onClick={() => onClose?.()}
             >
               <div className="catalogue-card-img-panel" style={{ position: "relative" }}>
                 <Image
@@ -428,7 +434,7 @@ function CatalogueDashboard({
                   <ChevronRight size={16} />
                 </div>
               </div>
-            </article>
+            </Link>
           )}
         </div>
       </div>

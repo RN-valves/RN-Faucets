@@ -73,29 +73,31 @@ export function buildSitemapIndexXml(
   ].join("\n");
 }
 
-export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
-  const nowIso = new Date().toISOString();
+// Stable release date for static pages so Google does not ignore lastmod
+const STATIC_LASTMOD = "2026-12-26T00:00:00.000Z";
 
+export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
   const staticRoutes: SitemapUrlEntry[] = [
-    { loc: SITE_BASE_URL, lastmod: nowIso, changefreq: "daily", priority: "1.0" },
-    { loc: `${SITE_BASE_URL}/about-us`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" },
-    { loc: `${SITE_BASE_URL}/quality`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" },
-    { loc: `${SITE_BASE_URL}/r-and-d`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" },
-    { loc: `${SITE_BASE_URL}/faucets`, lastmod: nowIso, changefreq: "daily", priority: "0.9" },
-    { loc: `${SITE_BASE_URL}/catalogues`, lastmod: nowIso, changefreq: "weekly", priority: "0.8" },
-    { loc: `${SITE_BASE_URL}/blogs`, lastmod: nowIso, changefreq: "weekly", priority: "0.8" },
-    { loc: `${SITE_BASE_URL}/contact-us`, lastmod: nowIso, changefreq: "monthly", priority: "0.8" },
-    { loc: `${SITE_BASE_URL}/enquire-now`, lastmod: nowIso, changefreq: "monthly", priority: "0.7" },
-    { loc: `${SITE_BASE_URL}/business-user-registration`, lastmod: nowIso, changefreq: "monthly", priority: "0.7" },
-    { loc: `${SITE_BASE_URL}/retail-user-registration`, lastmod: nowIso, changefreq: "monthly", priority: "0.6" },
-    { loc: `${SITE_BASE_URL}/store-locator`, lastmod: nowIso, changefreq: "monthly", priority: "0.7" },
-    { loc: `${SITE_BASE_URL}/career`, lastmod: nowIso, changefreq: "monthly", priority: "0.6" },
-    { loc: `${SITE_BASE_URL}/certificates`, lastmod: nowIso, changefreq: "monthly", priority: "0.6" },
-    { loc: `${SITE_BASE_URL}/corporate-social-responsibility`, lastmod: nowIso, changefreq: "monthly", priority: "0.6" },
-    { loc: `${SITE_BASE_URL}/warranty-policy`, lastmod: nowIso, changefreq: "yearly", priority: "0.5" },
-    { loc: `${SITE_BASE_URL}/privacy-policy`, lastmod: nowIso, changefreq: "yearly", priority: "0.4" },
-    { loc: `${SITE_BASE_URL}/return-refund-policy`, lastmod: nowIso, changefreq: "yearly", priority: "0.4" },
-    { loc: `${SITE_BASE_URL}/terms-conditions`, lastmod: nowIso, changefreq: "yearly", priority: "0.4" },
+    { loc: SITE_BASE_URL, lastmod: STATIC_LASTMOD, changefreq: "daily", priority: "1.0" },
+    { loc: `${SITE_BASE_URL}/about-us`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.8" },
+    { loc: `${SITE_BASE_URL}/quality`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.8" },
+    { loc: `${SITE_BASE_URL}/r-and-d`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.8" },
+    { loc: `${SITE_BASE_URL}/faucets`, lastmod: STATIC_LASTMOD, changefreq: "daily", priority: "0.9" },
+    { loc: `${SITE_BASE_URL}/catalogues`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.8" },
+    { loc: `${SITE_BASE_URL}/blogs`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.8" },
+    { loc: `${SITE_BASE_URL}/contact-us`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.8" },
+    { loc: `${SITE_BASE_URL}/enquire-now`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
+    { loc: `${SITE_BASE_URL}/business-user-registration`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
+    { loc: `${SITE_BASE_URL}/retail-user-registration`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
+    { loc: `${SITE_BASE_URL}/store-locator`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
+    { loc: `${SITE_BASE_URL}/career`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
+    { loc: `${SITE_BASE_URL}/certificates`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
+    { loc: `${SITE_BASE_URL}/corporate-social-responsibility`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
+    { loc: `${SITE_BASE_URL}/warranty-policy`, lastmod: STATIC_LASTMOD, changefreq: "yearly", priority: "0.5" },
+    { loc: `${SITE_BASE_URL}/privacy-policy`, lastmod: STATIC_LASTMOD, changefreq: "yearly", priority: "0.4" },
+    { loc: `${SITE_BASE_URL}/return-refund-policy`, lastmod: STATIC_LASTMOD, changefreq: "yearly", priority: "0.4" },
+    { loc: `${SITE_BASE_URL}/terms-conditions`, lastmod: STATIC_LASTMOD, changefreq: "yearly", priority: "0.4" },
+    { loc: `${SITE_BASE_URL}/site-map`, lastmod: STATIC_LASTMOD, changefreq: "weekly", priority: "0.5" },
   ];
 
   try {
@@ -121,11 +123,20 @@ export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
         .lean(),
     ]);
 
+    const rootCategoryUrls: SitemapUrlEntry[] = (categories || [])
+      .filter((c: any) => Boolean(String(c.slug || "").trim()))
+      .map((c: any) => ({
+        loc: `${SITE_BASE_URL}/${encodeURIComponent(String(c.slug).trim())}`,
+        lastmod: c.updatedAt ? new Date(c.updatedAt).toISOString() : STATIC_LASTMOD,
+        changefreq: "weekly",
+        priority: "0.85",
+      }));
+
     const categoryUrls: SitemapUrlEntry[] = (categories || [])
       .filter((c: any) => Boolean(String(c.slug || "").trim()))
       .map((c: any) => ({
         loc: `${SITE_BASE_URL}/faucets/${encodeURIComponent(String(c.slug).trim())}`,
-        lastmod: c.updatedAt ? new Date(c.updatedAt).toISOString() : nowIso,
+        lastmod: c.updatedAt ? new Date(c.updatedAt).toISOString() : STATIC_LASTMOD,
         changefreq: "weekly",
         priority: "0.85",
       }));
@@ -134,7 +145,7 @@ export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
       .filter((s: any) => Boolean(String(s.slug || "").trim()))
       .map((s: any) => ({
         loc: `${SITE_BASE_URL}/faucets/${encodeURIComponent(String(s.slug).trim())}`,
-        lastmod: s.updatedAt ? new Date(s.updatedAt).toISOString() : nowIso,
+        lastmod: s.updatedAt ? new Date(s.updatedAt).toISOString() : STATIC_LASTMOD,
         changefreq: "weekly",
         priority: "0.8",
       }));
@@ -147,12 +158,12 @@ export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
           ? new Date(b.updatedAt).toISOString()
           : b.publishedAt
           ? new Date(b.publishedAt).toISOString()
-          : nowIso,
+          : STATIC_LASTMOD,
         changefreq: "monthly",
         priority: "0.7",
       }));
 
-    return [...staticRoutes, ...categoryUrls, ...subcategoryUrls, ...blogUrls];
+    return [...staticRoutes, ...rootCategoryUrls, ...categoryUrls, ...subcategoryUrls, ...blogUrls];
   } catch (err) {
     console.error("Pages sitemap generation fallback:", err);
     return staticRoutes;
@@ -160,9 +171,8 @@ export async function getPagesSitemapEntries(): Promise<SitemapUrlEntry[]> {
 }
 
 export async function getAllSitemapProductEntries(): Promise<SitemapUrlEntry[]> {
-  const nowIso = new Date().toISOString();
   const products = await getActivePublicProducts({
-    excludeOutOfStock: true,
+    excludeOutOfStock: false,
     selectFields: "id slug urlKey name code skuCode category subcategory subcategoryId subcategoryName updatedAt",
   });
 
@@ -175,7 +185,7 @@ export async function getAllSitemapProductEntries(): Promise<SitemapUrlEntry[]> 
     seen.add(loc);
     entries.push({
       loc,
-      lastmod: p.updatedAt ? new Date(p.updatedAt).toISOString() : nowIso,
+      lastmod: p.updatedAt ? new Date(p.updatedAt).toISOString() : STATIC_LASTMOD,
       changefreq: "weekly",
       priority: "0.75",
     });
