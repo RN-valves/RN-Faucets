@@ -1636,7 +1636,7 @@ export default function CheckoutPage() {
                 <div style={{ display: "flex", gap: "8px" }}>
                   <input
                     type="text"
-                    placeholder="e.g. CHRISTMAS10"
+                    placeholder="Enter coupon code"
                     value={couponCode}
                     onChange={(e) => {
                       setCouponCode(e.target.value);
