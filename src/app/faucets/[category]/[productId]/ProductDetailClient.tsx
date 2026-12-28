@@ -29,6 +29,7 @@ import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
 import OtherProductsSection from "@/components/OtherProductsSection";
 import { getProductPath } from "@/lib/productUrl";
+import { resolveProductFeatureIcons } from "@/lib/productFeatureIcons";
 import { addToCart } from "@/utils/cart";
 
 const FEATURE_TILES = [
@@ -856,6 +857,16 @@ export default function ProductDetailClient({
     formatCategoryTitle(category);
 
   const displaySubcatHref = `/faucets/${category}`;
+
+  const categoryFeatureIcons = resolveProductFeatureIcons({
+    category: rawProduct?.category,
+    parentCategorySlug: parentCategory?.slug,
+    parentCategoryName: parentCategory?.name,
+    subcategoryName: rawProduct?.subcategoryName || rawProduct?.subcategory,
+    routeCategory: category,
+    material: rawProduct?.material,
+    productName: product?.name,
+  });
 
   const activeGalleryImage = product.gallery[selectedImage] ?? product.image;
 
@@ -2101,6 +2112,37 @@ export default function ProductDetailClient({
               </div>
               ── */}
 
+              {/* Category-Specific Product Key Feature Icons Grid (directly below Add to Cart) */}
+              {categoryFeatureIcons.length > 0 && (
+                <div className="ptmt-feature-icons-section">
+                  <div
+                    className={`ptmt-feature-icons-grid${
+                      categoryFeatureIcons.length === 3 || categoryFeatureIcons.length === 6
+                        ? " ptmt-feature-icons-grid--3"
+                        : ""
+                    }`}
+                  >
+                    {categoryFeatureIcons.map((item) => (
+                      <div key={item.label} className="ptmt-feature-icon-item">
+                        <div className="ptmt-feature-icon-img-wrap">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.src}
+                            alt={item.label}
+                            width={52}
+                            height={52}
+                            loading="lazy"
+                            decoding="async"
+                            className="ptmt-feature-icon-img"
+                          />
+                        </div>
+                        <span className="ptmt-feature-icon-label">{item.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="feature-grid">
                 {FEATURE_TILES.map((item) => {
                   const Icon = item.icon;
@@ -2579,6 +2621,61 @@ export default function ProductDetailClient({
           gap: 8px;
         }
 
+        .ptmt-feature-icons-section {
+          border-top: 1px solid #ececec;
+          border-bottom: 1px solid #ececec;
+          padding: 20px 0 18px;
+          margin: 4px 0 20px;
+        }
+
+        .ptmt-feature-icons-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 18px 12px;
+        }
+
+        .ptmt-feature-icons-grid--3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .ptmt-feature-icon-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          gap: 7px;
+        }
+
+        .ptmt-feature-icon-img-wrap {
+          width: 54px;
+          height: 54px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: transform 0.22s ease;
+        }
+
+        .ptmt-feature-icon-item:hover .ptmt-feature-icon-img-wrap {
+          transform: translateY(-2px);
+        }
+
+        .ptmt-feature-icon-img {
+          width: 50px;
+          height: 50px;
+          object-fit: contain;
+          mix-blend-mode: multiply;
+          display: block;
+        }
+
+        .ptmt-feature-icon-label {
+          font-family: 'Manrope', system-ui, sans-serif;
+          font-size: 11.5px;
+          font-weight: 600;
+          color: #1e293b;
+          line-height: 1.3;
+          letter-spacing: -0.005em;
+        }
+
         .feature-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2928,6 +3025,18 @@ export default function ProductDetailClient({
           }
           .variant-grid {
             grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+          .ptmt-feature-icons-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px 12px;
+          }
+          .ptmt-feature-icon-img-wrap {
+            width: 46px;
+            height: 46px;
+          }
+          .ptmt-feature-icon-img {
+            width: 44px;
+            height: 44px;
           }
           .feature-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
