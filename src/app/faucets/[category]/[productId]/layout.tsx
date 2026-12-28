@@ -8,6 +8,7 @@ import {
   resolveCanonicalProductUrl,
   resolveProductPrice,
 } from "@/lib/productSeo";
+import { calculateShippingFee } from "@/lib/shippingFee";
 
 export async function generateMetadata({
   params,
@@ -154,6 +155,15 @@ export default async function ProductDetailLayout({
       validUntil.setFullYear(validUntil.getFullYear() + 1);
       const priceValidUntil = validUntil.toISOString().split("T")[0];
 
+      const rawValidFrom = product.createdAt
+        ? new Date(product.createdAt)
+        : new Date("2026-01-01T00:00:00.000Z");
+      const validFrom = !Number.isNaN(rawValidFrom.getTime())
+        ? rawValidFrom.toISOString().split("T")[0]
+        : "2026-01-01";
+
+      const shippingRateValue = calculateShippingFee(effectivePrice, "online");
+
       const offer: Record<string, any> = {
         "@type": "Offer",
         url: canonicalUrl,
@@ -162,10 +172,38 @@ export default async function ProductDetailLayout({
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
         itemCondition: "https://schema.org/NewCondition",
+        validFrom,
         priceValidUntil,
         seller: {
           "@type": "Organization",
           name: BRAND_NAME,
+        },
+        shippingDetails: {
+          "@type": "OfferShippingDetails",
+          shippingRate: {
+            "@type": "MonetaryAmount",
+            value: shippingRateValue.toFixed(2),
+            currency: "INR",
+          },
+          shippingDestination: {
+            "@type": "DefinedRegion",
+            addressCountry: "IN",
+          },
+          deliveryTime: {
+            "@type": "ShippingDeliveryTime",
+            handlingTime: {
+              "@type": "QuantitativeValue",
+              minValue: 0,
+              maxValue: 2,
+              unitCode: "DAY",
+            },
+            transitTime: {
+              "@type": "QuantitativeValue",
+              minValue: 2,
+              maxValue: 7,
+              unitCode: "DAY",
+            },
+          },
         },
         hasMerchantReturnPolicy: {
           "@type": "MerchantReturnPolicy",
