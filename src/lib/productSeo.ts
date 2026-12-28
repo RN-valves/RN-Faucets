@@ -229,6 +229,160 @@ export async function getPublicProductByIdentifier(rawProductId: string): Promis
 }
 
 /**
+ * When a legacy/discontinued/hidden product URL is requested (e.g. old color or inactive SKU
+ * still indexed in Google), look up an active, website-visible sibling of the EXACT SAME
+ * product (matching `colorGroupId` or exact `name` + `subcategoryName`) so we can 308
+ * redirect visitors & Googlebot to the live product instead of returning a dead 404.
+ *
+ * Returns null if no exact active sibling exists (truly removed products still return 404,
+ * avoiding Soft 404s).
+ */
+export async function findActiveReplacementProduct(
+  rawProductId: string
+): Promise<any | null> {
+  const decoded = decodeURIComponent(rawProductId || "").trim();
+  if (!decoded) return null;
+
+  const { data } = await getOrSetCache(
+    `rn:seo:replacement:v1:${decoded.toLowerCase()}`,
+    300,
+    async () => {
+      await connectDB();
+      const escaped = escapeRegex(decoded);
+      const orConds: any[] = [
+        { id: decoded },
+        { slug: decoded },
+        { code: decoded },
+        { skuCode: decoded },
+        { urlKey: decoded },
+        { article: decoded },
+        { code: new RegExp(`^${escaped}$`, "i") },
+        { skuCode: new RegExp(`^${escaped}$`, "i") },
+        { urlKey: new RegExp(`^${escaped}$`, "i") },
+        { slug: new RegExp(`^${escaped}$`, "i") },
+      ];
+
+      const lastHyphenIdx = decoded.lastIndexOf("-");
+      if (lastHyphenIdx > 0 && lastHyphenIdx < decoded.length - 3) {
+        const trailingToken = decoded.slice(lastHyphenIdx + 1).trim();
+        if (/^[a-z0-9]{5,20}$/i.test(trailingToken) && /\d/.test(trailingToken)) {
+          const tokenEsc = escapeRegex(trailingToken);
+          orConds.push(
+            { code: new RegExp(`^${tokenEsc}$`, "i") },
+            { skuCode: new RegExp(`^${tokenEsc}$`, "i") },
+            { id: trailingToken }
+          );
+        }
+      }
+
+      if (!Number.isNaN(Number(decoded))) {
+        orConds.push({ id: Number(decoded) });
+      }
+      if (mongoose.isValidObjectId(decoded) && decoded.length === 24) {
+        orConds.push({ _id: new mongoose.Types.ObjectId(decoded) });
+      }
+
+      let discontinued: any = await Product.findOne({ $or: orConds })
+        .select("id code name colorGroupId subcategoryId subcategoryName category")
+        .lean();
+      if (!discontinued && !Number.isNaN(Number(decoded))) {
+        discontinued = await Product.collection.findOne({
+          $or: [
+            { id: Number(decoded) },
+            { id: decoded },
+            { idNumeric: Number(decoded) },
+          ],
+        });
+      }
+
+      if (!discontinued) return { __none: true };
+
+      const activeFilter = {
+        status: { $nin: INACTIVE_STATUSES },
+        isVisibleWebsite: { $ne: false },
+      };
+
+      const candidateQueries: any[] = [];
+      const groupId = String(discontinued.colorGroupId || "").trim();
+      const prodName = String(discontinued.name || "").trim();
+      const subName = String(discontinued.subcategoryName || "").trim();
+      const subId = String(discontinued.subcategoryId || "").trim();
+
+      if (groupId && groupId !== "-" && groupId.toLowerCase() !== "na") {
+        candidateQueries.push({ ...activeFilter, colorGroupId: groupId });
+      }
+      if (prodName && (subName || subId)) {
+        const subFilter = subId
+          ? { $or: [{ subcategoryId: subId }, ...(subName ? [{ subcategoryName: new RegExp(`^${escapeRegex(subName)}$`, "i") }] : [])] }
+          : { subcategoryName: new RegExp(`^${escapeRegex(subName)}$`, "i") };
+        candidateQueries.push({
+          ...activeFilter,
+          name: new RegExp(`^${escapeRegex(prodName)}$`, "i"),
+          ...subFilter,
+        });
+      }
+
+      for (const q of candidateQueries) {
+        const candidates: any[] = await Product.find(q)
+          .select("id code skuCode urlKey slug name subcategoryName subcategoryId subcategory category status isVisibleWebsite")
+          .sort({ stock: -1, id: 1 })
+          .limit(5)
+          .lean();
+
+        for (const cand of candidates) {
+          // Verify parent subcategory & category are active/visible
+          if (cand.subcategoryId || cand.subcategoryName) {
+            const subConds: any[] = [];
+            if (cand.subcategoryId) subConds.push({ id: String(cand.subcategoryId) });
+            if (cand.subcategoryName) {
+              subConds.push({
+                name: new RegExp(`^${escapeRegex(String(cand.subcategoryName).trim())}$`, "i"),
+              });
+            }
+            const subDoc: any = await Subcategory.findOne({ $or: subConds })
+              .select("status isVisibleWebsite")
+              .lean();
+            if (
+              subDoc &&
+              (subDoc.isVisibleWebsite === false ||
+                String(subDoc.status || "").toLowerCase() === "inactive")
+            ) {
+              continue;
+            }
+          }
+
+          if (cand.category) {
+            const catDoc: any = await Category.findOne({
+              $or: [
+                { name: new RegExp(`^${escapeRegex(String(cand.category).trim())}$`, "i") },
+                { slug: String(cand.category).trim().toLowerCase() },
+              ],
+            })
+              .select("status isVisibleWebsite")
+              .lean();
+            if (
+              catDoc &&
+              (catDoc.isVisibleWebsite === false ||
+                String(catDoc.status || "").toLowerCase() === "inactive")
+            ) {
+              continue;
+            }
+          }
+
+          return serializePlainProduct(cand);
+        }
+      }
+
+      return { __none: true };
+    },
+    300
+  );
+
+  if (!data || (data as any).__none) return null;
+  return data;
+}
+
+/**
  * Fetch all active, website-visible products whose category & subcategory are active/visible.
  * Shared across Google Merchant XML Feed and Split Sitemaps for 100% URL/catalog consistency.
  */

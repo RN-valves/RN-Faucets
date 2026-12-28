@@ -6,7 +6,10 @@ import {
   getPublicCategoriesCached,
   getPublicSubcategoriesCached,
 } from "@/lib/catalogueData";
-import { getPublicProductByIdentifier } from "@/lib/productSeo";
+import {
+  findActiveReplacementProduct,
+  getPublicProductByIdentifier,
+} from "@/lib/productSeo";
 import { getProductPath } from "@/lib/productUrl";
 import SlugCategoryClient from "./SlugCategoryClient";
 
@@ -107,22 +110,28 @@ export default async function DynamicCategoryPage({
         if (foundProduct) {
           redirectTarget = getProductPath(foundProduct);
         } else {
-          // 4. Check published Blog slug (legacy root blog links -> /blogs/{slug})
-          await connectDB();
-          const escaped = escapeRegex(decodedSlug);
-          const foundBlog: any = await Blog.findOne({
-            status: "Published",
-            $or: [
-              { slug: new RegExp(`^${escaped}$`, "i") },
-              { id: decodedSlug },
-            ],
-          })
-            .select("slug id")
-            .lean();
+          // 3b. Recover root-level discontinued SKU URLs that have an exact active sibling
+          const replacement = await findActiveReplacementProduct(decodedSlug);
+          if (replacement) {
+            redirectTarget = getProductPath(replacement);
+          } else {
+            // 4. Check published Blog slug (legacy root blog links -> /blogs/{slug})
+            await connectDB();
+            const escaped = escapeRegex(decodedSlug);
+            const foundBlog: any = await Blog.findOne({
+              status: "Published",
+              $or: [
+                { slug: new RegExp(`^${escaped}$`, "i") },
+                { id: decodedSlug },
+              ],
+            })
+              .select("slug id")
+              .lean();
 
-          if (foundBlog) {
-            const blogSlug = String(foundBlog.slug || foundBlog.id || decodedSlug).trim();
-            redirectTarget = `/blogs/${encodeURIComponent(blogSlug)}`;
+            if (foundBlog) {
+              const blogSlug = String(foundBlog.slug || foundBlog.id || decodedSlug).trim();
+              redirectTarget = `/blogs/${encodeURIComponent(blogSlug)}`;
+            }
           }
         }
       }

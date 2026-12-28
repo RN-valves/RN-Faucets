@@ -1,6 +1,9 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import ProductDetailClient from "./ProductDetailClient";
-import { getPublicProductByIdentifier } from "@/lib/productSeo";
+import {
+  findActiveReplacementProduct,
+  getPublicProductByIdentifier,
+} from "@/lib/productSeo";
 import {
   getPublicCategoriesCached,
   getPublicSubcategoriesCached,
@@ -99,7 +102,23 @@ export default async function FaucetProductPage({
       permanentRedirect(`/faucets/${encodeURIComponent(matchedCollectionSlug)}`);
     }
 
-    // Return true HTTP 404 for deleted/inactive/nonexistent products (eliminates Soft 404s)
+    // Recover legacy/discontinued color or size SKUs that have an exact active sibling
+    // of the same product in an active collection (avoids dead 404s without Soft 404s)
+    let replacementPath: string | null = null;
+    try {
+      const replacement = await findActiveReplacementProduct(productId);
+      if (replacement) {
+        replacementPath = getProductPath(replacement, category);
+      }
+    } catch {
+      replacementPath = null;
+    }
+
+    if (replacementPath) {
+      permanentRedirect(replacementPath);
+    }
+
+    // Return true HTTP 404 for truly deleted/nonexistent products (eliminates Soft 404s)
     notFound();
   }
 

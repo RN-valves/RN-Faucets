@@ -9,6 +9,8 @@ import {
   resolveProductPrice,
 } from "@/lib/productSeo";
 import { calculateShippingFee } from "@/lib/shippingFee";
+import { buildProductEditorialContent } from "@/lib/productContent";
+import { getProductCategorySlug } from "@/lib/productUrl";
 
 export async function generateMetadata({
   params,
@@ -124,6 +126,7 @@ export default async function ProductDetailLayout({
   params: Promise<{ category: string; productId: string }>;
 }) {
   let jsonLd: Record<string, any> | null = null;
+  let breadcrumbJsonLd: Record<string, any> | null = null;
 
   try {
     const { category, productId } = await params;
@@ -230,11 +233,18 @@ export default async function ProductDetailLayout({
         ].filter(Boolean);
         const schemaName =
           variantParts.length > 0 ? `${product.name} (${variantParts.join(", ")})` : product.name;
-        const rawSchemaDesc = String(product.description || "").trim();
-        const schemaDesc =
-          rawSchemaDesc.length >= 65 && rawSchemaDesc.toLowerCase() !== nameLower
-            ? rawSchemaDesc
-            : `${schemaName}${sku ? ` - Model ${sku}` : ""} from ${subcat} by ${BRAND_NAME}. Precision-engineered bath fitting with assured manufacturer warranty.`;
+        const editorial = buildProductEditorialContent({
+          name: product.name,
+          code: sku,
+          article: product.article,
+          colorName: color,
+          size,
+          material: product.material,
+          description: product.description,
+          category: product.category,
+          subcategoryName: subcat,
+          routeCategory: category,
+        });
 
         jsonLd = {
           "@context": "https://schema.org",
@@ -243,7 +253,7 @@ export default async function ProductDetailLayout({
           sku,
           ...(mpn ? { mpn } : {}),
           image: Array.from(imageSet),
-          description: schemaDesc,
+          description: editorial.description,
           category: [product.category, product.subcategoryName || product.subcategory]
             .filter(Boolean)
             .join(" > "),
@@ -256,6 +266,41 @@ export default async function ProductDetailLayout({
           offers: offer,
         };
       }
+
+      const subcatSlug = getProductCategorySlug(product, category);
+      const subcatDisplay =
+        product.subcategoryName || product.subcategory || category.replace(/-/g, " ");
+      const breadcrumbItems: Array<Record<string, any>> = [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_BASE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Faucets",
+          item: `${SITE_BASE_URL}/faucets`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: subcatDisplay,
+          item: `${SITE_BASE_URL}/faucets/${encodeURIComponent(subcatSlug)}`,
+        },
+        {
+          "@type": "ListItem",
+          position: 4,
+          name: product.name,
+          item: canonicalUrl,
+        },
+      ];
+      breadcrumbJsonLd = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: breadcrumbItems,
+      };
     }
   } catch {
     // Ignore SSR schema errors and render children normally
@@ -267,6 +312,12 @@ export default async function ProductDetailLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+      {breadcrumbJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
       )}
       {children}

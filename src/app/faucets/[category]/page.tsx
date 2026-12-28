@@ -47,10 +47,19 @@ async function resolveCategoryMetaFromCache(category: string) {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ category: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const { category } = await params;
+  const sp = await searchParams;
+  const hasNoindexQuery = Boolean(
+    sp &&
+      (sp.search !== undefined ||
+        sp.q !== undefined ||
+        sp._token !== undefined)
+  );
   let name = category.charAt(0).toUpperCase() + category.slice(1).replace(/-/g, " ");
   let description =
     "Explore our premium faucets, bathroom fittings, and sanitaryware collection at RN Valves & Faucets.";
@@ -76,6 +85,18 @@ export async function generateMetadata({
   }
 
   const canonicalUrl = `https://rnvalves.com/faucets/${encodeURIComponent(canonicalSlug)}`;
+
+  // Avoid conflicting noindex + canonical on filtered/search query URLs (?search=, ?q=, ?_token=)
+  if (hasNoindexQuery) {
+    return {
+      title: `${name} | RN Valves & Faucets`,
+      description,
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
 
   return {
     title: `${name} | RN Valves & Faucets`,

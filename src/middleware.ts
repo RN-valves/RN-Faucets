@@ -79,21 +79,21 @@ export async function middleware(request: NextRequest) {
     const prodMatch = stripped.match(/^\/products?\/(?:[^/]+\/)?([^/]+)\/([^/]+)\/?$/i);
     if (prodMatch) {
       return NextResponse.redirect(
-        new URL(`/faucets/${prodMatch[1]}/${prodMatch[2]}${cleanSearch}`, request.url),
+        new URL(`/faucets/${prodMatch[1].toLowerCase()}/${prodMatch[2].toLowerCase()}${cleanSearch}`, request.url),
         301
       );
     }
     const singleProdMatch = stripped.match(/^\/products?\/([^/]+)\/?$/i);
     if (singleProdMatch) {
       return NextResponse.redirect(
-        new URL(`/faucets/all/${singleProdMatch[1]}${cleanSearch}`, request.url),
+        new URL(`/faucets/all/${singleProdMatch[1].toLowerCase()}${cleanSearch}`, request.url),
         301
       );
     }
     const subMatch = stripped.match(/^\/(?:subcategory|sub-category|category|categories|collection|collections)\/(?:[^/]+\/)?([^/]+)\/?$/i);
     if (subMatch && !strippedLower.startsWith("/admin")) {
       return NextResponse.redirect(
-        new URL(`/faucets/${subMatch[1]}${cleanSearch}`, request.url),
+        new URL(`/faucets/${subMatch[1].toLowerCase()}${cleanSearch}`, request.url),
         301
       );
     }
@@ -130,14 +130,14 @@ export async function middleware(request: NextRequest) {
     const segments = pathname.split("/").filter(Boolean); // ["product", ...]
     const cleanSearch = buildCleanSearch();
     if (segments.length >= 3) {
-      const productSlug = segments[segments.length - 1];
-      const subcatSlug = segments[segments.length - 2];
+      const productSlug = segments[segments.length - 1].toLowerCase();
+      const subcatSlug = segments[segments.length - 2].toLowerCase();
       return NextResponse.redirect(
         new URL(`/faucets/${subcatSlug}/${productSlug}${cleanSearch}`, request.url),
         301
       );
     } else if (segments.length === 2) {
-      const productSlug = segments[1];
+      const productSlug = segments[1].toLowerCase();
       return NextResponse.redirect(
         new URL(`/faucets/all/${productSlug}${cleanSearch}`, request.url),
         301
