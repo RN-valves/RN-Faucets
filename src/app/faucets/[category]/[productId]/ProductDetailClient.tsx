@@ -32,25 +32,6 @@ import { getProductPath } from "@/lib/productUrl";
 import { resolveProductFeatureIcons } from "@/lib/productFeatureIcons";
 import { addToCart } from "@/utils/cart";
 
-const FEATURE_TILES = [
-  {
-    icon: Truck,
-    title: "Cash on Delivery",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Made in India",
-  },
-  {
-    icon: ShieldCheck,
-    title: "ISO Certified Quality",
-  },
-  {
-    icon: RefreshCcw,
-    title: "30 Days Easy Return",
-  },
-];
-
 const HELP_ITEMS = [
   {
     icon: Phone,
@@ -2142,41 +2123,6 @@ export default function ProductDetailClient({
                   </div>
                 </div>
               )}
-
-              <div className="feature-grid">
-                {FEATURE_TILES.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.title}
-                      style={{
-                        border: "1px solid #e2e2e2",
-                        minHeight: "108px",
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "10px",
-                        textAlign: "center",
-                        padding: "20px 14px",
-                      }}
-                    >
-                      <Icon size={22} color="#111111" />
-                      <span
-                        style={{
-                          fontFamily: "'Manrope', system-ui, sans-serif",
-                          fontSize: "13px",
-                          fontWeight: 700,
-                          color: "#111111",
-                          lineHeight: 1.35,
-                        }}
-                      >
-                        {item.title}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
             </div>
 
             {/* ── A++ Content Column (Commented out per user request) ──
@@ -2676,12 +2622,6 @@ export default function ProductDetailClient({
           letter-spacing: -0.005em;
         }
 
-        .feature-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 0;
-        }
-
         .a-plus-content-column {
           display: grid;
           gap: 8px;
@@ -3037,9 +2977,6 @@ export default function ProductDetailClient({
           .ptmt-feature-icon-img {
             width: 44px;
             height: 44px;
-          }
-          .feature-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
           }
         }
         @media (max-width: 360px) {
