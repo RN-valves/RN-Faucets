@@ -860,7 +860,7 @@ export default function PtmtLeaderStatsSection() {
 
       <div className="ptmt-leader-inner">
         <h2 ref={headingRef} className="ptmt-leader-heading">
-          India&apos;s No.1 PTMT Brand
+          India&apos;s No. 1 PTMT Brand
         </h2>
 
         <div ref={gridRef} className="ptmt-leader-grid">
