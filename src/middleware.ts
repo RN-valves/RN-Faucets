@@ -50,8 +50,11 @@ export async function middleware(request: NextRequest) {
     });
   }
 
-  // ── 0a2. Strip junk slash-query spam params (e.g. /?q/Y637) with 301 to clean canonical path ──
-  if (search && /^\?q\//i.test(search)) {
+  // ── 0a2. Strip junk slash-query spam params (e.g. /?q/Y637 -> Next.js encodes "/" as "%2F") ──
+  const hasSlashQSpam =
+    (search && /^\?q(?:\/|%2f)/i.test(search)) ||
+    Array.from(searchParams.keys()).some((k) => /^q\//i.test(k));
+  if (hasSlashQSpam) {
     return NextResponse.redirect(new URL(pathname || "/", request.url), 301);
   }
 
