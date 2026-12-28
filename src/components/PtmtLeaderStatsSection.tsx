@@ -560,36 +560,37 @@ export default function PtmtLeaderStatsSection() {
     >
       <style>{`
         .ptmt-leader-section {
-          padding: clamp(22px, 3vh, 36px) clamp(24px, 5vw, 96px) 0;
+          padding: clamp(28px, 3.6vh, 44px) clamp(24px, 5vw, 96px) 0;
         }
         .ptmt-leader-inner {
           max-width: 1280px;
           margin: 0 auto;
           text-align: center;
-          padding-bottom: clamp(24px, 3.2vh, 36px);
+          padding-bottom: clamp(24px, 3vh, 36px);
           border-bottom: 1px solid #E5E5E5;
         }
         .ptmt-leader-heading {
-          font-size: clamp(28px, 3vw, 44px);
+          font-size: clamp(28px, 2.8vw, 42px);
           font-weight: 400;
-          line-height: 1.12;
+          line-height: 1.14;
           letter-spacing: -0.03em;
           color: #111111;
-          margin: 0 0 clamp(22px, 3.2vh, 36px) 0;
+          margin: 0 0 clamp(20px, 2.6vh, 30px) 0;
         }
         .ptmt-leader-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          align-items: start;
-          max-width: 1140px;
+          align-items: stretch;
+          max-width: 1200px;
           margin: 0 auto;
         }
         .ptmt-leader-col {
           display: flex;
           flex-direction: column;
           align-items: center;
+          justify-content: flex-start;
           position: relative;
-          padding: 4px 28px;
+          padding: 8px 32px;
           box-sizing: border-box;
         }
         .ptmt-leader-col + .ptmt-leader-col {
@@ -597,7 +598,7 @@ export default function PtmtLeaderStatsSection() {
         }
         .ptmt-leader-icon-wrap {
           width: 100%;
-          height: clamp(86px, 7.8vw, 108px);
+          height: clamp(72px, 7.6vh, 88px);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -612,8 +613,8 @@ export default function PtmtLeaderStatsSection() {
         }
         .ptmt-icon-svg {
           display: block;
-          width: clamp(82px, 7.5vw, 104px);
-          height: clamp(82px, 7.5vw, 104px);
+          width: clamp(68px, 7.2vh, 84px);
+          height: clamp(68px, 7.2vh, 84px);
           overflow: visible;
         }
         .ptmt-leader-meta {
@@ -627,23 +628,23 @@ export default function PtmtLeaderStatsSection() {
           font-weight: 500;
           color: #525252;
           letter-spacing: 0.01em;
-          margin: 0 0 4px 0;
+          margin: 0 0 6px 0;
           line-height: 1.35;
         }
         .ptmt-leader-value {
-          font-size: clamp(32px, 3.2vw, 46px);
+          font-size: clamp(30px, 3vw, 42px);
           font-weight: 700;
           color: #111111;
           letter-spacing: -0.03em;
           line-height: 1.08;
-          margin: 0 0 4px 0;
+          margin: 0 0 6px 0;
           font-variant-numeric: tabular-nums;
         }
         .ptmt-leader-value-suffix {
           color: #0077B6;
         }
         .ptmt-leader-bottom-label {
-          font-size: 15px;
+          font-size: 14.5px;
           font-weight: 700;
           color: #111111;
           margin: 0;
@@ -794,50 +795,65 @@ export default function PtmtLeaderStatsSection() {
 
         @media (min-width: 1025px) {
           .ptmt-leader-section {
-            padding: clamp(16px, 2.2vh, 26px) clamp(118px, 12.5vw, 220px) 0;
+            padding: clamp(28px, 3.4vh, 42px) clamp(118px, 12.5vw, 220px) 0;
           }
         }
         @media (min-width: 1680px) {
           .ptmt-leader-section {
-            padding: clamp(20px, 2.6vh, 30px) clamp(64px, 5vw, 96px) 0;
+            padding: clamp(32px, 3.8vh, 48px) clamp(64px, 5vw, 96px) 0;
           }
         }
         @media (max-width: 1279px) and (min-width: 1025px) {
           .ptmt-leader-section {
-            padding: 16px 112px 0;
+            padding: 26px 112px 0;
+          }
+          .ptmt-leader-col {
+            padding: 6px 20px;
           }
         }
         @media (max-width: 1024px) {
           .ptmt-leader-section {
-            padding: 52px 36px 0;
+            padding: 56px 36px 0;
+          }
+          .ptmt-leader-inner {
+            padding-bottom: 36px;
+          }
+          .ptmt-leader-heading {
+            margin-bottom: 28px;
+          }
+          .ptmt-leader-col {
+            padding: 6px 18px;
           }
         }
         @media (max-width: 768px) {
           .ptmt-leader-section {
-            padding: 44px 24px 0;
+            padding: 48px 24px 0;
+          }
+          .ptmt-leader-inner {
+            padding-bottom: 28px;
           }
           .ptmt-leader-heading {
             margin-bottom: 24px;
-            font-size: 30px;
+            font-size: 28px;
           }
           .ptmt-leader-grid {
             grid-template-columns: 1fr;
             gap: 0;
           }
           .ptmt-leader-col {
-            padding: 22px 12px;
+            padding: 24px 12px;
           }
           .ptmt-leader-col + .ptmt-leader-col {
             border-left: none;
             border-top: 1px solid #E5E5E5;
           }
           .ptmt-leader-icon-wrap {
-            height: 88px;
+            height: 76px;
             margin-bottom: 10px;
           }
           .ptmt-icon-svg {
-            width: 84px;
-            height: 84px;
+            width: 72px;
+            height: 72px;
           }
         }
       `}</style>
