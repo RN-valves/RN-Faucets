@@ -6,8 +6,8 @@ import HomeSetting from "@/models/HomeSetting";
 import { getOrSetCache, invalidateCache, CacheStatus } from "@/lib/redis";
 
 export const REDIS_CACHE_KEYS = {
-  HEADER_MENU_BUNDLE: "rn:header:menu-bundle:v1",
-  CATEGORIES_PUBLIC: "rn:catalogue:categories:public:v1",
+  HEADER_MENU_BUNDLE: "rn:header:menu-bundle:v2",
+  CATEGORIES_PUBLIC: "rn:catalogue:categories:public:v2",
   SUBCATEGORIES_PUBLIC: "rn:catalogue:subcategories:public:v1",
   HOME_SETTING: "rn:home:settings:v1",
 } as const;
@@ -44,10 +44,13 @@ export async function getPublicCategoriesCached(): Promise<{
         isVisibleWebsite: { $ne: false },
       };
 
-      const [rawCategories, counts] = await Promise.all([
+      const [rawCategories, allActiveSubs, catCounts, subCounts] = await Promise.all([
         Category.find(filter)
           .select("id name slug image homeImage homeHoverImage banner icon description displayOrder status isVisibleWebsite createdAt")
           .sort({ createdAt: -1 })
+          .lean(),
+        Subcategory.find(filter)
+          .select("id name categoryId categoryName")
           .lean(),
         Product.aggregate([
           {
@@ -57,6 +60,15 @@ export async function getPublicCategoriesCached(): Promise<{
             },
           },
           { $group: { _id: "$category", count: { $sum: 1 } } },
+        ]),
+        Product.aggregate([
+          {
+            $match: {
+              isVisibleWebsite: { $ne: false },
+              status: { $nin: ["Inactive", "InActive", "inactive", "Discontinued", "discontinued"] },
+            },
+          },
+          { $group: { _id: "$subcategoryId", count: { $sum: 1 } } },
         ]),
       ]);
 
@@ -68,14 +80,27 @@ export async function getPublicCategoriesCached(): Promise<{
       });
 
       const countMap = new Map<string, number>();
-      counts.forEach((c) => {
+      catCounts.forEach((c) => {
         if (c._id) countMap.set(c._id.toString().toLowerCase().trim(), c.count);
+      });
+      const subCountMap = new Map<string, number>();
+      subCounts.forEach((s) => {
+        if (s._id) subCountMap.set(s._id.toString().trim(), s.count);
       });
 
       return categories.map((cat: any) => {
         const nameKey = (cat.name || "").toLowerCase().trim();
         const slugKey = (cat.slug || "").toLowerCase().trim();
-        const count = countMap.get(nameKey) || countMap.get(slugKey) || 0;
+        const catIdStr = String(cat.id || "").trim();
+        const catObjIdStr = String(cat._id || "").trim();
+        const directCount = countMap.get(nameKey) || countMap.get(slugKey) || 0;
+        const subTotal = (allActiveSubs || [])
+          .filter((s: any) => {
+            const scId = String(s.categoryId || "").trim();
+            return (catIdStr && scId === catIdStr) || (catObjIdStr && scId === catObjIdStr);
+          })
+          .reduce((acc: number, s: any) => acc + (subCountMap.get(String(s.id || "").trim()) || 0), 0);
+        const count = Math.max(directCount, subTotal);
         return {
           ...cat,
           _id: String(cat._id || cat.id || ""),

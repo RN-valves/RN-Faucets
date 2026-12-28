@@ -290,19 +290,51 @@ async function executeProductQuery(
       }
     }
 
-    // 2. Category Filter
+    // 2. Category Filter (also resolves child subcategories of renamed categories like health-hygiene)
     if (category && category !== "All" && category !== "all") {
       const safeCategory = escapeRegex(category);
       const normCat = escapeRegex(category.replace(/-/g, " "));
-      conditions.push({
-        $or: [
-          { category: { $regex: `^${safeCategory}$`, $options: "i" } },
-          { category: { $regex: `^${normCat}$`, $options: "i" } },
-          { subcategoryName: { $regex: `^${safeCategory}$`, $options: "i" } },
-          { subcategoryName: { $regex: `^${normCat}$`, $options: "i" } },
-          { subcategoryId: category },
-        ],
-      });
+      const catOr: Record<string, unknown>[] = [
+        { category: { $regex: `^${safeCategory}$`, $options: "i" } },
+        { category: { $regex: `^${normCat}$`, $options: "i" } },
+        { subcategoryName: { $regex: `^${safeCategory}$`, $options: "i" } },
+        { subcategoryName: { $regex: `^${normCat}$`, $options: "i" } },
+        { subcategoryId: category },
+      ];
+
+      try {
+        const CategoryModel = (await import("@/models/Category")).default;
+        const SubcategoryModel = (await import("@/models/Subcategory")).default;
+        const matchedCat: any = await CategoryModel.findOne({
+          $or: [
+            { slug: new RegExp(`^${safeCategory}$`, "i") },
+            { name: new RegExp(`^${safeCategory}$`, "i") },
+            { name: new RegExp(`^${normCat}$`, "i") },
+            { id: category },
+          ],
+        })
+          .select("id name slug")
+          .lean();
+
+        if (matchedCat) {
+          if (matchedCat.name) catOr.push({ category: matchedCat.name });
+          const childSubs: any[] = await SubcategoryModel.find({
+            categoryId: String(matchedCat.id || matchedCat._id),
+            status: { $ne: "Inactive" },
+            isVisibleWebsite: { $ne: false },
+          })
+            .select("id name")
+            .lean();
+          const subIds = childSubs.map((s) => String(s.id || "").trim()).filter(Boolean);
+          const subNames = childSubs.map((s) => String(s.name || "").trim()).filter(Boolean);
+          if (subIds.length > 0) catOr.push({ subcategoryId: { $in: subIds } });
+          if (subNames.length > 0) catOr.push({ subcategoryName: { $in: subNames } });
+        }
+      } catch {
+        // Ignore fallback lookup errors
+      }
+
+      conditions.push({ $or: catOr });
     }
 
     // 3. Subcategory Filter

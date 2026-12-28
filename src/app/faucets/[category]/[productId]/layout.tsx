@@ -33,13 +33,34 @@ export async function generateMetadata({
     const sku = String(product.code || product.skuCode || product.id || "").trim();
     const effectivePrice = resolveProductPrice(product);
     const inStock = isProductInStock(product);
-    const color = product.colorName || product.color || "";
-    const subcat = product.subcategoryName || product.subcategory || product.category || "bath fittings";
+    const color = String(product.colorName || product.color || "").trim();
+    const size = String(product.size || "").trim();
+    const material = String(product.material || "").trim();
+    const subcat = String(
+      product.subcategoryName || product.subcategory || product.category || "Bath Fittings"
+    ).trim();
 
-    const title = `${product.name}${sku ? ` (${sku})` : ""} | ${BRAND_NAME}`;
-    const description =
-      product.description?.trim().slice(0, 160) ||
-      `Buy ${product.name}${color ? ` in ${color} finish` : ""} online from ${BRAND_NAME}. Premium ${subcat} with assured manufacturer warranty.`;
+    // Build genuinely distinct variant title (prevents Google treating color/size variants as duplicates)
+    const nameLower = String(product.name || "").toLowerCase();
+    const variantTokens: string[] = [];
+    if (color && color !== "-" && color.toLowerCase() !== "na" && !nameLower.includes(color.toLowerCase())) {
+      variantTokens.push(color);
+    }
+    if (size && size !== "-" && size.toLowerCase() !== "na" && !nameLower.includes(size.toLowerCase())) {
+      variantTokens.push(size);
+    }
+    const variantSuffix = variantTokens.length > 0 ? ` – ${variantTokens.join(", ")}` : "";
+
+    const title = `${product.name}${variantSuffix}${sku ? ` (${sku})` : ""} | ${BRAND_NAME}`;
+
+    // Only use stored DB description if it adds real copy beyond repeating the product name
+    const rawDesc = String(product.description || "").trim();
+    const hasUniqueStoredDesc =
+      rawDesc.length >= 65 && rawDesc.toLowerCase() !== nameLower;
+    const priceText = effectivePrice > 0 ? ` Price ₹${effectivePrice.toLocaleString("en-IN")}.` : "";
+    const description = hasUniqueStoredDesc
+      ? rawDesc.slice(0, 160)
+      : `Buy ${product.name}${sku ? ` (Model ${sku})` : ""}${color ? ` in ${color} finish` : ""}${size ? `, ${size} size` : ""} from ${subcat} by ${BRAND_NAME}.${priceText} ${material ? `${material} build with` : "Durable quality with"} assured manufacturer warranty.`;
     const canonicalUrl = resolveCanonicalProductUrl(product, category);
     const primaryImage = resolveAbsoluteImageUrl(
       product.image || (Array.isArray(product.gallery) && product.gallery[0]) || "/images/logo/RN-Logo.png"
@@ -162,17 +183,29 @@ export default async function ProductDetailLayout({
 
         const subcat =
           product.subcategoryName || product.subcategory || product.category || "Bath Fittings";
+        const color = String(product.colorName || product.color || "").trim();
+        const size = String(product.size || "").trim();
+        const nameLower = String(product.name || "").toLowerCase();
+        const variantParts = [
+          color && color !== "-" && color.toLowerCase() !== "na" && !nameLower.includes(color.toLowerCase()) ? color : "",
+          size && size !== "-" && size.toLowerCase() !== "na" && !nameLower.includes(size.toLowerCase()) ? size : "",
+        ].filter(Boolean);
+        const schemaName =
+          variantParts.length > 0 ? `${product.name} (${variantParts.join(", ")})` : product.name;
+        const rawSchemaDesc = String(product.description || "").trim();
+        const schemaDesc =
+          rawSchemaDesc.length >= 65 && rawSchemaDesc.toLowerCase() !== nameLower
+            ? rawSchemaDesc
+            : `${schemaName}${sku ? ` - Model ${sku}` : ""} from ${subcat} by ${BRAND_NAME}. Precision-engineered bath fitting with assured manufacturer warranty.`;
 
         jsonLd = {
           "@context": "https://schema.org",
           "@type": "Product",
-          name: product.name,
+          name: schemaName,
           sku,
           ...(mpn ? { mpn } : {}),
           image: Array.from(imageSet),
-          description:
-            product.description?.trim() ||
-            `${product.name} by ${BRAND_NAME} (${subcat})`,
+          description: schemaDesc,
           category: [product.category, product.subcategoryName || product.subcategory]
             .filter(Boolean)
             .join(" > "),

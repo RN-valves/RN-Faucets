@@ -1359,7 +1359,54 @@ export default function ProductDetailClient({
                 }}
               >
                 {product.name}
+                {(() => {
+                  const nameLower = String(product.name || "").toLowerCase();
+                  const extras = [
+                    product.colorName &&
+                    product.colorName !== "-" &&
+                    product.colorName.toLowerCase() !== "na" &&
+                    !nameLower.includes(product.colorName.toLowerCase())
+                      ? product.colorName
+                      : "",
+                    product.size &&
+                    product.size !== "-" &&
+                    product.size.toLowerCase() !== "na" &&
+                    !nameLower.includes(product.size.toLowerCase())
+                      ? product.size
+                      : "",
+                  ].filter(Boolean);
+                  if (extras.length === 0) return null;
+                  return (
+                    <span
+                      style={{
+                        fontWeight: 500,
+                        fontSize: "0.72em",
+                        color: "#475569",
+                        marginLeft: "8px",
+                      }}
+                    >
+                      ({extras.join(" · ")})
+                    </span>
+                  );
+                })()}
               </h1>
+
+              {/* Unique variant summary for SSR SEO differentiation across color/size SKUs */}
+              <p
+                style={{
+                  margin: "0 0 12px",
+                  fontFamily: "'Manrope', system-ui, sans-serif",
+                  fontSize: "13.5px",
+                  lineHeight: 1.55,
+                  color: "#475569",
+                }}
+              >
+                {product.description &&
+                product.description.trim().length >= 65 &&
+                product.description.trim().toLowerCase() !== String(product.name || "").trim().toLowerCase()
+                  ? product.description.trim()
+                  : `${product.name}${product.code ? ` (Model ${product.code})` : ""}${product.colorName && product.colorName !== "-" ? ` in ${product.colorName} finish` : ""}${product.size && product.size !== "-" ? `, ${product.size} size` : ""} from the ${displaySubcatName} range by RN Valves & Faucets.`}
+              </p>
 
               {/* Article & Stock Status Bar */}
               <div

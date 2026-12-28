@@ -50,6 +50,11 @@ export async function middleware(request: NextRequest) {
     });
   }
 
+  // ── 0a2. Strip junk slash-query spam params (e.g. /?q/Y637) with 301 to clean canonical path ──
+  if (search && /^\?q\//i.test(search)) {
+    return NextResponse.redirect(new URL(pathname || "/", request.url), 301);
+  }
+
   // ── 0b. Prevent /index from matching [slug] and colliding with root / ISR cache ──
   if (
     lowerPath === "/index" ||

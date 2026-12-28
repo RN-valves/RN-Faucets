@@ -110,7 +110,7 @@ export default async function CategoryPage({
   const normCategory = decodedCategory.toLowerCase();
 
   try {
-    const cacheKey = `rn:catalogue:category-page:v2:${normCategory || "all"}`;
+    const cacheKey = `rn:catalogue:category-page:v3:${normCategory || "all"}`;
     const { data } = await getOrSetCache(
       cacheKey,
       300,
@@ -172,10 +172,52 @@ export default async function CategoryPage({
               .lean();
           }
         } else if (activeCat) {
-          // Fast indexed query first (uses { category: 1, isVisibleWebsite: 1, status: 1 } compound index!)
+          // Collect all child subcategories belonging to this category so renamed categories
+          // (e.g. "Health Faucets & Hygiene" whose products still carry "Jet Spray,Health Faucets & Hygiene")
+          // always return all of their active products instead of an empty Soft 404 page.
+          const catIds = [activeCat.id, activeCat._id]
+            .filter(Boolean)
+            .map((v) => String(v).trim());
+          const catNameLower = String(activeCat.name || "").trim().toLowerCase();
+          const childSubs = subcategories.filter((s: any) => {
+            const sCatId = String(s.categoryId || "").trim();
+            const sCatName = String(s.categoryName || "").trim().toLowerCase();
+            return (
+              (sCatId && catIds.includes(sCatId)) ||
+              (catNameLower && sCatName === catNameLower)
+            );
+          });
+          const childSubIds = Array.from(
+            new Set(
+              childSubs
+                .flatMap((s: any) => [s.id, s._id])
+                .filter(Boolean)
+                .map((v) => String(v).trim())
+            )
+          );
+          const childSubNames = Array.from(
+            new Set(
+              childSubs
+                .map((s: any) => String(s.name || "").trim())
+                .filter(Boolean)
+            )
+          );
+
+          const catOrConditions: any[] = [{ category: activeCat.name }];
+          if (activeCat.slug) catOrConditions.push({ categorySlug: activeCat.slug });
+          if (activeCat.id || activeCat._id) {
+            catOrConditions.push({ categoryId: String(activeCat.id || activeCat._id) });
+          }
+          if (childSubIds.length > 0) {
+            catOrConditions.push({ subcategoryId: { $in: childSubIds } });
+          }
+          if (childSubNames.length > 0) {
+            catOrConditions.push({ subcategoryName: { $in: childSubNames } });
+          }
+
           prodDocs = await Product.find({
             ...baseFilter,
-            category: activeCat.name,
+            $or: catOrConditions,
           })
             .select(PRODUCT_SELECT_FIELDS)
             .sort({ displayOrder: 1, createdAt: -1 })
