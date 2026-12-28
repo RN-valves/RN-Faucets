@@ -24,12 +24,15 @@ import {
   X,
   Copy,
   Check,
+  Minus,
+  Plus,
 } from "lucide-react";
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
 import OtherProductsSection from "@/components/OtherProductsSection";
 import { getProductPath } from "@/lib/productUrl";
 import { resolveProductFeatureIcons } from "@/lib/productFeatureIcons";
+import { buildProductEditorialContent } from "@/lib/productContent";
 import { addToCart } from "@/utils/cart";
 
 const HELP_ITEMS = [
@@ -371,6 +374,7 @@ export default function ProductDetailClient({
   const [activeDiscounts, setActiveDiscounts] = useState<any[]>([]);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [copiedCoupon, setCopiedCoupon] = useState<string | null>(null);
+  const [specsOpen, setSpecsOpen] = useState(true);
 
   useEffect(() => {
     setSelectedImage(0);
@@ -849,6 +853,49 @@ export default function ProductDetailClient({
     productName: product?.name,
   });
 
+  const editorialContent = useMemo(
+    () =>
+      buildProductEditorialContent({
+        name: product.name,
+        code: product.skuCode || product.code,
+        article: product.article,
+        colorName: product.colorName,
+        size: product.size,
+        material: product.material,
+        description: product.description,
+        bullets: product.bullets,
+        category: rawProduct?.category,
+        parentCategorySlug: parentCategory?.slug,
+        parentCategoryName: parentCategory?.name,
+        subcategoryName: displaySubcatName,
+        routeCategory: category,
+        subcategoryHref: displaySubcatHref,
+        innerPcs: product.innerPcs,
+        residentialWarranty: product.residentialWarranty,
+        commercialWarranty: product.commercialWarranty,
+      }),
+    [
+      product.name,
+      product.skuCode,
+      product.code,
+      product.article,
+      product.colorName,
+      product.size,
+      product.material,
+      product.description,
+      product.bullets,
+      product.innerPcs,
+      product.residentialWarranty,
+      product.commercialWarranty,
+      rawProduct?.category,
+      parentCategory?.slug,
+      parentCategory?.name,
+      displaySubcatName,
+      category,
+      displaySubcatHref,
+    ]
+  );
+
   const activeGalleryImage = product.gallery[selectedImage] ?? product.image;
 
   // Smoothly switch to a colour or size variant with shimmer loading and zero hardcoded fallback
@@ -1032,7 +1079,7 @@ export default function ProductDetailClient({
   }
 
   return (
-    <main style={{ width: "100%", minHeight: "100vh", backgroundColor: "#ffffff", overflowX: "hidden" }}>
+    <main style={{ width: "100%", minHeight: "100vh", backgroundColor: "#ffffff", overflowX: "clip" }}>
       <Header />
 
       <section
@@ -1041,10 +1088,10 @@ export default function ProductDetailClient({
         style={{
           maxWidth: "1520px",
           margin: "0 auto",
-          padding: "132px 28px 80px",
+          padding: "128px 68px 80px",
           boxSizing: "border-box",
           width: "100%",
-          overflowX: "hidden",
+          overflowX: "clip",
         }}
       >
         {/* Top Navigation & Breadcrumbs Bar */}
@@ -1341,79 +1388,42 @@ export default function ProductDetailClient({
 
               <h1
                 style={{
-                  margin: "0 0 10px",
+                  margin: "0 0 8px",
                   fontFamily: "'Manrope', system-ui, sans-serif",
-                  fontSize: "clamp(24px, 2.2vw, 32px)",
-                  fontWeight: 800,
+                  fontSize: "clamp(24px, 2.15vw, 31px)",
+                  fontWeight: 700,
                   color: "#0f172a",
-                  lineHeight: 1.25,
+                  lineHeight: 1.22,
                   letterSpacing: "-0.02em",
                 }}
               >
                 {product.name}
-                {(() => {
-                  const nameLower = String(product.name || "").toLowerCase();
-                  const extras = [
-                    product.colorName &&
-                    product.colorName !== "-" &&
-                    product.colorName.toLowerCase() !== "na" &&
-                    !nameLower.includes(product.colorName.toLowerCase())
-                      ? product.colorName
-                      : "",
-                    product.size &&
-                    product.size !== "-" &&
-                    product.size.toLowerCase() !== "na" &&
-                    !nameLower.includes(product.size.toLowerCase())
-                      ? product.size
-                      : "",
-                  ].filter(Boolean);
-                  if (extras.length === 0) return null;
-                  return (
-                    <span
-                      style={{
-                        fontWeight: 500,
-                        fontSize: "0.72em",
-                        color: "#475569",
-                        marginLeft: "8px",
-                      }}
-                    >
-                      ({extras.join(" · ")})
-                    </span>
-                  );
-                })()}
               </h1>
 
-              {/* Unique variant summary for SSR SEO differentiation across color/size SKUs */}
-              <p
-                style={{
-                  margin: "0 0 12px",
-                  fontFamily: "'Manrope', system-ui, sans-serif",
-                  fontSize: "13.5px",
-                  lineHeight: 1.55,
-                  color: "#475569",
-                }}
-              >
-                {product.description &&
-                product.description.trim().length >= 65 &&
-                product.description.trim().toLowerCase() !== String(product.name || "").trim().toLowerCase()
-                  ? product.description.trim()
-                  : `${product.name}${product.code ? ` (Model ${product.code})` : ""}${product.colorName && product.colorName !== "-" ? ` in ${product.colorName} finish` : ""}${product.size && product.size !== "-" ? `, ${product.size} size` : ""} from the ${displaySubcatName} range by RN Valves & Faucets.`}
-              </p>
-
-              {/* Article & Stock Status Bar */}
+              {/* Compact SKU, Stock & Discount Row */}
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "12px",
+                  gap: "10px",
                   marginBottom: "16px",
                   fontFamily: "'Manrope', system-ui, sans-serif",
                   fontSize: "13px",
                   flexWrap: "wrap",
                 }}
               >
-                <span style={{ color: "#64748b", fontWeight: 600 }}>
-                  Article : <strong style={{ color: "#0f172a", background: "#f1f5f9", padding: "3px 8px", borderRadius: "4px", border: "1px solid #e2e8f0", fontFamily: "ui-monospace, monospace" }}>{product.article || product.code}</strong>
+                <span style={{ color: "#64748b", fontWeight: 500 }}>
+                  SKU:{" "}
+                  <strong
+                    style={{
+                      color: "#0f172a",
+                      fontWeight: 700,
+                      fontFamily: "ui-monospace, monospace",
+                      letterSpacing: "0.01em",
+                    }}
+                  >
+                    {product.skuCode || product.code || product.article}
+                  </strong>
                 </span>
 
                 <span style={{ color: "#cbd5e1" }}>•</span>
@@ -1423,7 +1433,7 @@ export default function ProductDetailClient({
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "5px",
-                    padding: "3px 9px",
+                    padding: "2px 9px",
                     borderRadius: "999px",
                     fontSize: "12px",
                     fontWeight: 700,
@@ -1456,7 +1466,7 @@ export default function ProductDetailClient({
                         background: "#fef3c7",
                         border: "1px dashed #fcd34d",
                         color: "#b45309",
-                        padding: "3px 9px",
+                        padding: "2px 9px",
                         borderRadius: "999px",
                         fontSize: "12px",
                         fontWeight: 700,
@@ -1474,7 +1484,13 @@ export default function ProductDetailClient({
               </div>
 
               {/* Price & Discount */}
-              <div style={{ marginBottom: "18px" }}>
+              <div
+                style={{
+                  marginBottom: "18px",
+                  paddingBottom: "16px",
+                  borderBottom: "1px solid #eceef2",
+                }}
+              >
                 <div
                   style={{
                     display: "flex",
@@ -1486,7 +1502,7 @@ export default function ProductDetailClient({
                   <span
                     style={{
                       fontFamily: "'Manrope', system-ui, sans-serif",
-                      fontSize: "32px",
+                      fontSize: "30px",
                       fontWeight: 800,
                       color: "#0f172a",
                       letterSpacing: "-0.03em",
@@ -1499,7 +1515,7 @@ export default function ProductDetailClient({
                       <span
                         style={{
                           fontFamily: "'Manrope', system-ui, sans-serif",
-                          fontSize: "16px",
+                          fontSize: "15.5px",
                           color: "#94a3b8",
                           textDecoration: "line-through",
                           fontWeight: 500,
@@ -1510,7 +1526,7 @@ export default function ProductDetailClient({
                       <span
                         style={{
                           fontFamily: "'Manrope', system-ui, sans-serif",
-                          fontSize: "12px",
+                          fontSize: "11.5px",
                           fontWeight: 800,
                           color: "#059669",
                           background: "#ecfdf5",
@@ -1522,6 +1538,33 @@ export default function ProductDetailClient({
                       >
                         {discountPercent}% OFF
                       </span>
+                    </>
+                  )}
+                </div>
+                <div
+                  style={{
+                    marginTop: "5px",
+                    fontFamily: "'Manrope', system-ui, sans-serif",
+                    fontSize: "12px",
+                    color: "#64748b",
+                    fontWeight: 500,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <span>Inclusive of all taxes</span>
+                  {product.innerPcs > 1 && (
+                    <>
+                      <span style={{ color: "#cbd5e1" }}>•</span>
+                      <span>Pack of {product.innerPcs} Pcs</span>
+                    </>
+                  )}
+                  {product.residentialWarranty > 0 && (
+                    <>
+                      <span style={{ color: "#cbd5e1" }}>•</span>
+                      <span>{product.residentialWarranty} Year Residential Warranty</span>
                     </>
                   )}
                 </div>
@@ -1604,78 +1647,55 @@ export default function ProductDetailClient({
                 </div>
               )}
 
-              {/* Product Meta Details Box */}
-              <div
-                className="pdp-meta-grid"
-                style={{
-                  background: "#fbfbfc",
-                  border: "1px solid #eaeaea",
-                  borderRadius: "10px",
-                  padding: "12px 16px",
-                  marginBottom: "20px",
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: "10px 18px",
-                  fontFamily: "'Manrope', system-ui, sans-serif",
-                  fontSize: "12.5px",
-                }}
-              >
-                <div>
-                  <span style={{ color: "#64748b", fontWeight: 500 }}>Product Code: </span>
-                  <strong style={{ color: "#0f172a", fontFamily: "ui-monospace, monospace" }}>{product.skuCode || product.code}</strong>
+              {/* Single-option clean attribute summary when no multi-variant picker is needed */}
+              {variantProducts.length <= 1 && product.colorName && product.colorName !== "-" && (
+                <div
+                  style={{
+                    marginBottom: "14px",
+                    fontFamily: "'Manrope', system-ui, sans-serif",
+                    fontSize: "13.5px",
+                    color: "#475569",
+                  }}
+                >
+                  <strong style={{ color: "#0f172a", fontWeight: 700 }}>Color / Finish: </strong>
+                  <span>{product.colorName}</span>
                 </div>
-
-                {product.size && (
-                  <div>
-                    <span style={{ color: "#64748b", fontWeight: 500 }}>Product Size: </span>
-                    <strong style={{ color: "#0f172a" }}>{product.size}</strong>
-                  </div>
-                )}
-
-                {product.innerPcs > 1 && (
-                  <div>
-                    <span style={{ color: "#64748b", fontWeight: 500 }}>Pack of: </span>
-                    <strong style={{ color: "#0f172a" }}>{product.innerPcs} Pcs</strong>
-                  </div>
-                )}
-
-                {product.residentialWarranty > 0 && (
-                  <div>
-                    <span style={{ color: "#64748b", fontWeight: 500 }}>Warranty: </span>
-                    <strong style={{ color: "#0f172a" }}>{product.residentialWarranty} Year Residential</strong>
-                  </div>
-                )}
-              </div>
+              )}
 
               {variantProducts.length > 1 && (
-                <div style={{ marginBottom: "26px" }}>
+                <div style={{ marginBottom: "22px" }}>
                   <div
                     style={{
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      marginBottom: "12px",
+                      marginBottom: "10px",
+                      gap: "8px",
+                      flexWrap: "wrap",
                     }}
                   >
                     <span
                       style={{
                         fontFamily: "'Manrope', system-ui, sans-serif",
-                        fontSize: "14px",
-                        fontWeight: 800,
-                        color: "#111111",
+                        fontSize: "13.5px",
+                        fontWeight: 700,
+                        color: "#0f172a",
                       }}
                     >
-                      Available Colours
+                      Color / Finish:{" "}
+                      <span style={{ fontWeight: 500, color: "#475569" }}>
+                        {product.colorName || "Standard"}
+                      </span>
                     </span>
                     <span
                       style={{
                         fontFamily: "'Manrope', system-ui, sans-serif",
-                        fontSize: "13px",
+                        fontSize: "12px",
                         fontWeight: 600,
                         color: "#64748b",
                       }}
                     >
-                      Color Name: <strong style={{ color: "#0f172a" }}>{product.colorName || "Standard"}</strong>
+                      {variantProducts.length} Finishes
                     </span>
                   </div>
                   <div className="variant-grid">
@@ -1697,25 +1717,35 @@ export default function ProductDetailClient({
                           style={{
                             textDecoration: "none",
                             border: isCurrentColor
-                              ? "2px solid #111111"
-                              : "1px solid #d8d8d8",
+                              ? "2px solid #0f172a"
+                              : "1px solid #e2e8f0",
+                            boxShadow: isCurrentColor
+                              ? "0 4px 12px rgba(15, 23, 42, 0.12)"
+                              : "none",
                             backgroundColor: "#ffffff",
-                            padding: "2px 2px 6px",
+                            padding: "6px 6px 8px",
                             margin: 0,
-                            color: "#111111",
-                            borderRadius: "6px",
+                            color: "#0f172a",
+                            borderRadius: "10px",
                             overflow: "hidden",
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            transition: "border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease",
                           }}
                         >
                           <div
                             style={{
-                              height: "82px",
+                              height: "92px",
                               width: "100%",
-                              padding: 0,
-                              margin: "0 0 4px 0",
+                              padding: "4px",
+                              margin: "0 0 6px 0",
+                              backgroundColor: "#f8fafc",
+                              borderRadius: "7px",
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
+                              boxSizing: "border-box",
                             }}
                           >
                             <img
@@ -1727,19 +1757,23 @@ export default function ProductDetailClient({
                                 objectFit: "contain",
                                 padding: 0,
                                 margin: 0,
+                                mixBlendMode: "multiply",
                               }}
                             />
                           </div>
                           <div
                             style={{
                               fontFamily: "'Manrope', system-ui, sans-serif",
-                              fontSize: "11px",
-                              fontWeight: 600,
-                              lineHeight: 1.2,
-                              minHeight: "24px",
-                              color: "#333333",
+                              fontSize: "11.5px",
+                              fontWeight: isCurrentColor ? 700 : 600,
+                              lineHeight: 1.28,
+                              minHeight: "28px",
+                              color: isCurrentColor ? "#0f172a" : "#334155",
                               textAlign: "center",
                               padding: "0 2px",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
                             }}
                           >
                             {vName}
@@ -1751,123 +1785,132 @@ export default function ProductDetailClient({
                 </div>
               )}
 
-              {/* Available Sizes Section */}
-              {(sizeProducts.length > 0 || product.size) && (
-                <div style={{ marginBottom: "26px" }}>
+              {/* Size Selector (compact inline when single size, pill selector when multiple sizes) */}
+              {sizeProducts.length > 1 ? (
+                <div style={{ marginBottom: "22px" }}>
                   <div
                     style={{
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      marginBottom: "12px",
+                      marginBottom: "10px",
                     }}
                   >
                     <span
                       style={{
                         fontFamily: "'Manrope', system-ui, sans-serif",
-                        fontSize: "14px",
-                        fontWeight: 800,
-                        color: "#111111",
+                        fontSize: "13.5px",
+                        fontWeight: 700,
+                        color: "#0f172a",
                       }}
                     >
-                      Available Sizes
-                    </span>
-                    {product.size && (
-                      <span
-                        style={{
-                          fontFamily: "'Manrope', system-ui, sans-serif",
-                          fontSize: "13px",
-                          fontWeight: 600,
-                          color: "#666666",
-                        }}
-                      >
-                        Size: <strong style={{ color: "#111111" }}>{product.size}</strong>
+                      Size:{" "}
+                      <span style={{ fontWeight: 500, color: "#475569" }}>
+                        {product.size}
                       </span>
-                    )}
+                    </span>
+                    <span
+                      style={{
+                        fontFamily: "'Manrope', system-ui, sans-serif",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        color: "#64748b",
+                      }}
+                    >
+                      {sizeProducts.length} Sizes
+                    </span>
                   </div>
 
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                    {sizeProducts.length > 0 ? (
-                      sizeProducts.map((variant: any) => {
-                        const vId = String(variant.id || variant.code);
-                        const vHref = getProductPath(variant, category);
-                        const vSize = (variant.size || "Standard").trim();
-                        const isSelected = String(product.id) === vId || vSize === product.size;
-                        const vPrice = Number((variant.inSelling && Number(variant.inSelling) > 0) ? variant.inSelling : (variant.price || product.price || 0));
+                    {sizeProducts.map((variant: any) => {
+                      const vId = String(variant.id || variant.code);
+                      const vHref = getProductPath(variant, category);
+                      const vSize = (variant.size || "Standard").trim();
+                      const isSelected = String(product.id) === vId || vSize === product.size;
+                      const vPrice = Number((variant.inSelling && Number(variant.inSelling) > 0) ? variant.inSelling : (variant.price || product.price || 0));
 
-                        return (
-                          <Link
-                            key={vId || vSize}
-                            href={vHref}
-                            scroll={false}
-                            aria-label={`Select size ${vSize}${vPrice > 0 ? ` — ₹${vPrice}` : ""}`}
-                            aria-current={isSelected ? "true" : undefined}
-                            onClick={(e) => handleVariantSwitch(variant, e)}
+                      return (
+                        <Link
+                          key={vId || vSize}
+                          href={vHref}
+                          scroll={false}
+                          aria-label={`Select size ${vSize}${vPrice > 0 ? ` — ₹${vPrice}` : ""}`}
+                          aria-current={isSelected ? "true" : undefined}
+                          onClick={(e) => handleVariantSwitch(variant, e)}
+                          style={{
+                            textDecoration: "none",
+                            display: "inline-flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            padding: "9px 18px",
+                            borderRadius: "8px",
+                            border: isSelected ? "1.5px solid #0f172a" : "1px solid #d4d8e0",
+                            backgroundColor: isSelected ? "#0f172a" : "#ffffff",
+                            color: isSelected ? "#ffffff" : "#0f172a",
+                            transition: "all 0.15s ease",
+                            cursor: "pointer",
+                            minWidth: "84px",
+                            boxShadow: isSelected ? "0 4px 12px rgba(15,23,42,0.12)" : "none",
+                          }}
+                        >
+                          <span
                             style={{
-                              textDecoration: "none",
-                              display: "inline-flex",
-                              flexDirection: "column",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              padding: "10px 20px",
-                              borderRadius: "6px",
-                              border: isSelected ? "2px solid #111111" : "1px solid #d4d4d4",
-                              backgroundColor: isSelected ? "#111111" : "#ffffff",
-                              color: isSelected ? "#ffffff" : "#111111",
-                              transition: "all 0.15s ease",
-                              cursor: "pointer",
-                              minWidth: "85px",
-                              boxShadow: isSelected ? "0 4px 12px rgba(0,0,0,0.12)" : "none",
+                              fontFamily: "'Manrope', system-ui, sans-serif",
+                              fontSize: "13px",
+                              fontWeight: 700,
+                              letterSpacing: "0.01em",
                             }}
                           >
+                            {vSize}
+                          </span>
+                          {vPrice > 0 && (
                             <span
                               style={{
                                 fontFamily: "'Manrope', system-ui, sans-serif",
-                                fontSize: "13px",
-                                fontWeight: 700,
-                                letterSpacing: "0.02em",
+                                fontSize: "11px",
+                                fontWeight: 500,
+                                opacity: isSelected ? 0.85 : 0.65,
+                                marginTop: "2px",
                               }}
                             >
-                              {vSize}
+                              ₹{vPrice.toLocaleString("en-IN")}
                             </span>
-                            {sizeProducts.length > 1 && vPrice > 0 && (
-                              <span
-                                style={{
-                                  fontFamily: "'Manrope', system-ui, sans-serif",
-                                  fontSize: "11px",
-                                  fontWeight: 500,
-                                  opacity: isSelected ? 0.85 : 0.65,
-                                  marginTop: "2px",
-                                }}
-                              >
-                                ₹{vPrice.toLocaleString("en-IN")}
-                              </span>
-                            )}
-                          </Link>
-                        );
-                      })
-                    ) : (
-                      <div
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          padding: "10px 20px",
-                          borderRadius: "6px",
-                          border: "2px solid #111111",
-                          backgroundColor: "#111111",
-                          color: "#ffffff",
-                          fontFamily: "'Manrope', system-ui, sans-serif",
-                          fontSize: "13px",
-                          fontWeight: 700,
-                          boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
-                        }}
-                      >
-                        {product.size}
-                      </div>
-                    )}
+                          )}
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
-              )}
+              ) : product.size ? (
+                <div
+                  style={{
+                    marginBottom: "20px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    fontFamily: "'Manrope', system-ui, sans-serif",
+                    fontSize: "13.5px",
+                  }}
+                >
+                  <strong style={{ color: "#0f172a", fontWeight: 700 }}>Size:</strong>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      padding: "4px 12px",
+                      borderRadius: "6px",
+                      border: "1px solid #e2e8f0",
+                      background: "#f8fafc",
+                      color: "#0f172a",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {product.size}
+                  </span>
+                </div>
+              ) : null}
 
               <div
                 style={{
@@ -2110,8 +2153,8 @@ export default function ProductDetailClient({
                           <img
                             src={item.src}
                             alt={item.label}
-                            width={52}
-                            height={52}
+                            width={74}
+                            height={74}
                             loading="lazy"
                             decoding="async"
                             className="ptmt-feature-icon-img"
@@ -2123,6 +2166,70 @@ export default function ProductDetailClient({
                   </div>
                 </div>
               )}
+
+              {/* Editorial Product Description (SSR-rendered, variant-unique for shoppers & SEO) */}
+              <div className="pdp-editorial-description">
+                <p>{editorialContent.description}</p>
+              </div>
+
+              {/* Specifications Accordion (expanded by default for SSR SEO) */}
+              <div className="pdp-accordions">
+                <div className="pdp-accordion-item">
+                  <button
+                    type="button"
+                    className="pdp-accordion-trigger"
+                    aria-expanded={specsOpen}
+                    onClick={() => setSpecsOpen((open) => !open)}
+                  >
+                    <span>Specifications</span>
+                    <span className="pdp-accordion-icon" aria-hidden="true">
+                      {specsOpen ? <Minus size={17} strokeWidth={1.8} /> : <Plus size={17} strokeWidth={1.8} />}
+                    </span>
+                  </button>
+
+                  {specsOpen && (
+                    <div className="pdp-accordion-panel">
+                      <dl className="pdp-spec-list">
+                        {editorialContent.specifications.map((spec) => (
+                          <div key={spec.label} className="pdp-spec-row">
+                            <dt className="pdp-spec-label">{spec.label}:</dt>
+                            <dd className="pdp-spec-value">
+                              {spec.href && !spec.linkText ? (
+                                <Link href={spec.href} className="pdp-spec-link">
+                                  {spec.value}
+                                </Link>
+                              ) : (
+                                <>
+                                  {spec.value}
+                                  {spec.href && spec.linkText && (
+                                    <>
+                                      {" "}
+                                      <Link href={spec.href} className="pdp-spec-link">
+                                        {spec.linkText}
+                                      </Link>
+                                    </>
+                                  )}
+                                </>
+                              )}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+
+                      {editorialContent.bullets.length > 0 && (
+                        <div className="pdp-spec-bullets">
+                          <div className="pdp-spec-label">Key Highlights:</div>
+                          <ul>
+                            {editorialContent.bullets.map((b, idx) => (
+                              <li key={idx}>{b}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* ── A++ Content Column (Commented out per user request) ──
@@ -2563,21 +2670,139 @@ export default function ProductDetailClient({
 
         .variant-grid {
           display: grid;
-          grid-template-columns: repeat(6, minmax(0, 1fr));
-          gap: 8px;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 10px;
         }
 
         .ptmt-feature-icons-section {
-          border-top: 1px solid #ececec;
-          border-bottom: 1px solid #ececec;
-          padding: 20px 0 18px;
-          margin: 4px 0 20px;
+          border-top: 1px solid #eceef2;
+          border-bottom: 1px solid #eceef2;
+          padding: 22px 0 20px;
+          margin: 4px 0 22px;
+        }
+
+        .pdp-editorial-description {
+          margin: 0 0 24px;
+        }
+
+        .pdp-editorial-description p {
+          margin: 0;
+          font-family: 'Manrope', system-ui, sans-serif;
+          font-size: 14px;
+          font-weight: 400;
+          line-height: 1.72;
+          color: #334155;
+          letter-spacing: -0.005em;
+        }
+
+        .pdp-accordions {
+          border-top: 1px solid #e5e7eb;
+          margin-bottom: 8px;
+        }
+
+        .pdp-accordion-item {
+          border-bottom: 1px solid #e5e7eb;
+        }
+
+        .pdp-accordion-trigger {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 16px 0;
+          background: transparent;
+          border: none;
+          cursor: pointer;
+          font-family: 'Manrope', system-ui, sans-serif;
+          font-size: 16px;
+          font-weight: 600;
+          color: #0f172a;
+          text-align: left;
+          letter-spacing: -0.01em;
+          transition: color 0.18s ease;
+        }
+
+        .pdp-accordion-trigger:hover {
+          color: #000000;
+        }
+
+        .pdp-accordion-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          color: #475569;
+          flex-shrink: 0;
+        }
+
+        .pdp-accordion-panel {
+          padding: 2px 0 20px;
+        }
+
+        .pdp-spec-list {
+          margin: 0;
+          padding: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        .pdp-spec-row {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+        }
+
+        .pdp-spec-label {
+          font-family: 'Manrope', system-ui, sans-serif;
+          font-size: 13.5px;
+          font-weight: 700;
+          color: #0f172a;
+          line-height: 1.4;
+        }
+
+        .pdp-spec-value {
+          margin: 0;
+          font-family: 'Manrope', system-ui, sans-serif;
+          font-size: 13.5px;
+          font-weight: 400;
+          color: #475569;
+          line-height: 1.62;
+        }
+
+        .pdp-spec-link {
+          color: #0f172a;
+          font-weight: 600;
+          text-decoration: underline;
+          text-underline-offset: 3px;
+          text-decoration-color: #cbd5e1;
+          transition: text-decoration-color 0.15s ease;
+        }
+
+        .pdp-spec-link:hover {
+          text-decoration-color: #0f172a;
+        }
+
+        .pdp-spec-bullets {
+          margin-top: 14px;
+        }
+
+        .pdp-spec-bullets ul {
+          margin: 6px 0 0;
+          padding-left: 18px;
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          font-family: 'Manrope', system-ui, sans-serif;
+          font-size: 13.5px;
+          color: #475569;
+          line-height: 1.58;
         }
 
         .ptmt-feature-icons-grid {
           display: grid;
           grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 18px 12px;
+          gap: 24px 14px;
         }
 
         .ptmt-feature-icons-grid--3 {
@@ -2589,12 +2814,12 @@ export default function ProductDetailClient({
           flex-direction: column;
           align-items: center;
           text-align: center;
-          gap: 7px;
+          gap: 9px;
         }
 
         .ptmt-feature-icon-img-wrap {
-          width: 54px;
-          height: 54px;
+          width: 78px;
+          height: 78px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -2606,8 +2831,8 @@ export default function ProductDetailClient({
         }
 
         .ptmt-feature-icon-img {
-          width: 50px;
-          height: 50px;
+          width: 74px;
+          height: 74px;
           object-fit: contain;
           mix-blend-mode: multiply;
           display: block;
@@ -2615,10 +2840,10 @@ export default function ProductDetailClient({
 
         .ptmt-feature-icon-label {
           font-family: 'Manrope', system-ui, sans-serif;
-          font-size: 11.5px;
+          font-size: 12.5px;
           font-weight: 600;
           color: #1e293b;
-          line-height: 1.3;
+          line-height: 1.32;
           letter-spacing: -0.005em;
         }
 
@@ -2947,7 +3172,7 @@ export default function ProductDetailClient({
 
         @media (max-width: 1280px) {
           .product-detail-outer-section {
-            padding: 122px 24px 72px !important;
+            padding: 122px 48px 72px !important;
           }
         }
         @media (max-width: 768px) {
@@ -2968,15 +3193,15 @@ export default function ProductDetailClient({
           }
           .ptmt-feature-icons-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px 12px;
+            gap: 20px 14px;
           }
           .ptmt-feature-icon-img-wrap {
-            width: 46px;
-            height: 46px;
+            width: 66px;
+            height: 66px;
           }
           .ptmt-feature-icon-img {
-            width: 44px;
-            height: 44px;
+            width: 62px;
+            height: 62px;
           }
         }
         @media (max-width: 360px) {
