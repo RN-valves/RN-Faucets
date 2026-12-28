@@ -374,7 +374,7 @@ export default function ProductDetailClient({
   const [activeDiscounts, setActiveDiscounts] = useState<any[]>([]);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [copiedCoupon, setCopiedCoupon] = useState<string | null>(null);
-  const [specsOpen, setSpecsOpen] = useState(true);
+  const [specsOpen, setSpecsOpen] = useState(false);
 
   useEffect(() => {
     setSelectedImage(0);
@@ -2172,7 +2172,7 @@ export default function ProductDetailClient({
                 <p>{editorialContent.description}</p>
               </div>
 
-              {/* Specifications Accordion (expanded by default for SSR SEO) */}
+              {/* Specifications Accordion (closed by default visually; content kept in SSR DOM for SEO) */}
               <div className="pdp-accordions">
                 <div className="pdp-accordion-item">
                   <button
@@ -2187,47 +2187,52 @@ export default function ProductDetailClient({
                     </span>
                   </button>
 
-                  {specsOpen && (
-                    <div className="pdp-accordion-panel">
-                      <dl className="pdp-spec-list">
-                        {editorialContent.specifications.map((spec) => (
-                          <div key={spec.label} className="pdp-spec-row">
-                            <dt className="pdp-spec-label">{spec.label}:</dt>
-                            <dd className="pdp-spec-value">
-                              {spec.href && !spec.linkText ? (
-                                <Link href={spec.href} className="pdp-spec-link">
-                                  {spec.value}
-                                </Link>
-                              ) : (
-                                <>
-                                  {spec.value}
-                                  {spec.href && spec.linkText && (
-                                    <>
-                                      {" "}
-                                      <Link href={spec.href} className="pdp-spec-link">
-                                        {spec.linkText}
-                                      </Link>
-                                    </>
-                                  )}
-                                </>
-                              )}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
+                  <div
+                    className={`pdp-accordion-collapse${specsOpen ? " is-open" : ""}`}
+                    aria-hidden={!specsOpen}
+                  >
+                    <div className="pdp-accordion-inner">
+                      <div className="pdp-accordion-panel">
+                        <dl className="pdp-spec-list">
+                          {editorialContent.specifications.map((spec) => (
+                            <div key={spec.label} className="pdp-spec-row">
+                              <dt className="pdp-spec-label">{spec.label}:</dt>
+                              <dd className="pdp-spec-value">
+                                {spec.href && !spec.linkText ? (
+                                  <Link href={spec.href} className="pdp-spec-link" tabIndex={specsOpen ? 0 : -1}>
+                                    {spec.value}
+                                  </Link>
+                                ) : (
+                                  <>
+                                    {spec.value}
+                                    {spec.href && spec.linkText && (
+                                      <>
+                                        {" "}
+                                        <Link href={spec.href} className="pdp-spec-link" tabIndex={specsOpen ? 0 : -1}>
+                                          {spec.linkText}
+                                        </Link>
+                                      </>
+                                    )}
+                                  </>
+                                )}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
 
-                      {editorialContent.bullets.length > 0 && (
-                        <div className="pdp-spec-bullets">
-                          <div className="pdp-spec-label">Key Highlights:</div>
-                          <ul>
-                            {editorialContent.bullets.map((b, idx) => (
-                              <li key={idx}>{b}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
+                        {editorialContent.bullets.length > 0 && (
+                          <div className="pdp-spec-bullets">
+                            <div className="pdp-spec-label">Key Highlights:</div>
+                            <ul>
+                              {editorialContent.bullets.map((b, idx) => (
+                                <li key={idx}>{b}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -2365,12 +2370,13 @@ export default function ProductDetailClient({
         </div>
       </section>
 
-      {/* ── Other Products in this section (matching PHP Laravel) ── */}
+      {/* ── Other Products in this section ── */}
       {otherProducts.length > 0 && (
         <OtherProductsSection
           products={otherProducts}
           categorySlug={category}
-          title="Other Products in this section"
+          title={`More from ${displaySubcatName}`}
+          viewAllHref={displaySubcatHref}
         />
       )}
 
@@ -2733,6 +2739,22 @@ export default function ProductDetailClient({
           justify-content: center;
           color: #475569;
           flex-shrink: 0;
+        }
+
+        .pdp-accordion-collapse {
+          display: grid;
+          grid-template-rows: 0fr;
+          opacity: 0;
+          transition: grid-template-rows 0.26s ease, opacity 0.22s ease;
+        }
+
+        .pdp-accordion-collapse.is-open {
+          grid-template-rows: 1fr;
+          opacity: 1;
+        }
+
+        .pdp-accordion-inner {
+          overflow: hidden;
         }
 
         .pdp-accordion-panel {
