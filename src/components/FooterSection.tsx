@@ -51,7 +51,6 @@ const NAV_COL_2 = [
   { label: "PTMT Faucets", href: "/faucets/ptmt-taps-or-faucets" },
   { label: "CP Faucets", href: "/faucets/cp-faucets" },
   { label: "Showers", href: "/faucets/showers" },
-  { label: "Store Locator", href: "/store-locator" },
   { label: "Sitemap", href: "/site-map" },
 ];
 const NAV_COL_3 = [

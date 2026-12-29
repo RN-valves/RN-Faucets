@@ -58,7 +58,6 @@ const NAV_COLUMN_2 = [
   { label: "PTMT Faucets", href: "/faucets/ptmt-taps-or-faucets" },
   { label: "CP Faucets", href: "/faucets/cp-faucets" },
   { label: "Showers", href: "/faucets/showers" },
-  { label: "Store Locator", href: "/store-locator" },
 ];
 const NAV_COLUMN_3 = [
   { label: "Our CSR", href: "/corporate-social-responsibility" },

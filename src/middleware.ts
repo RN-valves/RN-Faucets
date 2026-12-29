@@ -38,9 +38,14 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // ── 0a. Permanently kill legacy Laravel /search-product spam target (410 Gone) ──
+  // ── 0a. Permanently kill legacy Laravel /search-product spam target & removed /store-locator (410 Gone) ──
   const lowerPath = pathname.toLowerCase();
-  if (lowerPath === "/search-product" || lowerPath.startsWith("/search-product/")) {
+  if (
+    lowerPath === "/search-product" ||
+    lowerPath.startsWith("/search-product/") ||
+    lowerPath === "/store-locator" ||
+    lowerPath.startsWith("/store-locator/")
+  ) {
     return new NextResponse("Gone", {
       status: 410,
       headers: {

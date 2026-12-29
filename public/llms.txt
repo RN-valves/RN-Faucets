@@ -55,7 +55,6 @@ When visiting `https://rnvalves.com` in a WebMCP-enabled browser agent, the foll
 - [R&D & Innovation](https://rnvalves.com/r-and-d)
 - [Product Catalogues (PDF)](https://rnvalves.com/catalogues)
 - [Become A Channel Partner / Dealer](https://rnvalves.com/business-user-registration)
-- [Store Locator](https://rnvalves.com/store-locator)
 - [Blogs](https://rnvalves.com/blogs)
 - [Contact Us](https://rnvalves.com/contact-us)
 - [Certificates & ISO Quality](https://rnvalves.com/certificates)

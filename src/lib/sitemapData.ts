@@ -90,7 +90,6 @@ export function getStaticSitemapEntries(): SitemapUrlEntry[] {
     { loc: `${SITE_BASE_URL}/enquire-now`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
     { loc: `${SITE_BASE_URL}/business-user-registration`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
     { loc: `${SITE_BASE_URL}/retail-user-registration`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
-    { loc: `${SITE_BASE_URL}/store-locator`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.7" },
     { loc: `${SITE_BASE_URL}/career`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
     { loc: `${SITE_BASE_URL}/certificates`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },
     { loc: `${SITE_BASE_URL}/corporate-social-responsibility`, lastmod: STATIC_LASTMOD, changefreq: "monthly", priority: "0.6" },

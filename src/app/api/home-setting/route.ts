@@ -172,7 +172,6 @@ const DEFAULT_HOME_SETTINGS = {
       { label: "PTMT Faucets", href: "/faucets/ptmt-taps-or-faucets" },
       { label: "CP Faucets", href: "/faucets/cp-faucets" },
       { label: "Showers", href: "/faucets/showers" },
-      { label: "Store Locator", href: "/store-locator" },
     ],
     col3Links: [
       { label: "Warranty Policy", href: "/warranty-policy" },

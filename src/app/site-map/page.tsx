@@ -35,7 +35,6 @@ const CORE_PAGES = [
   { label: "Research & Development", href: "/r-and-d" },
   { label: "Catalogues", href: "/catalogues" },
   { label: "Blogs & Bathware Insights", href: "/blogs" },
-  { label: "Store Locator", href: "/store-locator" },
   { label: "Become a Dealer", href: "/business-user-registration" },
   { label: "Retail Registration", href: "/retail-user-registration" },
   { label: "Enquire Now", href: "/enquire-now" },
