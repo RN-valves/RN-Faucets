@@ -6,6 +6,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
 import { Calendar, User, ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
+import { sanitizeHtmlContent } from "@/lib/htmlSanitizer";
 
 interface BlogItem {
   _id: string;
@@ -807,10 +808,10 @@ export default function BlogDetailClient({
                   </p>
                 )}
 
-                {/* Full HTML Article Content (tables wrapped in horizontal touch scroll) */}
+                {/* Full HTML Article Content (sanitized + tables wrapped in horizontal touch scroll) */}
                 <div
                   className="rn-article-body"
-                  dangerouslySetInnerHTML={{ __html: responsiveContentHtml }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtmlContent(responsiveContentHtml) }}
                 />
               </article>
 

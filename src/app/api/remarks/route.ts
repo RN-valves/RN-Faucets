@@ -2,9 +2,14 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import RemarkLog from "@/models/RemarkLog";
 import Remark from "@/models/Remark";
+import { requireAdminAuth, escapeRegex, sanitizeObject } from "@/lib/security";
 
 export async function GET(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get("userId");
@@ -21,7 +26,7 @@ export async function GET(request: Request) {
       const uid = parseInt(userId, 10);
       query.$or = [{ logableId: uid }, { adminUserId: uid }];
     } else if (mobile) {
-      const cleanMobile = mobile.replace(/[^\d]/g, "").slice(-10);
+      const cleanMobile = escapeRegex(mobile.replace(/[^\d]/g, "").slice(-10));
       query.customerMobile = { $regex: cleanMobile };
     }
 
@@ -41,8 +46,12 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
-    const body = await request.json();
+    const body = sanitizeObject(await request.json());
 
     const {
       logableId,

@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import { createSessionToken, getSessionCookieOptions } from "@/lib/session";
 import { checkRateLimit, getClientIp, isValidIndianPhone } from "@/lib/security";
+import { hashPassword, safeEqualStrings, verifyPassword } from "@/lib/password";
 
 export async function POST(request: Request) {
   try {
@@ -56,22 +57,35 @@ export async function POST(request: Request) {
       user.role === "Super Admin" ||
       user.role === "Admin";
 
-    // Validate password
+    // Validate password (supports salted scrypt hashes + seamless upgrade of legacy plaintext passwords)
     const localPass = (user as any).local_password || "";
     const currentPass = user.password || "";
-    const adminEnvPass = process.env.ADMIN_MASTER_PASSWORD;
+    const adminEnvPass = process.env.ADMIN_MASTER_PASSWORD || "";
 
-    const isValid =
-      (adminEnvPass && enteredPass === adminEnvPass) ||
-      (currentPass && enteredPass === currentPass) ||
-      (localPass && enteredPass === localPass) ||
-      (isSuperAdmin && (enteredPass === "Admin@123" || enteredPass === "RNAdmin@2026"));
+    const primaryCheck = verifyPassword(enteredPass, currentPass);
+    const localCheck = !primaryCheck.valid ? verifyPassword(enteredPass, localPass) : { valid: false, needsUpgrade: false };
+    const envMasterValid = Boolean(isSuperAdmin && adminEnvPass && safeEqualStrings(enteredPass, adminEnvPass));
+
+    const isValid = primaryCheck.valid || localCheck.valid || envMasterValid;
 
     if (!isValid) {
       return NextResponse.json(
         { error: "Invalid credentials. Please verify your mobile number and password." },
         { status: 401 }
       );
+    }
+
+    // Automatically upgrade legacy plaintext password to salted scrypt hash on successful login
+    if (primaryCheck.needsUpgrade || localCheck.needsUpgrade) {
+      try {
+        const hashed = hashPassword(enteredPass);
+        await User.updateOne(
+          { _id: user._id },
+          { $set: { password: hashed }, $unset: { local_password: "" } }
+        );
+      } catch (upgradeErr) {
+        console.error("Password hash upgrade warning:", upgradeErr);
+      }
     }
 
     const userRole = isSuperAdmin ? (user.role || "Super Admin") : (user.role || "Customer");
@@ -110,7 +124,10 @@ export async function POST(request: Request) {
       },
     });
 
-    const cookieOpts = getSessionCookieOptions();
+    const forwardedProto = request.headers.get("x-forwarded-proto");
+    const isSecure = forwardedProto === "https" || request.url.startsWith("https://");
+    const maxAge = isSuperAdmin ? 7 * 24 * 60 * 60 : 30 * 24 * 60 * 60;
+    const cookieOpts = getSessionCookieOptions(maxAge, isSecure);
     response.cookies.set(cookieOpts.name, sessionToken, cookieOpts);
 
     return response;

@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import mongoose from "mongoose";
+import { requireAdminAuth, escapeRegex, sanitizeObject } from "@/lib/security";
 
 export async function GET(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const db = mongoose.connection.db;
     if (!db) {
@@ -22,8 +27,9 @@ export async function GET(request: Request) {
 
     const query: Record<string, any> = {};
     if (q) {
+      const safeQ = escapeRegex(q);
       query.$or = [
-        { name: { $regex: q, $options: "i" } },
+        { name: { $regex: safeQ, $options: "i" } },
       ];
       if (!isNaN(Number(q))) {
         query.$or.push({ id: Number(q) });
@@ -54,13 +60,17 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const db = mongoose.connection.db;
     if (!db) {
       return NextResponse.json({ error: "Database not connected" }, { status: 500 });
     }
 
-    const body = await request.json();
+    const body = sanitizeObject(await request.json());
     const { name, sub = "product", status = "Active", modelType = "Category", modelId = 14 } = body;
 
     if (!name || !name.trim()) {
@@ -101,13 +111,17 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const db = mongoose.connection.db;
     if (!db) {
       return NextResponse.json({ error: "Database not connected" }, { status: 500 });
     }
 
-    const body = await request.json();
+    const body = sanitizeObject(await request.json());
     const { id, name, status, sub = "product" } = body;
 
     if (!id) {
@@ -136,6 +150,10 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const db = mongoose.connection.db;
     if (!db) {

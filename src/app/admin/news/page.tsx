@@ -10,6 +10,7 @@ import AdminFilterBar from "@/components/admin/ui/AdminFilterBar";
 import AdminTabs from "@/components/admin/ui/AdminTabs";
 import AdminStatusBadge from "@/components/admin/ui/AdminStatusBadge";
 import AdminDataTable, { Column } from "@/components/admin/ui/AdminDataTable";
+import { sanitizeHtmlContent } from "@/lib/htmlSanitizer";
 import {
   Newspaper,
   BookOpen,
@@ -463,7 +464,7 @@ export default function AdminNewsPage() {
 
             <div
               style={{ fontSize: "14px", lineHeight: "1.7", color: textMain }}
-              dangerouslySetInnerHTML={{ __html: previewItem.content }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtmlContent(previewItem.content) }}
             />
           </div>
         </div>

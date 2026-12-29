@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Category from "@/models/Category";
+import { requireAdminAuth } from "@/lib/security";
 
 export const DUMMY_CATEGORIES = [
   {
@@ -85,8 +86,12 @@ export const DUMMY_CATEGORIES = [
   },
 ];
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession || (adminSession.role !== "Super Admin" && adminSession.role !== "Admin")) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     for (const catData of DUMMY_CATEGORIES) {
       await Category.findOneAndUpdate({ id: catData.id }, catData, { upsert: true, new: true });

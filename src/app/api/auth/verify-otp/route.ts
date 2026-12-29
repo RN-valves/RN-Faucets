@@ -188,7 +188,10 @@ export async function POST(request: Request) {
       },
     });
 
-    const cookieOpts = getSessionCookieOptions();
+    const forwardedProto = request.headers.get("x-forwarded-proto");
+    const isSecure = forwardedProto === "https" || request.url.startsWith("https://");
+    const maxAge = isSuperAdmin ? 7 * 24 * 60 * 60 : 30 * 24 * 60 * 60;
+    const cookieOpts = getSessionCookieOptions(maxAge, isSecure);
     response.cookies.set(cookieOpts.name, sessionToken, cookieOpts);
 
     return response;

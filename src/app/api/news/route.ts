@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import mongoose from "mongoose";
+import { requireAdminAuth, escapeRegex, sanitizeObject } from "@/lib/security";
+import { sanitizeHtmlContent } from "@/lib/htmlSanitizer";
 
 export async function GET(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const db = mongoose.connection.db;
     if (!db) {
@@ -17,11 +23,12 @@ export async function GET(request: Request) {
     const query: Record<string, any> = {};
     if (status) query.status = status;
     if (q) {
+      const safeQ = escapeRegex(q);
       query.$or = [
-        { name: { $regex: q, $options: "i" } },
-        { title: { $regex: q, $options: "i" } },
-        { shortDescription: { $regex: q, $options: "i" } },
-        { createdBy: { $regex: q, $options: "i" } },
+        { name: { $regex: safeQ, $options: "i" } },
+        { title: { $regex: safeQ, $options: "i" } },
+        { shortDescription: { $regex: safeQ, $options: "i" } },
+        { createdBy: { $regex: safeQ, $options: "i" } },
       ];
     }
 
@@ -37,13 +44,17 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const db = mongoose.connection.db;
     if (!db) {
       return NextResponse.json({ error: "Database not connected" }, { status: 500 });
     }
 
-    const body = await request.json();
+    const body = sanitizeObject(await request.json());
     const {
       name,
       title,
@@ -80,7 +91,7 @@ export async function POST(request: Request) {
       keywords: keywords.trim(),
       description: description.trim(),
       shortDescription: shortDescription.trim(),
-      content: content.trim(),
+      content: sanitizeHtmlContent(content.trim()),
       image: image.trim(),
       status: status || "Active",
       publishedAt: publishedAt ? new Date(publishedAt) : now,
@@ -98,13 +109,17 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const db = mongoose.connection.db;
     if (!db) {
       return NextResponse.json({ error: "Database not connected" }, { status: 500 });
     }
 
-    const body = await request.json();
+    const body = sanitizeObject(await request.json());
     const { id, ...updates } = body;
 
     if (!id) {
@@ -113,6 +128,9 @@ export async function PUT(request: Request) {
 
     const collection = db.collection("news");
     updates.updatedAt = new Date();
+    if (typeof updates.content === "string") {
+      updates.content = sanitizeHtmlContent(updates.content);
+    }
     if (updates.publishedAt) {
       updates.publishedAt = new Date(updates.publishedAt);
     }
@@ -132,6 +150,10 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const db = mongoose.connection.db;
     if (!db) {

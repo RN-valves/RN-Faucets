@@ -79,6 +79,14 @@ export async function createRazorpayOrder({
   return data as RazorpayOrderResponse;
 }
 
+function safeHexEqual(a: string, b: string): boolean {
+  if (!a || !b) return false;
+  const bufA = Buffer.from(String(a).trim(), "utf8");
+  const bufB = Buffer.from(String(b).trim(), "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 /**
  * Verifies Razorpay payment signature
  */
@@ -102,7 +110,7 @@ export function verifyRazorpayPaymentSignature({
     .update(`${orderId}|${paymentId}`)
     .digest("hex");
 
-  return generatedSignature === signature;
+  return safeHexEqual(generatedSignature, signature);
 }
 
 export function verifyRazorpayPaymentLinkSignature({
@@ -129,7 +137,7 @@ export function verifyRazorpayPaymentLinkSignature({
     .update(payload)
     .digest("hex");
 
-  return generatedSignature === signature;
+  return safeHexEqual(generatedSignature, signature);
 }
 
 /**

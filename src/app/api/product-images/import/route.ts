@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Product from "@/models/Product";
-import { escapeRegex } from "@/lib/security";
+import { escapeRegex, requireAdminAuth } from "@/lib/security";
 import { invalidateCatalogueAndHeaderCache } from "@/lib/catalogueData";
 
 function getVal(row: any, candidates: string[]): any {
@@ -28,6 +28,10 @@ function isTruthyMain(val: any): boolean {
 
 export async function POST(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const body = await request.json();
     const items = Array.isArray(body) ? body : body.images || body.products;

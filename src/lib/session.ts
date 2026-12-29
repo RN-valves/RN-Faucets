@@ -64,12 +64,19 @@ function base64UrlDecodeToBytes(str: string): Uint8Array {
   return bytes;
 }
 
+let warnedMissingSecret = false;
+
 function getSecretKey(): string {
-  return (
-    process.env.SESSION_SECRET ||
-    process.env.ADMIN_API_SECRET ||
-    "rn-valves-secure-session-key-production-2026-safe-default"
-  );
+  const configured = process.env.SESSION_SECRET || process.env.ADMIN_API_SECRET;
+  if (configured) return configured;
+
+  if (process.env.NODE_ENV === "production" && !warnedMissingSecret) {
+    warnedMissingSecret = true;
+    console.error(
+      "[SECURITY WARNING] SESSION_SECRET is not set in production environment! Set a strong random 64-byte SESSION_SECRET immediately."
+    );
+  }
+  return "rn-valves-secure-session-key-production-2026-safe-default";
 }
 
 async function getCryptoKey(): Promise<CryptoKey> {
@@ -138,10 +145,9 @@ export async function verifySessionToken(token: string | null | undefined): Prom
     const payloadJson = base64UrlDecodeToString(encodedPayload);
     const payload: SessionPayload = JSON.parse(payloadJson);
 
-    // Expiry check (allow 90-day window for tokens previously issued with 7-day exp)
+    // Strict expiry check (no extended unrevoked grace window)
     const now = Math.floor(Date.now() / 1000);
-    const graceSeconds = 83 * 24 * 60 * 60;
-    if (!payload.exp || payload.exp + graceSeconds < now) {
+    if (!payload.exp || payload.exp < now) {
       return null;
     }
 
@@ -157,11 +163,13 @@ export async function verifySessionToken(token: string | null | undefined): Prom
  * This guarantees the browser never rejects the cookie on HTTP or behind non-SSL reverse proxies.
  */
 export function getSessionCookieOptions(maxAge: number = SESSION_EXPIRY_SECONDS, isSecureProtocol: boolean = false) {
+  const isProd = process.env.NODE_ENV === "production";
+  const allowInsecure = process.env.COOKIE_SECURE === "false";
   const forceSecure = process.env.COOKIE_SECURE === "true";
   return {
     name: SESSION_COOKIE_NAME,
     httpOnly: true,
-    secure: forceSecure || isSecureProtocol,
+    secure: !allowInsecure && (forceSecure || isSecureProtocol || isProd),
     sameSite: "lax" as const,
     path: "/",
     maxAge,

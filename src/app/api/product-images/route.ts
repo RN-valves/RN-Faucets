@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Product from "@/models/Product";
-import { escapeRegex } from "@/lib/security";
+import { escapeRegex, requireAdminAuth } from "@/lib/security";
 import { invalidateCatalogueAndHeaderCache } from "@/lib/catalogueData";
 
 export async function GET(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const { searchParams } = new URL(request.url);
     const q = (searchParams.get("q") || "").trim();
@@ -131,6 +135,10 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const body = await request.json();
     const { sku_code, skuCode, image, article, is_main, isPrimary } = body;
@@ -199,6 +207,10 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const body = await request.json();
     const { productId, skuCode, oldImage, newImage, imageIndex, isPrimary } = body;
@@ -275,6 +287,10 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const body = await request.json();
     const { productId, skuCode, image, imageIndex } = body;

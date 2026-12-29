@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import Color from "@/models/Color";
+import { requireAdminAuth, escapeRegex } from "@/lib/security";
 
 export async function GET(request: Request) {
   try {
+    const adminSession = await requireAdminAuth(request);
+    if (!adminSession) {
+      return NextResponse.json({ error: "Unauthorized. Admin access required." }, { status: 401 });
+    }
     await connectDB();
     const { searchParams } = new URL(request.url);
     const format = searchParams.get("format") || "csv"; // "csv" | "xls"
@@ -11,9 +16,10 @@ export async function GET(request: Request) {
 
     const filter: Record<string, unknown> = {};
     if (search.trim()) {
+      const safeSearch = escapeRegex(search.trim());
       filter.$or = [
-        { name: { $regex: search.trim(), $options: "i" } },
-        { code: { $regex: search.trim(), $options: "i" } },
+        { name: { $regex: safeSearch, $options: "i" } },
+        { code: { $regex: safeSearch, $options: "i" } },
       ];
     }
 

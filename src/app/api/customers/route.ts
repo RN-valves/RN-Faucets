@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
-import { requireAdminAuth, escapeRegex } from "@/lib/security";
+import { requireAdminAuth, escapeRegex, sanitizeObject } from "@/lib/security";
+import { hashPassword } from "@/lib/password";
 
 export async function GET(request: Request) {
   try {
@@ -115,15 +116,16 @@ export async function POST(request: Request) {
       `RN-${(body.userType || "EMP").toUpperCase().substring(0, 3)}-${Date.now().toString().slice(-5)}`;
 
     const rawPassword = String(body.password || "").trim() || cleanMobile;
+    const hashedPassword = hashPassword(rawPassword);
 
     const newUser = await User.create({
-      ...body,
+      ...sanitizeObject(body),
       name: String(body.name).trim(),
       email: cleanEmail,
       mobile: cleanMobile,
       userCode,
-      password: rawPassword,
-      local_password: rawPassword,
+      password: hashedPassword,
+      local_password: "",
       status: body.status === "InActive" ? "InActive" : "Active",
       reportingIds: Array.isArray(body.reportingIds) ? body.reportingIds : [],
       department: String(body.department || "").trim(),

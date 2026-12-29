@@ -3,7 +3,8 @@ import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import Order from "@/models/Order";
 import RemarkLog from "@/models/RemarkLog";
-import { requireAdminAuth, escapeRegex } from "@/lib/security";
+import { requireAdminAuth, escapeRegex, sanitizeObject } from "@/lib/security";
+import { hashPassword } from "@/lib/password";
 
 export async function GET(
   request: Request,
@@ -83,15 +84,15 @@ export async function PUT(
 
     await connectDB();
     const { id } = await params;
-    const body = await request.json();
+    const body = sanitizeObject(await request.json());
     const updatePayload: Record<string, any> = { ...body };
 
-    // Never wipe password with empty string on edit; update both password & local_password when provided
+    // Never wipe password with empty string on edit; always store salted scrypt hash (never plaintext)
     if (typeof updatePayload.password === "string") {
       const trimmedPass = updatePayload.password.trim();
       if (trimmedPass) {
-        updatePayload.password = trimmedPass;
-        updatePayload.local_password = trimmedPass;
+        updatePayload.password = hashPassword(trimmedPass);
+        updatePayload.local_password = "";
       } else {
         delete updatePayload.password;
         delete updatePayload.local_password;

@@ -3,12 +3,22 @@ import { verifyRazorpayPaymentSignature } from "@/lib/razorpay";
 import { connectDB } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import User from "@/models/User";
-import { getNextAtomicOrderIdentity, getNextAtomicPaymentIdentity } from "@/models/Counter";
+import { getNextAtomicPaymentIdentity } from "@/models/Counter";
 import { sendOrderInvoiceEmail } from "@/lib/email";
+import { checkRateLimit, getClientIp, sanitizeObject } from "@/lib/security";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const ip = getClientIp(request);
+    const rateCheck = checkRateLimit(`rzp-verify:${ip}`, 25, 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: "Too many verification requests. Please wait a moment." },
+        { status: 429 }
+      );
+    }
+
+    const body = sanitizeObject(await request.json());
     const {
       razorpay_order_id,
       razorpay_payment_id,
@@ -52,17 +62,29 @@ export async function POST(request: Request) {
 
     const existingOrder: any = await Order.findOne({ $or: matchConditions }).lean();
 
-    if (existingOrder) {
-      rawId = existingOrder.id;
-      legacyId = existingOrder.legacyId;
-    } else if (!rawId || numPart >= 100000) {
-      const seq = await getNextAtomicOrderIdentity();
-      rawId = seq.id;
-      legacyId = seq.legacyId;
+    // Never allow creating a brand-new Paid order from unverified client orderData
+    if (!existingOrder) {
+      return NextResponse.json(
+        { error: "Matching server order not found for this Razorpay transaction." },
+        { status: 404 }
+      );
     }
 
+    if (
+      existingOrder.razorpayOrderId &&
+      existingOrder.razorpayOrderId !== razorpay_order_id
+    ) {
+      return NextResponse.json(
+        { error: "Razorpay order mismatch for this order." },
+        { status: 400 }
+      );
+    }
+
+    rawId = existingOrder.id;
+    legacyId = existingOrder.legacyId;
+
     const orderId = rawId;
-    const wasAlreadyPaid = existingOrder?.paymentStatus === "Paid";
+    const wasAlreadyPaid = existingOrder.paymentStatus === "Paid";
 
     // Lookup user by phone for email and GST enrichment (read-only)
     let customerEmail = existingOrder?.customerEmail || orderData?.customerEmail;
@@ -93,105 +115,90 @@ export async function POST(request: Request) {
       }
     }
 
-    // Fetch full Razorpay payment details and verify paid amount matches authoritative order total
+    // Fetch full Razorpay payment details and strictly verify paid amount & status (fail closed)
     let paymentDataJson = "";
     let rzpPaidAmountRupees: number | null = null;
+    const rzpKey = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
+    const rzpSecret = process.env.RAZORPAY_KEY_SECRET || "";
+    if (!rzpKey || !rzpSecret) {
+      return NextResponse.json(
+        { error: "Payment gateway verification is not configured." },
+        { status: 500 }
+      );
+    }
+
     try {
-      const rzpKey = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
-      const rzpSecret = process.env.RAZORPAY_KEY_SECRET || "";
-      if (rzpKey && rzpSecret) {
-        const auth = Buffer.from(`${rzpKey}:${rzpSecret}`).toString("base64");
-        const payRes = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpay_payment_id)}`, {
-          headers: { Authorization: `Basic ${auth}` },
-        });
-        if (payRes.ok) {
-          const payDetails = await payRes.json();
-          paymentDataJson = JSON.stringify(payDetails);
-          if (payDetails.order_id && payDetails.order_id !== razorpay_order_id) {
-            return NextResponse.json(
-              { error: "Razorpay payment order_id mismatch" },
-              { status: 400 }
-            );
-          }
-          if (typeof payDetails.amount === "number") {
-            rzpPaidAmountRupees = Math.round(payDetails.amount / 100);
-          }
-        }
+      const auth = Buffer.from(`${rzpKey}:${rzpSecret}`).toString("base64");
+      const payRes = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpay_payment_id)}`, {
+        headers: { Authorization: `Basic ${auth}` },
+      });
+      if (!payRes.ok) {
+        return NextResponse.json(
+          { error: "Unable to verify payment status with Razorpay." },
+          { status: 502 }
+        );
+      }
+      const payDetails = await payRes.json();
+      paymentDataJson = JSON.stringify(payDetails);
+      if (payDetails.order_id && payDetails.order_id !== razorpay_order_id) {
+        return NextResponse.json(
+          { error: "Razorpay payment order_id mismatch" },
+          { status: 400 }
+        );
+      }
+      const payStatus = String(payDetails.status || "").toLowerCase();
+      if (payStatus !== "captured" && payStatus !== "authorized") {
+        return NextResponse.json(
+          { error: `Payment is not completed (status: ${payDetails.status || "unknown"}).` },
+          { status: 400 }
+        );
+      }
+      if (typeof payDetails.amount === "number") {
+        rzpPaidAmountRupees = Math.round(payDetails.amount / 100);
       }
     } catch (payErr) {
       console.error("Failed to fetch Razorpay payment details:", payErr);
+      return NextResponse.json(
+        { error: "Payment verification gateway timeout. Please retry." },
+        { status: 502 }
+      );
     }
 
-    const expectedTotal = Number(existingOrder?.totalAmount || orderData?.totalAmount || 0);
+    const expectedTotal = Number(existingOrder.totalAmount || 0);
     if (
-      rzpPaidAmountRupees !== null &&
-      expectedTotal > 0 &&
+      rzpPaidAmountRupees === null ||
+      expectedTotal <= 0 ||
       Math.abs(rzpPaidAmountRupees - Math.round(expectedTotal)) > 1
     ) {
       return NextResponse.json(
-        { error: `Paid amount (₹${rzpPaidAmountRupees}) does not match order total (₹${expectedTotal}).` },
+        { error: `Paid amount (₹${rzpPaidAmountRupees ?? 0}) does not match order total (₹${expectedTotal}).` },
         { status: 400 }
       );
     }
 
-    const updateSet: Record<string, any> = existingOrder
-      ? {
-          customerEmail: customerEmail || existingOrder.customerEmail || "",
-          gstNumber: gstNumber || existingOrder.gstNumber || "",
-          businessName: businessName || existingOrder.businessName || "",
-          paymentStatus: "Paid",
-          paymentMethod: "Online Payment",
-          payment_term: "Prepaid",
-          payment_key: razorpay_payment_id,
-          pay_link_id: existingOrder.pay_link_id || orderData?.pay_link_id || razorpay_order_id,
-          pay_link_url:
-            existingOrder.pay_link_url ||
-            orderData?.pay_link_url ||
-            `https://dashboard.razorpay.com/app/payments/${razorpay_payment_id}`,
-          ...(paymentDataJson ? { payment_data: paymentDataJson } : {}),
-          status: existingOrder.status === "Pending" ? "Processing" : existingOrder.status || "Processing",
-          razorpayOrderId: razorpay_order_id,
-          razorpayPaymentId: razorpay_payment_id,
-          razorpaySignature: razorpay_signature,
-        }
-      : {
-          ...orderData,
-          id: orderId,
-          legacyId: legacyId || undefined,
-          totalAmount: rzpPaidAmountRupees ?? expectedTotal,
-          customerEmail: customerEmail || orderData?.customerEmail || "",
-          gstNumber: gstNumber || orderData?.gstNumber || "",
-          businessName: businessName || orderData?.businessName || "",
-          paymentStatus: "Paid",
-          paymentMethod: "Online Payment",
-          payment_term: "Prepaid",
-          payment_key: razorpay_payment_id,
-          pay_link_id: orderData?.pay_link_id || razorpay_order_id,
-          pay_link_url:
-            orderData?.pay_link_url ||
-            `https://dashboard.razorpay.com/app/payments/${razorpay_payment_id}`,
-          ...(paymentDataJson ? { payment_data: paymentDataJson } : {}),
-          status: "Processing",
-          razorpayOrderId: razorpay_order_id,
-          razorpayPaymentId: razorpay_payment_id,
-          razorpaySignature: razorpay_signature,
-          orderDate:
-            orderData?.orderDate ||
-            new Date().toLocaleString("en-IN", {
-              dateStyle: "short",
-              timeStyle: "short",
-            }),
-        };
+    const updateSet: Record<string, any> = {
+      customerEmail: customerEmail || existingOrder.customerEmail || "",
+      gstNumber: gstNumber || existingOrder.gstNumber || "",
+      businessName: businessName || existingOrder.businessName || "",
+      paymentStatus: "Paid",
+      paymentMethod: "Online Payment",
+      payment_term: "Prepaid",
+      payment_key: razorpay_payment_id,
+      pay_link_id: existingOrder.pay_link_id || razorpay_order_id,
+      pay_link_url:
+        existingOrder.pay_link_url ||
+        `https://dashboard.razorpay.com/app/payments/${razorpay_payment_id}`,
+      ...(paymentDataJson ? { payment_data: paymentDataJson } : {}),
+      status: existingOrder.status === "Pending" ? "Processing" : existingOrder.status || "Processing",
+      razorpayOrderId: razorpay_order_id,
+      razorpayPaymentId: razorpay_payment_id,
+      razorpaySignature: razorpay_signature,
+    };
 
-    const savedOrder = await Order.findOneAndUpdate(
-      existingOrder ? { _id: existingOrder._id } : { $or: [{ id: orderId }, { razorpayOrderId: razorpay_order_id }] },
-      {
-        $set: updateSet,
-        $setOnInsert: {
-          createdAt: new Date(),
-        },
-      },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+    const savedOrder = await Order.findByIdAndUpdate(
+      existingOrder._id,
+      { $set: updateSet },
+      { new: true }
     );
 
     // Sync to Payment collection so Admin Payments tab & Order Details stay in sync

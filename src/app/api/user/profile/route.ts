@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
-import { getSessionFromRequest } from "@/lib/security";
+import { getSessionFromRequest, sanitizeObject } from "@/lib/security";
+
+const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
 export const dynamic = "force-dynamic";
 
@@ -64,23 +66,37 @@ export async function PUT(request: Request) {
     }
 
     await connectDB();
-    const body = await request.json();
+    const body = sanitizeObject(await request.json());
     const cleanPhone = String(session.mobile || "").replace(/\D/g, "").slice(-10);
 
     const updateFields: any = {};
-    if (typeof body.name === "string") updateFields.name = body.name.trim();
-    if (typeof body.email === "string") updateFields.email = body.email.trim().toLowerCase();
-    if (typeof body.gstNumber === "string") updateFields.gstNumber = body.gstNumber.trim().toUpperCase();
-    if (typeof body.businessName === "string") updateFields.businessName = body.businessName.trim();
-    if (typeof body.profession === "string") updateFields.profession = body.profession.trim();
-    if (typeof body.address === "string") updateFields.address = body.address.trim();
-    if (typeof body.city === "string") updateFields.city = body.city.trim();
-    if (typeof body.state === "string") updateFields.state = body.state.trim();
-    if (typeof body.zipcode === "string") updateFields.zipcode = body.zipcode.trim();
-    if (Array.isArray(body.addresses)) updateFields.addresses = body.addresses;
+    if (typeof body.name === "string") updateFields.name = body.name.trim().slice(0, 120);
+    if (typeof body.email === "string") updateFields.email = body.email.trim().toLowerCase().slice(0, 160);
+    if (typeof body.gstNumber === "string") updateFields.gstNumber = body.gstNumber.trim().toUpperCase().slice(0, 20);
+    if (typeof body.businessName === "string") updateFields.businessName = body.businessName.trim().slice(0, 160);
+    if (typeof body.profession === "string") updateFields.profession = body.profession.trim().slice(0, 80);
+    if (typeof body.address === "string") updateFields.address = body.address.trim().slice(0, 400);
+    if (typeof body.city === "string") updateFields.city = body.city.trim().slice(0, 80);
+    if (typeof body.state === "string") updateFields.state = body.state.trim().slice(0, 80);
+    if (typeof body.zipcode === "string") updateFields.zipcode = body.zipcode.trim().slice(0, 12);
+    if (Array.isArray(body.addresses)) {
+      updateFields.addresses = body.addresses.slice(0, 15).map((addr: any) => ({
+        id: String(addr?.id || "").slice(0, 64),
+        label: String(addr?.label || "Home").slice(0, 40),
+        name: String(addr?.name || "").slice(0, 120),
+        phone: String(addr?.phone || "").slice(0, 20),
+        email: String(addr?.email || "").slice(0, 160),
+        street: String(addr?.street || addr?.address || "").slice(0, 300),
+        city: String(addr?.city || "").slice(0, 80),
+        state: String(addr?.state || "").slice(0, 80),
+        pinCode: String(addr?.pinCode || addr?.zipcode || "").slice(0, 12),
+        isDefault: Boolean(addr?.isDefault),
+      }));
+    }
 
-    // If GST number is provided, automatically mark user as Business if currently Customer
-    if (updateFields.gstNumber && updateFields.gstNumber.length >= 15) {
+    // Only upgrade a standard Customer with a syntactically valid 15-char GSTIN (never downgrade Admin/Employee)
+    const isPrivilegedSession = session.userType === "Admin" || session.userType === "Employee";
+    if (!isPrivilegedSession && updateFields.gstNumber && GSTIN_REGEX.test(updateFields.gstNumber)) {
       updateFields.userType = "Business";
       updateFields.profession = updateFields.profession || "Dealer/Retailer";
     }
