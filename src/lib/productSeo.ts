@@ -120,7 +120,7 @@ export async function getPublicProductByIdentifier(rawProductId: string): Promis
   if (!decoded) return null;
 
   const { data } = await getOrSetCache(
-    `rn:seo:product:v2:${decoded.toLowerCase()}`,
+    `rn:seo:product:v3:${decoded.toLowerCase()}`,
     300,
     async () => {
       await connectDB();
@@ -158,68 +158,111 @@ export async function getPublicProductByIdentifier(rawProductId: string): Promis
         orConds.push({ _id: new mongoose.Types.ObjectId(decoded) });
       }
 
-      let product: any = await Product.findOne({ $or: orConds }).lean();
-      if (!product && !Number.isNaN(Number(decoded))) {
-        product = await Product.collection.findOne({
-          $or: [
-            { id: Number(decoded) },
-            { id: decoded },
-            { idNumeric: Number(decoded) },
-          ],
-        });
-      }
-
-      if (!product) return { __notFound: true };
-
-      const prodStatus = String(product.status || "").toLowerCase();
-      if (
-        product.isVisibleWebsite === false ||
-        prodStatus === "inactive" ||
-        prodStatus === "discontinued"
-      ) {
-        return { __notFound: true };
-      }
-
-      // Verify parent subcategory & category are active/visible
-      if (product.subcategoryId || product.subcategoryName) {
-        const subConds: any[] = [];
-        if (product.subcategoryId) subConds.push({ id: String(product.subcategoryId) });
-        if (product.subcategoryName) {
-          subConds.push({
-            name: new RegExp(`^${escapeRegex(String(product.subcategoryName).trim())}$`, "i"),
-          });
+      // Fetch ALL candidate matches (up to 10) instead of findOne so an inactive/hidden SKU
+      // sharing a numeric code/article (e.g. id '4113' article '5315') NEVER shadows an active
+      // product whose actual `id` is '5315'.
+      let candidates: any[] = await Product.find({ $or: orConds }).limit(10).lean();
+      if (!Number.isNaN(Number(decoded))) {
+        const numericMatches = await Product.collection
+          .find({
+            $or: [
+              { id: Number(decoded) },
+              { id: decoded },
+              { idNumeric: Number(decoded) },
+            ],
+          })
+          .limit(5)
+          .toArray();
+        const seenIds = new Set(candidates.map((c) => String(c?._id || "")));
+        for (const nm of numericMatches) {
+          if (!seenIds.has(String(nm?._id || ""))) {
+            candidates.push(nm);
+          }
         }
-        const subDoc: any = await Subcategory.findOne({ $or: subConds })
-          .select("status isVisibleWebsite")
-          .lean();
+      }
+
+      if (candidates.length === 0) return { __notFound: true };
+
+      // Prioritize exact id/urlKey/slug/code match first, then active/visible status
+      const decodedLower = decoded.toLowerCase();
+      candidates.sort((a, b) => {
+        const aExactId = String(a?.id ?? "").toLowerCase() === decodedLower ? 1 : 0;
+        const bExactId = String(b?.id ?? "").toLowerCase() === decodedLower ? 1 : 0;
+        if (aExactId !== bExactId) return bExactId - aExactId;
+        const aExactKey =
+          String(a?.urlKey || "").toLowerCase() === decodedLower ||
+          String(a?.slug || "").toLowerCase() === decodedLower ||
+          String(a?.code || "").toLowerCase() === decodedLower
+            ? 1
+            : 0;
+        const bExactKey =
+          String(b?.urlKey || "").toLowerCase() === decodedLower ||
+          String(b?.slug || "").toLowerCase() === decodedLower ||
+          String(b?.code || "").toLowerCase() === decodedLower
+            ? 1
+            : 0;
+        if (aExactKey !== bExactKey) return bExactKey - aExactKey;
+        const aVis = a?.isVisibleWebsite !== false ? 1 : 0;
+        const bVis = b?.isVisibleWebsite !== false ? 1 : 0;
+        return bVis - aVis;
+      });
+
+      for (const product of candidates) {
+        const prodStatus = String(product.status || "").toLowerCase();
         if (
-          subDoc &&
-          (subDoc.isVisibleWebsite === false ||
-            String(subDoc.status || "").toLowerCase() === "inactive")
+          product.isVisibleWebsite === false ||
+          prodStatus === "inactive" ||
+          prodStatus === "discontinued"
         ) {
-          return { __notFound: true };
+          continue;
+        }
+
+        // Verify parent subcategory & category are active/visible
+        let parentBlocked = false;
+        if (product.subcategoryId || product.subcategoryName) {
+          const subConds: any[] = [];
+          if (product.subcategoryId) subConds.push({ id: String(product.subcategoryId) });
+          if (product.subcategoryName) {
+            subConds.push({
+              name: new RegExp(`^${escapeRegex(String(product.subcategoryName).trim())}$`, "i"),
+            });
+          }
+          const subDoc: any = await Subcategory.findOne({ $or: subConds })
+            .select("status isVisibleWebsite")
+            .lean();
+          if (
+            subDoc &&
+            (subDoc.isVisibleWebsite === false ||
+              String(subDoc.status || "").toLowerCase() === "inactive")
+          ) {
+            parentBlocked = true;
+          }
+        }
+
+        if (!parentBlocked && product.category) {
+          const catDoc: any = await Category.findOne({
+            $or: [
+              { name: new RegExp(`^${escapeRegex(String(product.category).trim())}$`, "i") },
+              { slug: String(product.category).trim().toLowerCase() },
+            ],
+          })
+            .select("status isVisibleWebsite")
+            .lean();
+          if (
+            catDoc &&
+            (catDoc.isVisibleWebsite === false ||
+              String(catDoc.status || "").toLowerCase() === "inactive")
+          ) {
+            parentBlocked = true;
+          }
+        }
+
+        if (!parentBlocked) {
+          return serializePlainProduct(product);
         }
       }
 
-      if (product.category) {
-        const catDoc: any = await Category.findOne({
-          $or: [
-            { name: new RegExp(`^${escapeRegex(String(product.category).trim())}$`, "i") },
-            { slug: String(product.category).trim().toLowerCase() },
-          ],
-        })
-          .select("status isVisibleWebsite")
-          .lean();
-        if (
-          catDoc &&
-          (catDoc.isVisibleWebsite === false ||
-            String(catDoc.status || "").toLowerCase() === "inactive")
-        ) {
-          return { __notFound: true };
-        }
-      }
-
-      return serializePlainProduct(product);
+      return { __notFound: true };
     },
     120
   );
@@ -244,7 +287,7 @@ export async function findActiveReplacementProduct(
   if (!decoded) return null;
 
   const { data } = await getOrSetCache(
-    `rn:seo:replacement:v1:${decoded.toLowerCase()}`,
+    `rn:seo:replacement:v2:${decoded.toLowerCase()}`,
     300,
     async () => {
       await connectDB();
@@ -320,6 +363,15 @@ export async function findActiveReplacementProduct(
           name: new RegExp(`^${escapeRegex(prodName)}$`, "i"),
           ...subFilter,
         });
+        // Also match base product name before " - " (e.g. "PVC Garden Pipe Heavy - Yellow" -> "PVC Garden Pipe Heavy - Green")
+        const baseName = prodName.split(/\s+-\s+/)[0].trim();
+        if (baseName && baseName.length >= 8 && baseName.toLowerCase() !== prodName.toLowerCase()) {
+          candidateQueries.push({
+            ...activeFilter,
+            name: new RegExp(`^${escapeRegex(baseName)}(?:\\s+-\\s+|$)`, "i"),
+            ...subFilter,
+          });
+        }
       }
 
       for (const q of candidateQueries) {

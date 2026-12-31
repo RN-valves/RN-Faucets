@@ -324,11 +324,17 @@ export function buildProductEditorialContent(input: {
     productName: name,
   });
 
-  // 1. Editorial description: use DB description if rich and distinct from product title;
-  // otherwise build natural, luxury, variant-unique copy for both shoppers and SEO.
+  // 1. Editorial description: use DB description only if rich and genuinely distinct from
+  // the product title (normalizing punctuation/spaces so name-echo DB values never suppress
+  // our unique variant editorial copy).
   const rawDesc = cleanValue(input.description);
+  const normRawDesc = rawDesc.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const normName = nameLower.replace(/[^a-z0-9]+/g, " ").trim();
   const hasRichStoredDesc =
-    rawDesc.length >= 65 && rawDesc.toLowerCase() !== nameLower;
+    rawDesc.length >= 65 &&
+    normRawDesc !== normName &&
+    !normName.includes(normRawDesc) &&
+    !(normRawDesc.startsWith(normName) && normRawDesc.length - normName.length < 25);
 
   const usagePhrase = getFunctionalUsagePhrase(nameLower, profile);
   const materialShort =

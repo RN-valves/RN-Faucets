@@ -10,7 +10,43 @@ import {
 } from "@/lib/productSeo";
 import { calculateShippingFee } from "@/lib/shippingFee";
 import { buildProductEditorialContent } from "@/lib/productContent";
-import { getProductCategorySlug } from "@/lib/productUrl";
+import { getProductCategorySlug, slugifyUrlSegment } from "@/lib/productUrl";
+
+function normalizeCompareText(str: string): string {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
+ * Google Merchant Listings strictly requires Product.name <= 150 characters.
+ * Builds a distinct variant name while guaranteeing the result never exceeds maxLen.
+ */
+function buildMerchantSafeSchemaName(
+  rawName: string,
+  variantParts: string[],
+  maxLen = 150
+): string {
+  const base = String(rawName || "").replace(/\s+/g, " ").trim();
+  if (!base) return "";
+
+  if (variantParts.length > 0) {
+    const full = `${base} (${variantParts.join(", ")})`;
+    if (full.length <= maxLen) return full;
+
+    // Try with just the first variant token (e.g. color or collection)
+    const shorter = `${base} (${variantParts[0]})`;
+    if (shorter.length <= maxLen) return shorter;
+  }
+
+  if (base.length <= maxLen) return base;
+
+  // Trim cleanly at word boundary within maxLen
+  const sliced = base.slice(0, maxLen).trim();
+  const lastSpace = sliced.lastIndexOf(" ");
+  return (lastSpace > maxLen - 28 ? sliced.slice(0, lastSpace) : sliced).trim();
+}
 
 export async function generateMetadata({
   params,
@@ -43,9 +79,18 @@ export async function generateMetadata({
       product.subcategoryName || product.subcategory || product.category || "Bath Fittings"
     ).trim();
 
-    // Build genuinely distinct variant title (prevents Google treating color/size variants as duplicates)
+    // Build genuinely distinct variant title (includes Collection + Color + Size + SKU
+    // so identically named models across collections like Elegance/G20/Supernova never collide)
     const nameLower = String(product.name || "").toLowerCase();
+    const normName = normalizeCompareText(product.name || "");
     const variantTokens: string[] = [];
+    if (
+      subcat &&
+      subcat.toLowerCase() !== "bath fittings" &&
+      !nameLower.includes(subcat.toLowerCase())
+    ) {
+      variantTokens.push(subcat);
+    }
     if (color && color !== "-" && color.toLowerCase() !== "na" && !nameLower.includes(color.toLowerCase())) {
       variantTokens.push(color);
     }
@@ -56,10 +101,14 @@ export async function generateMetadata({
 
     const title = `${product.name}${variantSuffix}${sku ? ` (${sku})` : ""} | ${BRAND_NAME}`;
 
-    // Only use stored DB description if it adds real copy beyond repeating the product name
+    // Only use stored DB description if it adds real copy beyond echoing the product name
     const rawDesc = String(product.description || "").trim();
+    const normDesc = normalizeCompareText(rawDesc);
     const hasUniqueStoredDesc =
-      rawDesc.length >= 65 && rawDesc.toLowerCase() !== nameLower;
+      rawDesc.length >= 65 &&
+      normDesc !== normName &&
+      !normName.includes(normDesc) &&
+      !(normDesc.startsWith(normName) && normDesc.length - normName.length < 25);
     const priceText = effectivePrice > 0 ? ` Price ₹${effectivePrice.toLocaleString("en-IN")}.` : "";
     const description = hasUniqueStoredDesc
       ? rawDesc.slice(0, 160)
@@ -227,18 +276,21 @@ export default async function ProductDetailLayout({
         const color = String(product.colorName || product.color || "").trim();
         const size = String(product.size || "").trim();
         const nameLower = String(product.name || "").toLowerCase();
+        const cleanColor =
+          color && color !== "-" && color.toLowerCase() !== "na" ? color : "";
+        const cleanSize =
+          size && size !== "-" && size.toLowerCase() !== "na" ? size : "";
         const variantParts = [
-          color && color !== "-" && color.toLowerCase() !== "na" && !nameLower.includes(color.toLowerCase()) ? color : "",
-          size && size !== "-" && size.toLowerCase() !== "na" && !nameLower.includes(size.toLowerCase()) ? size : "",
+          cleanColor && !nameLower.includes(cleanColor.toLowerCase()) ? cleanColor : "",
+          cleanSize && !nameLower.includes(cleanSize.toLowerCase()) ? cleanSize : "",
         ].filter(Boolean);
-        const schemaName =
-          variantParts.length > 0 ? `${product.name} (${variantParts.join(", ")})` : product.name;
+        const schemaName = buildMerchantSafeSchemaName(product.name, variantParts, 150);
         const editorial = buildProductEditorialContent({
           name: product.name,
           code: sku,
           article: product.article,
-          colorName: color,
-          size,
+          colorName: cleanColor,
+          size: cleanSize,
           material: product.material,
           description: product.description,
           category: product.category,
@@ -246,19 +298,49 @@ export default async function ProductDetailLayout({
           routeCategory: category,
         });
 
+        const rawGroupId = String(product.colorGroupId || "").trim();
+        const productGroupID =
+          rawGroupId && rawGroupId !== "-" && rawGroupId.toLowerCase() !== "na"
+            ? rawGroupId
+            : `${slugifyUrlSegment(subcat, "collection")}-${slugifyUrlSegment(product.name || sku, "item")}`.slice(0, 80);
+
+        const variesBy: string[] = [];
+        if (cleanColor) variesBy.push("https://schema.org/color");
+        if (cleanSize) variesBy.push("https://schema.org/size");
+
+        const additionalProperty: Array<{ "@type": string; name: string; value: string }> = [];
+        if (subcat) {
+          additionalProperty.push({ "@type": "PropertyValue", name: "Collection", value: subcat });
+        }
+        if (cleanColor) {
+          additionalProperty.push({ "@type": "PropertyValue", name: "Finish", value: cleanColor });
+        }
+        if (cleanSize) {
+          additionalProperty.push({ "@type": "PropertyValue", name: "Size", value: cleanSize });
+        }
+
         jsonLd = {
           "@context": "https://schema.org",
           "@type": "Product",
           name: schemaName,
           sku,
           ...(mpn ? { mpn } : {}),
+          inProductGroupWithID: productGroupID,
+          isVariantOf: {
+            "@type": "ProductGroup",
+            productGroupID,
+            name: buildMerchantSafeSchemaName(`${product.name} – ${subcat}`, [], 150),
+            ...(variesBy.length > 0 ? { variesBy } : {}),
+          },
           image: Array.from(imageSet),
           description: editorial.description,
           category: [product.category, product.subcategoryName || product.subcategory]
             .filter(Boolean)
             .join(" > "),
-          ...(product.colorName ? { color: product.colorName } : {}),
+          ...(cleanColor ? { color: cleanColor } : {}),
+          ...(cleanSize ? { size: cleanSize } : {}),
           ...(product.material ? { material: product.material } : {}),
+          ...(additionalProperty.length > 0 ? { additionalProperty } : {}),
           brand: {
             "@type": "Brand",
             name: BRAND_NAME,
