@@ -7,6 +7,7 @@ import Product from "@/models/Product";
 import CategoryClient from "@/components/catalogue/CategoryClient";
 import { getPublicCategoriesCached, getPublicSubcategoriesCached } from "@/lib/catalogueData";
 import { getOrSetCache } from "@/lib/redis";
+import { slugifyUrlSegment } from "@/lib/productUrl";
 
 export const revalidate = 300; // ISR: Pre-render and cache for 5 minutes
 
@@ -28,7 +29,8 @@ async function resolveCategoryMetaFromCache(category: string) {
           (s: any) =>
             String(s.slug || "").toLowerCase() === norm ||
             String(s.id || "").toLowerCase() === norm ||
-            String(s._id || "").toLowerCase() === norm
+            String(s._id || "").toLowerCase() === norm ||
+            slugifyUrlSegment(s.name, "") === norm
         ) || null
       : null;
 
@@ -38,7 +40,8 @@ async function resolveCategoryMetaFromCache(category: string) {
           (c: any) =>
             String(c.slug || "").toLowerCase() === norm ||
             String(c.id || "").toLowerCase() === norm ||
-            String(c._id || "").toLowerCase() === norm
+            String(c._id || "").toLowerCase() === norm ||
+            slugifyUrlSegment(c.name, "") === norm
         ) || null
       : null;
 
@@ -131,7 +134,7 @@ export default async function CategoryPage({
   const normCategory = decodedCategory.toLowerCase();
 
   try {
-    const cacheKey = `rn:catalogue:category-page:v3:${normCategory || "all"}`;
+    const cacheKey = `rn:catalogue:category-page:v4:${normCategory || "all"}`;
     const { data } = await getOrSetCache(
       cacheKey,
       300,

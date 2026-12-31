@@ -11,6 +11,7 @@ import {
 import { calculateShippingFee } from "@/lib/shippingFee";
 import { buildProductEditorialContent } from "@/lib/productContent";
 import { getProductCategorySlug, slugifyUrlSegment } from "@/lib/productUrl";
+import { getPublicSubcategoriesCached } from "@/lib/catalogueData";
 
 function normalizeCompareText(str: string): string {
   return String(str || "")
@@ -349,7 +350,25 @@ export default async function ProductDetailLayout({
         };
       }
 
-      const subcatSlug = getProductCategorySlug(product, category);
+      let subcatSlug = getProductCategorySlug(product, category);
+      try {
+        const subsCached = await getPublicSubcategoriesCached();
+        const subs = Array.isArray(subsCached?.data) ? subsCached.data : [];
+        const prodSubId = String(product.subcategoryId || "").trim();
+        const prodSubNameNorm = slugifyUrlSegment(product.subcategoryName || product.subcategory || "", "");
+        const matchedSub = subs.find(
+          (s: any) =>
+            (prodSubId && String(s.id || "").trim() === prodSubId) ||
+            (prodSubNameNorm &&
+              (String(s.slug || "").trim().toLowerCase() === prodSubNameNorm ||
+                slugifyUrlSegment(s.name, "") === prodSubNameNorm))
+        );
+        if (matchedSub?.slug) {
+          subcatSlug = String(matchedSub.slug).trim();
+        }
+      } catch {
+        // Keep derived subcatSlug fallback
+      }
       const subcatDisplay =
         product.subcategoryName || product.subcategory || category.replace(/-/g, " ");
       const breadcrumbItems: Array<Record<string, any>> = [

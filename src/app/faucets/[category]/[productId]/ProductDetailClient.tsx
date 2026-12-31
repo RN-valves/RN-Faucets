@@ -841,7 +841,7 @@ export default function ProductDetailClient({
     rawProduct?.subcategoryName ||
     formatCategoryTitle(category);
 
-  const displaySubcatHref = `/faucets/${category}`;
+  const displaySubcatHref = `/faucets/${encodeURIComponent(subcategoryInfo?.slug || category)}`;
 
   const categoryFeatureIcons = resolveProductFeatureIcons({
     category: rawProduct?.category,
