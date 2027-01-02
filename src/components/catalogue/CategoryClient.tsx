@@ -6,9 +6,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, use, useMemo, useRef, Suspense } from "react";
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
-import { SlidersHorizontal, X, Search, RotateCcw, Loader2 } from "lucide-react";
+import { SlidersHorizontal, X, Search, RotateCcw, Loader2, ShoppingBag, Check } from "lucide-react";
 import { getCachedCategoryOrSubcategory, preheatImage, preloadCatalogueData } from "@/utils/catalogueCache";
 import { getProductPath } from "@/lib/productUrl";
+import { addToCart } from "@/utils/cart";
+import { cleanCardMetaText, resolveProductCardPricing } from "@/lib/productCardPricing";
 
 // Convert human size strings (e.g. 1/2", 3/4", 15mm, 25mm, 4", 100mm) into comparable numeric mm values
 function parseSizeValue(sizeStr: string): number {
@@ -107,14 +109,7 @@ function getBaseProductName(name: string): string {
 }
 
 function getProductPrice(p: any): number {
-  if (!p) return 0;
-  const inSelling = Number(p.inSelling);
-  if (!isNaN(inSelling) && inSelling > 0) return inSelling;
-  const price = Number(p.price);
-  if (!isNaN(price) && price > 0) return price;
-  const inMrp = Number(p.inMrp);
-  if (!isNaN(inMrp) && inMrp > 0) return inMrp;
-  return 0;
+  return resolveProductCardPricing(p).sellingPrice;
 }
 
 export interface CategoryClientProps {
@@ -142,6 +137,30 @@ export default function CategoryClient({
   const [dbProducts, setDbProducts] = useState<any[]>(() =>
     searchQuery ? [] : initialProducts
   );
+  const [addedCartIds, setAddedCartIds] = useState<Record<string, boolean>>({});
+  const handleQuickAddToCart = (e: React.MouseEvent, item: any) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const itemId = String(item.code || item.skuCode || item.id || item.article || "prod");
+    const { sellingPrice } = resolveProductCardPricing(item);
+
+    addToCart({
+      id: itemId,
+      name: item.name,
+      code: item.code || itemId,
+      price: sellingPrice,
+      image: item.image || "/api/media/website/catalogue/products/default/image.webp",
+      color: cleanCardMetaText(item.colorName) || "Standard",
+      size: cleanCardMetaText(item.size) || undefined,
+      quantity: 1,
+    });
+
+    setAddedCartIds((prev) => ({ ...prev, [itemId]: true }));
+    setTimeout(() => {
+      setAddedCartIds((prev) => ({ ...prev, [itemId]: false }));
+    }, 1800);
+  };
   const [allCategories, setAllCategories] = useState<any[]>(initialCategories);
   const [relatedSubcategories, setRelatedSubcategories] = useState<any[]>(() => {
     if (!Array.isArray(initialSubcategories) || initialSubcategories.length === 0) return [];
@@ -2053,17 +2072,111 @@ export default function CategoryClient({
           }
         }
 
+        .product-card-finish-text {
+          font-family: 'Manrope', system-ui, sans-serif;
+          font-size: 12px;
+          font-weight: 500;
+          color: #475569;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          margin-bottom: 6px;
+        }
+
+        .product-card-bottom-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          margin-top: 10px;
+          padding-top: 10px;
+          border-top: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .product-card-price-group {
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+          flex-wrap: wrap;
+          min-width: 0;
+        }
+
         .product-card-price {
           font-family: 'Manrope', system-ui, sans-serif;
-          font-size: 18px;
-          font-weight: 800;
-          color: #0f172a;
-          letter-spacing: -0.01em;
+          font-size: 19px;
+          font-weight: 700;
+          color: #111111;
+          letter-spacing: -0.02em;
+        }
+
+        .product-card-mrp {
+          font-family: 'Manrope', system-ui, sans-serif;
+          font-size: 12.5px;
+          font-weight: 500;
+          color: #64748b;
+        }
+
+        .product-card-off {
+          font-family: 'Manrope', system-ui, sans-serif;
+          font-size: 11px;
+          font-weight: 700;
+          color: #059669;
+          white-space: nowrap;
+        }
+
+        .product-card-quick-add {
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          border: 1px solid rgba(15, 23, 42, 0.16);
+          background: rgba(255, 255, 255, 0.85);
+          color: #111111;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          flex-shrink: 0;
+          transition: all 0.22s ease;
+        }
+
+        .product-card-quick-add:hover:not(.is-added) {
+          background: #111111;
+          border-color: #111111;
+          color: #ffffff;
+          transform: scale(1.06);
+        }
+
+        .product-card-quick-add.is-added {
+          background: #059669;
+          border-color: #059669;
+          color: #ffffff;
         }
 
         @media (max-width: 768px) {
+          .product-card-finish-text {
+            font-size: 11px;
+            margin-bottom: 4px;
+          }
+          .product-card-bottom-row {
+            margin-top: 8px;
+            padding-top: 8px;
+            gap: 6px;
+          }
+          .product-card-price-group {
+            gap: 4px;
+          }
           .product-card-price {
             font-size: 15px;
+          }
+          .product-card-mrp {
+            font-size: 11px;
+          }
+          .product-card-off {
+            font-size: 10px;
+          }
+          .product-card-quick-add {
+            width: 30px;
+            height: 30px;
           }
         }
 
@@ -2501,10 +2614,13 @@ export default function CategoryClient({
               <>
                 <div className="products-grid-responsive">
                   {visibleProducts.map((product, prodIdx) => {
-                    const prodCode = product.code || product.skuCode || product.id;
+                    const prodCode = String(product.code || product.skuCode || product.id || product.article || prodIdx);
                     const articleNo = product.article || product.code || product.skuCode || "";
-                    const sizeVal = product.size || "";
-                    const priceVal = getProductPrice(product);
+                    const cleanSize = cleanCardMetaText(product.size);
+                    const cleanColor = cleanCardMetaText(product.colorName);
+                    const { sellingPrice, mrp, hasDiscount, discountPercent } =
+                      resolveProductCardPricing(product);
+                    const isAdded = Boolean(addedCartIds[prodCode]);
                     const productUrl = getProductPath(product, category);
 
                     return (
@@ -2566,149 +2682,189 @@ export default function CategoryClient({
                           />
                         </Link>
 
-                        {/* Editorial Title + Specs + Price */}
+                        {/* Editorial Title + Colour + Specs + Price & Discount + Quick Add */}
                         <div
                           style={{
-                            flexShrink: 0,
+                            flex: 1,
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "space-between",
                             marginTop: "8px",
                             padding: "0 2px",
                             userSelect: "text",
                             WebkitUserSelect: "text",
                           }}
                         >
-                          <h3
-                            className="product-card-title"
-                            style={{
-                              userSelect: "text",
-                              WebkitUserSelect: "text",
-                              cursor: "text",
-                            }}
-                          >
-                            <Link
-                              href={productUrl}
-                              draggable={false}
+                          <div>
+                            <h3
+                              className="product-card-title"
                               style={{
-                                color: "inherit",
-                                textDecoration: "none",
                                 userSelect: "text",
                                 WebkitUserSelect: "text",
                                 cursor: "text",
                               }}
-                              onClick={(e) => {
-                                const selection = typeof window !== "undefined" ? window.getSelection() : null;
-                                if (selection && selection.toString().trim().length > 0) {
-                                  e.preventDefault();
-                                }
-                              }}
                             >
-                              {product.name}
-                            </Link>
-                          </h3>
+                              <Link
+                                href={productUrl}
+                                draggable={false}
+                                style={{
+                                  color: "inherit",
+                                  textDecoration: "none",
+                                  userSelect: "text",
+                                  WebkitUserSelect: "text",
+                                  cursor: "text",
+                                }}
+                                onClick={(e) => {
+                                  const selection = typeof window !== "undefined" ? window.getSelection() : null;
+                                  if (selection && selection.toString().trim().length > 0) {
+                                    e.preventDefault();
+                                  }
+                                }}
+                              >
+                                {product.name}
+                              </Link>
+                            </h3>
 
-                          {/* Size & Article Number info row */}
-                          {(articleNo || sizeVal) && (
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                flexWrap: "wrap",
-                                gap: "4px",
-                                marginBottom: "8px",
-                                fontFamily: "'Manrope', system-ui, sans-serif",
-                                fontSize: "11px",
-                                lineHeight: 1.2,
-                                userSelect: "text",
-                                WebkitUserSelect: "text",
-                              }}
-                            >
-                              {articleNo ? (
-                                <span
-                                  style={{
-                                    color: "#4b5563",
-                                    fontWeight: 500,
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: "3px",
-                                    userSelect: "text",
-                                    WebkitUserSelect: "text",
-                                    cursor: "text",
-                                  }}
-                                  onClick={(e) => e.stopPropagation()}
-                                >
+                            {cleanColor && (
+                              <div
+                                className="product-card-finish-text"
+                                title={cleanColor}
+                                style={{ cursor: "text" }}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {cleanColor}
+                              </div>
+                            )}
+
+                            {/* Size & Article Number info row */}
+                            {(articleNo || cleanSize) && (
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "space-between",
+                                  flexWrap: "wrap",
+                                  gap: "6px",
+                                  marginTop: "2px",
+                                  fontFamily: "'Manrope', system-ui, sans-serif",
+                                  fontSize: "11.5px",
+                                  lineHeight: 1.2,
+                                  userSelect: "text",
+                                  WebkitUserSelect: "text",
+                                }}
+                              >
+                                {articleNo ? (
                                   <span
                                     style={{
-                                      color: "#8c96a3",
-                                      fontSize: "10px",
-                                      textTransform: "uppercase",
-                                      letterSpacing: "0.04em",
-                                      fontWeight: 600,
+                                      color: "#334155",
+                                      fontWeight: 500,
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      gap: "3px",
                                       userSelect: "text",
                                       WebkitUserSelect: "text",
                                       cursor: "text",
                                     }}
+                                    onClick={(e) => e.stopPropagation()}
                                   >
-                                    Art:
+                                    <span
+                                      style={{
+                                        color: "#64748b",
+                                        fontSize: "10px",
+                                        letterSpacing: "0.04em",
+                                        fontWeight: 600,
+                                        userSelect: "text",
+                                        WebkitUserSelect: "text",
+                                        cursor: "text",
+                                      }}
+                                    >
+                                      ART:
+                                    </span>
+                                    <strong
+                                      style={{
+                                        fontWeight: 600,
+                                        color: "#111111",
+                                        userSelect: "text",
+                                        WebkitUserSelect: "text",
+                                        cursor: "text",
+                                      }}
+                                    >
+                                      {articleNo}
+                                    </strong>
                                   </span>
+                                ) : (
+                                  <span />
+                                )}
+
+                                {cleanSize && (
                                   <span
                                     style={{
+                                      color: "#334155",
                                       fontWeight: 600,
-                                      color: "#1f2937",
+                                      fontSize: "10.5px",
+                                      backgroundColor: "rgba(15, 23, 42, 0.06)",
+                                      padding: "2px 7px",
+                                      borderRadius: "4px",
+                                      whiteSpace: "nowrap",
                                       userSelect: "text",
                                       WebkitUserSelect: "text",
                                       cursor: "text",
                                     }}
+                                    onClick={(e) => e.stopPropagation()}
                                   >
-                                    {articleNo}
+                                    Size: {cleanSize}
                                   </span>
-                                </span>
-                              ) : (
-                                <span />
-                              )}
-
-                              {sizeVal && (
-                                <span
-                                  style={{
-                                    color: "#334155",
-                                    fontWeight: 600,
-                                    fontSize: "10.5px",
-                                    backgroundColor: "rgba(0, 0, 0, 0.05)",
-                                    padding: "2px 6px",
-                                    borderRadius: "4px",
-                                    whiteSpace: "nowrap",
-                                    userSelect: "text",
-                                    WebkitUserSelect: "text",
-                                    cursor: "text",
-                                  }}
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  Size: {sizeVal}
-                                </span>
-                              )}
-                            </div>
-                          )}
+                                )}
+                              </div>
+                            )}
+                          </div>
 
                           <div
+                            className="product-card-bottom-row"
                             style={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              paddingTop: "2px",
                               userSelect: "text",
                               WebkitUserSelect: "text",
                             }}
                           >
-                            <span
-                              className="product-card-price"
-                              style={{
-                                userSelect: "text",
-                                WebkitUserSelect: "text",
-                                cursor: "text",
-                              }}
+                            <div
+                              className="product-card-price-group"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              ₹{priceVal.toLocaleString("en-IN")}/-
-                            </span>
+                              <span
+                                className="product-card-price"
+                                style={{
+                                  userSelect: "text",
+                                  WebkitUserSelect: "text",
+                                  cursor: "text",
+                                }}
+                              >
+                                ₹{sellingPrice.toLocaleString("en-IN")}
+                              </span>
+                              {hasDiscount && (
+                                <>
+                                  <del className="product-card-mrp">
+                                    ₹{mrp.toLocaleString("en-IN")}
+                                  </del>
+                                  <span className="product-card-off">
+                                    {discountPercent}% OFF
+                                  </span>
+                                </>
+                              )}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={(e) => handleQuickAddToCart(e, product)}
+                              className={`product-card-quick-add ${isAdded ? "is-added" : ""}`}
+                              aria-label={isAdded ? `${product.name} added to cart` : `Add ${product.name} to cart`}
+                              title={isAdded ? "Added to cart" : "Add to cart"}
+                            >
+                              {isAdded ? (
+                                <Check size={16} strokeWidth={2.4} />
+                              ) : (
+                                <ShoppingBag size={16} strokeWidth={1.9} />
+                              )}
+                            </button>
                           </div>
                         </div>
                       </article>

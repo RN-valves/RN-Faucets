@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { addToCart } from "@/utils/cart";
 import { getProductPath } from "@/lib/productUrl";
+import { cleanCardMetaText, resolveProductCardPricing } from "@/lib/productCardPricing";
 
 export interface OtherProductItem {
   id?: string;
@@ -45,42 +46,7 @@ interface OtherProductsSectionProps {
 }
 
 function resolveCardPricing(item: OtherProductItem) {
-  const sellingPrice = Number(
-    item.inSelling && Number(item.inSelling) > 0
-      ? item.inSelling
-      : item.in_selling && Number(item.in_selling) > 0
-      ? item.in_selling
-      : item.price && Number(item.price) > 0
-      ? item.price
-      : item.inMrp && Number(item.inMrp) > 0
-      ? item.inMrp
-      : item.inV1Mrp || item.in_v1_mrp || item.v1_mrp
-      ? Number(item.inV1Mrp || item.in_v1_mrp || item.v1_mrp) * 0.5
-      : 0
-  );
-
-  const mrp = Number(
-    item.inV1Mrp && Number(item.inV1Mrp) > 0
-      ? item.inV1Mrp
-      : item.in_v1_mrp && Number(item.in_v1_mrp) > 0
-      ? item.in_v1_mrp
-      : item.v1_mrp && Number(item.v1_mrp) > 0
-      ? item.v1_mrp
-      : item.originalPrice && Number(item.originalPrice) > 0
-      ? item.originalPrice
-      : item.inMrp && sellingPrice > 0 && Number(item.inMrp) > sellingPrice
-      ? item.inMrp
-      : sellingPrice > 0
-      ? sellingPrice * 2
-      : 0
-  );
-
-  const hasDiscount = mrp > sellingPrice && sellingPrice > 0;
-  const discountPercent = hasDiscount
-    ? Math.round(((mrp - sellingPrice) / mrp) * 100)
-    : 0;
-
-  return { sellingPrice, mrp, hasDiscount, discountPercent };
+  return resolveProductCardPricing(item);
 }
 
 export default function OtherProductsSection({
@@ -251,16 +217,8 @@ export default function OtherProductsSection({
             const { sellingPrice, mrp, hasDiscount, discountPercent } = resolveCardPricing(item);
             const isAdded = Boolean(addedIds[itemKey]);
             const targetUrl = getProductPath(item, categorySlug);
-            const cleanSize =
-              item.size && item.size.trim() !== "-" && item.size.trim().toLowerCase() !== "na"
-                ? item.size.trim()
-                : "";
-            const cleanColor =
-              item.colorName &&
-              item.colorName.trim() !== "-" &&
-              item.colorName.trim().toLowerCase() !== "na"
-                ? item.colorName.trim()
-                : "";
+            const cleanSize = cleanCardMetaText(item.size);
+            const cleanColor = cleanCardMetaText(item.colorName);
             const articleNo = item.article || item.code || item.skuCode || "";
 
             return (

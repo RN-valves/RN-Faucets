@@ -339,17 +339,59 @@ async function executeProductQuery(
 
     // 3. Subcategory Filter
     if (subcategory && subcategory !== "All" && subcategory !== "all") {
-      const safeSub = escapeRegex(subcategory);
-      const normSub = escapeRegex(subcategory.replace(/-/g, " "));
-      conditions.push({
-        $or: [
-          { subcategoryId: subcategory },
+      const trimmedSub = subcategory.trim();
+      const isNumericId = /^\d+$/.test(trimmedSub);
+
+      if (isNumericId) {
+        // Exact subcategoryId / resolved subcategoryName match prevents numeric IDs
+        // (e.g. "30" or "70") from leaking into "Series 8030" or "Series 8070" via substring regex.
+        const subOr: Record<string, unknown>[] = [{ subcategoryId: trimmedSub }];
+        try {
+          const matchedSub: any = await Subcategory.findOne({ id: trimmedSub })
+            .select("id name")
+            .lean();
+          if (matchedSub?.name) {
+            subOr.push({
+              subcategoryName: new RegExp(`^${escapeRegex(String(matchedSub.name).trim())}$`, "i"),
+            });
+          }
+        } catch {
+          // Ignore lookup fallback errors
+        }
+        conditions.push({ $or: subOr });
+      } else {
+        const safeSub = escapeRegex(trimmedSub);
+        const normSub = escapeRegex(trimmedSub.replace(/-/g, " "));
+        const subOr: Record<string, unknown>[] = [
+          { subcategoryId: trimmedSub },
           { subcategoryName: { $regex: safeSub, $options: "i" } },
           { subcategoryName: { $regex: normSub, $options: "i" } },
           { category: { $regex: safeSub, $options: "i" } },
           { category: { $regex: normSub, $options: "i" } },
-        ],
-      });
+        ];
+        try {
+          const matchedSub: any = await Subcategory.findOne({
+            $or: [
+              { slug: new RegExp(`^${safeSub}$`, "i") },
+              { name: new RegExp(`^${safeSub}$`, "i") },
+              { name: new RegExp(`^${normSub}$`, "i") },
+            ],
+          })
+            .select("id name")
+            .lean();
+          if (matchedSub?.id) {
+            subOr.push({ subcategoryId: String(matchedSub.id).trim() });
+          }
+          if (matchedSub?.name) {
+            subOr.push({
+              subcategoryName: new RegExp(`^${escapeRegex(String(matchedSub.name).trim())}$`, "i"),
+            });
+          }
+        } catch {
+          // Ignore lookup fallback errors
+        }
+        conditions.push({ $or: subOr });
+      }
     }
 
     // 4. Color / Finish Filter

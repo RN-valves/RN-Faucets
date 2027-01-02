@@ -12,7 +12,7 @@ import { slugifyUrlSegment } from "@/lib/productUrl";
 export const revalidate = 300; // ISR: Pre-render and cache for 5 minutes
 
 const PRODUCT_SELECT_FIELDS =
-  "id code skuCode urlKey name image price inMrp inSelling size article colorName category categoryId categoryName categorySlug subcategory subcategoryId subcategoryName subcategorySlug collectionName series slug displayOrder createdAt";
+  "id code skuCode urlKey name image price originalPrice inMrp inSelling inV1Mrp in_v1_mrp v1_mrp size article colorName category categoryId categoryName categorySlug subcategory subcategoryId subcategoryName subcategorySlug collectionName series slug displayOrder createdAt";
 
 async function resolveCategoryMetaFromCache(category: string) {
   const [catsCached, subsCached] = await Promise.all([
@@ -134,7 +134,7 @@ export default async function CategoryPage({
   const normCategory = decodedCategory.toLowerCase();
 
   try {
-    const cacheKey = `rn:catalogue:category-page:v4:${normCategory || "all"}`;
+    const cacheKey = `rn:catalogue:category-page:v5:${normCategory || "all"}`;
     const { data } = await getOrSetCache(
       cacheKey,
       300,

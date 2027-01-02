@@ -616,12 +616,23 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
     setShowInlineImgBar(false);
   };
 
+  const buildBlogMediaKey = (folder: "website/blogs" | "website/blogs/inline", file: File) => {
+    const safeName = (file.name || "image.webp").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const safeSlug = (slug || title || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48);
+    const prefix = safeSlug ? `${safeSlug}_` : "";
+    return `${folder}/${Date.now()}_${prefix}${safeName}`;
+  };
+
   const handleFeaturedUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingFeatured(true);
     try {
-      const result = await uploadFileToR2(file, "website/blogs");
+      const result = await uploadFileToR2(file, buildBlogMediaKey("website/blogs", file));
       if (!result.success || !result.url) {
         showToast("error", result.error || "Image upload failed.");
         return;
@@ -642,7 +653,7 @@ export default function BlogSeoEditor({ mode, initialBlog }: BlogSeoEditorProps)
     if (!file) return;
     setUploadingInlineImg(true);
     try {
-      const result = await uploadFileToR2(file, "website/blogs/inline");
+      const result = await uploadFileToR2(file, buildBlogMediaKey("website/blogs/inline", file));
       if (!result.success || !result.url) {
         showToast("error", result.error || "Inline image upload failed.");
         return;
