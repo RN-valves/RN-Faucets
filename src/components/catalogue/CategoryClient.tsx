@@ -6,10 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect, use, useMemo, useRef, Suspense } from "react";
 import Header from "@/components/Header";
 import FooterSection from "@/components/FooterSection";
-import { SlidersHorizontal, X, Search, RotateCcw, Loader2, ShoppingBag, Check } from "lucide-react";
+import { SlidersHorizontal, X, Search, RotateCcw, Loader2 } from "lucide-react";
 import { getCachedCategoryOrSubcategory, preheatImage, preloadCatalogueData } from "@/utils/catalogueCache";
 import { getProductPath } from "@/lib/productUrl";
-import { addToCart } from "@/utils/cart";
 import { cleanCardMetaText, resolveProductCardPricing } from "@/lib/productCardPricing";
 
 // Convert human size strings (e.g. 1/2", 3/4", 15mm, 25mm, 4", 100mm) into comparable numeric mm values
@@ -137,30 +136,6 @@ export default function CategoryClient({
   const [dbProducts, setDbProducts] = useState<any[]>(() =>
     searchQuery ? [] : initialProducts
   );
-  const [addedCartIds, setAddedCartIds] = useState<Record<string, boolean>>({});
-  const handleQuickAddToCart = (e: React.MouseEvent, item: any) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const itemId = String(item.code || item.skuCode || item.id || item.article || "prod");
-    const { sellingPrice } = resolveProductCardPricing(item);
-
-    addToCart({
-      id: itemId,
-      name: item.name,
-      code: item.code || itemId,
-      price: sellingPrice,
-      image: item.image || "/api/media/website/catalogue/products/default/image.webp",
-      color: cleanCardMetaText(item.colorName) || "Standard",
-      size: cleanCardMetaText(item.size) || undefined,
-      quantity: 1,
-    });
-
-    setAddedCartIds((prev) => ({ ...prev, [itemId]: true }));
-    setTimeout(() => {
-      setAddedCartIds((prev) => ({ ...prev, [itemId]: false }));
-    }, 1800);
-  };
   const [allCategories, setAllCategories] = useState<any[]>(initialCategories);
   const [relatedSubcategories, setRelatedSubcategories] = useState<any[]>(() => {
     if (!Array.isArray(initialSubcategories) || initialSubcategories.length === 0) return [];
@@ -2124,34 +2099,6 @@ export default function CategoryClient({
           white-space: nowrap;
         }
 
-        .product-card-quick-add {
-          width: 36px;
-          height: 36px;
-          border-radius: 50%;
-          border: 1px solid rgba(15, 23, 42, 0.16);
-          background: rgba(255, 255, 255, 0.85);
-          color: #111111;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          flex-shrink: 0;
-          transition: all 0.22s ease;
-        }
-
-        .product-card-quick-add:hover:not(.is-added) {
-          background: #111111;
-          border-color: #111111;
-          color: #ffffff;
-          transform: scale(1.06);
-        }
-
-        .product-card-quick-add.is-added {
-          background: #059669;
-          border-color: #059669;
-          color: #ffffff;
-        }
-
         @media (max-width: 768px) {
           .product-card-finish-text {
             font-size: 11px;
@@ -2173,10 +2120,6 @@ export default function CategoryClient({
           }
           .product-card-off {
             font-size: 10px;
-          }
-          .product-card-quick-add {
-            width: 30px;
-            height: 30px;
           }
         }
 
@@ -2620,7 +2563,6 @@ export default function CategoryClient({
                     const cleanColor = cleanCardMetaText(product.colorName);
                     const { sellingPrice, mrp, hasDiscount, discountPercent } =
                       resolveProductCardPricing(product);
-                    const isAdded = Boolean(addedCartIds[prodCode]);
                     const productUrl = getProductPath(product, category);
 
                     return (
@@ -2682,7 +2624,7 @@ export default function CategoryClient({
                           />
                         </Link>
 
-                        {/* Editorial Title + Colour + Specs + Price & Discount + Quick Add */}
+                        {/* Editorial Title + Colour + Specs + Price & Discount */}
                         <div
                           style={{
                             flex: 1,
@@ -2851,20 +2793,6 @@ export default function CategoryClient({
                                 </>
                               )}
                             </div>
-
-                            <button
-                              type="button"
-                              onClick={(e) => handleQuickAddToCart(e, product)}
-                              className={`product-card-quick-add ${isAdded ? "is-added" : ""}`}
-                              aria-label={isAdded ? `${product.name} added to cart` : `Add ${product.name} to cart`}
-                              title={isAdded ? "Added to cart" : "Add to cart"}
-                            >
-                              {isAdded ? (
-                                <Check size={16} strokeWidth={2.4} />
-                              ) : (
-                                <ShoppingBag size={16} strokeWidth={1.9} />
-                              )}
-                            </button>
                           </div>
                         </div>
                       </article>
