@@ -46,11 +46,11 @@ const HERO_VISUALS: HeroVisualItem[] = [
   {
     id: "fluid-dynamics-lab",
     step: "04",
-    title: "Fluid Dynamics & Metallurgy Lab",
-    subtitle: "High-pressure hydraulic testing rig verifying zero-leak flow and pressure stability.",
-    tag: "RN VALVES & FAUCETS LAB • FLUID DYNAMICS",
-    src: "/images/r-and-d/fluid-dynamics-lab.webp?v=3",
-    bg: "#0F172A",
+    title: "Engineering Better Water Experiences",
+    subtitle: "From concept blueprint, brass cartridge & aerator internals to multi-angle PTMT geometry and real-world water flow.",
+    tag: "RN VALVES & FAUCETS LAB • R&D & INNOVATION",
+    src: "/images/r-and-d/fluid-dynamics-lab.webp?v=4",
+    bg: "#E3EEF8",
   },
   {
     id: "philosophy-design-studio",
@@ -610,15 +610,17 @@ export default function ResearchAndDevelopmentPage() {
                 overflow: "hidden",
                 boxShadow: "0 22px 52px rgba(10, 29, 45, 0.14)",
                 border: "1px solid rgba(18, 60, 105, 0.08)",
-                background: "#0F172A",
+                background: "#E3EEF8",
                 cursor: "pointer",
-                aspectRatio: "16 / 9.1",
+                aspectRatio: "16 / 9",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/r-and-d/fluid-dynamics-lab.webp?v=3"
-                alt="RN Valves & Faucets Fluid Dynamics & Metallurgy Testing Lab"
+                src="/images/r-and-d/fluid-dynamics-lab.webp?v=4"
+                alt="RN Valves & Faucets R&D — Blueprint Sketch, Cartridge Components, Multi-Angle Geometry & Water Flow"
+                width={1024}
+                height={576}
                 className="rnd-sec2-img"
                 loading="lazy"
                 decoding="async"
@@ -630,33 +632,6 @@ export default function ResearchAndDevelopmentPage() {
                   display: "block",
                 }}
               />
-
-              {/* Bottom-Left Floating White Caption Badge */}
-              <div
-                style={{
-                  position: "absolute",
-                  left: "18px",
-                  bottom: "18px",
-                  background: "rgba(255, 255, 255, 0.94)",
-                  backdropFilter: "blur(8px)",
-                  WebkitBackdropFilter: "blur(8px)",
-                  padding: "11px 18px",
-                  borderRadius: "4px",
-                  boxShadow: "0 8px 24px rgba(10, 29, 45, 0.16)",
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: "11.5px",
-                    fontWeight: 800,
-                    letterSpacing: "0.12em",
-                    color: "#1E293B",
-                    textTransform: "uppercase",
-                  }}
-                >
-                  CONCEPT • CAD • POLYMER LAB
-                </span>
-              </div>
             </div>
           </div>
         </div>
