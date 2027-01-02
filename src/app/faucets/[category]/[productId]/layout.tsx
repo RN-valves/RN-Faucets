@@ -299,11 +299,25 @@ export default async function ProductDetailLayout({
           routeCategory: category,
         });
 
+        // Google Merchant strictly limits productGroupID / inProductGroupWithID to <= 50 characters.
         const rawGroupId = String(product.colorGroupId || "").trim();
+        const rawFallbackGroup = `${slugifyUrlSegment(subcat, "col")}-${slugifyUrlSegment(product.name || sku, "item")}`;
+        const sanitizeGroupId = (val: string) => {
+          const clean = val.trim();
+          if (clean.length <= 50) return clean;
+          // Deterministic 6-char base36 suffix so truncated long names never collide
+          let hash = 0;
+          for (let i = 0; i < clean.length; i++) {
+            hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
+          }
+          const suffix = hash.toString(36).slice(0, 6);
+          const prefix = clean.slice(0, 50 - suffix.length - 1).replace(/-+$/, "");
+          return `${prefix}-${suffix}`;
+        };
         const productGroupID =
           rawGroupId && rawGroupId !== "-" && rawGroupId.toLowerCase() !== "na"
-            ? rawGroupId
-            : `${slugifyUrlSegment(subcat, "collection")}-${slugifyUrlSegment(product.name || sku, "item")}`.slice(0, 80);
+            ? sanitizeGroupId(rawGroupId)
+            : sanitizeGroupId(rawFallbackGroup);
 
         const variesBy: string[] = [];
         if (cleanColor) variesBy.push("https://schema.org/color");
@@ -320,6 +334,8 @@ export default async function ProductDetailLayout({
           additionalProperty.push({ "@type": "PropertyValue", name: "Size", value: cleanSize });
         }
 
+        const groupDescription = `${product.name} from the ${subcat} range by ${BRAND_NAME}, available in multiple finishes and sizes with assured manufacturer warranty.`;
+
         jsonLd = {
           "@context": "https://schema.org",
           "@type": "Product",
@@ -331,6 +347,7 @@ export default async function ProductDetailLayout({
             "@type": "ProductGroup",
             productGroupID,
             name: buildMerchantSafeSchemaName(`${product.name} – ${subcat}`, [], 150),
+            description: groupDescription,
             ...(variesBy.length > 0 ? { variesBy } : {}),
           },
           image: Array.from(imageSet),
